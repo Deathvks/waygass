@@ -234,17 +234,19 @@ const handleMapMove = (isUserAction) => {
            key: 'esri-satellite',
            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
            subdomains: undefined,
-           maxZoom: 19,
+           maxNativeZoom: 18,
+           maxZoom: 20,
            className: 'satellite-tiles',
            attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>'
          }
        : {
-           key: 'carto-voyager',
-           url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-           subdomains: ['a', 'b', 'c', 'd'],
+           key: 'ign-spain',
+           url: 'https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',
+           subdomains: undefined,
+           maxNativeZoom: 18,
            maxZoom: 20,
            className: 'roadmap-tiles',
-           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+           attribution: '&copy; <a href="https://www.ign.es/" target="_blank" rel="noopener noreferrer">Instituto Geográfico Nacional (IGN)</a>'
          });
 
  return (
@@ -253,7 +255,7 @@ const handleMapMove = (isUserAction) => {
  center={[userLocation.lat, userLocation.lng]} 
  zoom={13} 
  maxZoom={20}
- minZoom={3}
+ minZoom={5}
  style={{ height: '100%', width: '100%', zIndex: 1 }}
  ref={mapRef}
  zoomControl={false}
@@ -263,6 +265,7 @@ const handleMapMove = (isUserAction) => {
    key={tileConfig.key}
    url={tileConfig.url}
    {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
+   {...(tileConfig.maxNativeZoom ? { maxNativeZoom: tileConfig.maxNativeZoom } : {})}
    maxZoom={tileConfig.maxZoom}
    className={tileConfig.className}
    attribution={tileConfig.attribution}
