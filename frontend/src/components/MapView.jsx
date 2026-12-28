@@ -3,7 +3,26 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents, ZoomContr
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import L from 'leaflet';
+import '@maplibre/maplibre-gl-leaflet';
+
+function OpenFreeMapLayer({ styleUrl }) {
+  const map = useMap();
+  useEffect(() => {
+    const glLayer = L.maplibreGL({
+      style: styleUrl,
+      interactive: false,
+      pane: 'tilePane'
+    }).addTo(map);
+    return () => {
+      try {
+        map.removeLayer(glLayer);
+      } catch (_) {}
+    };
+  }, [map, styleUrl]);
+  return null;
+}
 
 function CustomMapEvents({ onMapMoveEnd, onMapClick, onBoundsChange }) {
  const map = useMap();
@@ -211,12 +230,14 @@ const handleMapMove = (isUserAction) => {
 
  const mapTilerKey = import.meta.env.VITE_MAPTILER_KEY;
  const isSatellite = mapStyle === 'satellite';
+ const useVectorOpenFreeMap = !mapTilerKey && !isSatellite;
  const tileConfig = mapTilerKey
    ? (isSatellite
        ? {
            key: 'maptiler-satellite',
            url: `https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${mapTilerKey}`,
            subdomains: undefined,
+           maxNativeZoom: 20,
            maxZoom: 20,
            className: 'satellite-tiles',
            attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
@@ -225,29 +246,20 @@ const handleMapMove = (isUserAction) => {
            key: 'maptiler-roadmap',
            url: `https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${mapTilerKey}`,
            subdomains: undefined,
+           maxNativeZoom: 20,
            maxZoom: 20,
            className: 'roadmap-tiles',
            attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
          })
-   : (isSatellite
-       ? {
-           key: 'esri-satellite',
-           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-           subdomains: undefined,
-           maxNativeZoom: 18,
-           maxZoom: 20,
-           className: 'satellite-tiles',
-           attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>'
-         }
-       : {
-           key: 'ign-spain',
-           url: 'https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',
-           subdomains: undefined,
-           maxNativeZoom: 18,
-           maxZoom: 20,
-           className: 'roadmap-tiles',
-           attribution: '&copy; <a href="https://www.ign.es/" target="_blank" rel="noopener noreferrer">Instituto Geográfico Nacional (IGN)</a>'
-         });
+   : {
+       key: 'esri-satellite',
+       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+       subdomains: undefined,
+       maxNativeZoom: 18,
+       maxZoom: 20,
+       className: 'satellite-tiles',
+       attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>'
+     };
 
  return (
  <div className="relative w-full h-full overflow-hidden z-0">
@@ -255,21 +267,25 @@ const handleMapMove = (isUserAction) => {
  center={[userLocation.lat, userLocation.lng]} 
  zoom={13} 
  maxZoom={20}
- minZoom={5}
+ minZoom={3}
  style={{ height: '100%', width: '100%', zIndex: 1 }}
  ref={mapRef}
  zoomControl={false}
  >
  <ZoomControl position="bottomright" />
- <TileLayer 
-   key={tileConfig.key}
-   url={tileConfig.url}
-   {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
-   {...(tileConfig.maxNativeZoom ? { maxNativeZoom: tileConfig.maxNativeZoom } : {})}
-   maxZoom={tileConfig.maxZoom}
-   className={tileConfig.className}
-   attribution={tileConfig.attribution}
- />
+ {useVectorOpenFreeMap ? (
+   <OpenFreeMapLayer styleUrl="https://tiles.openfreemap.org/styles/liberty" />
+ ) : (
+   <TileLayer 
+     key={tileConfig.key}
+     url={tileConfig.url}
+     {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
+     {...(tileConfig.maxNativeZoom ? { maxNativeZoom: tileConfig.maxNativeZoom } : {})}
+     maxZoom={tileConfig.maxZoom}
+     className={tileConfig.className}
+     attribution={tileConfig.attribution}
+   />
+ )}
  <CustomMapEvents onMapMoveEnd={handleMapMove} onMapClick={() => onSelectStation && onSelectStation(null)} onBoundsChange={setMapBounds} />
  <FlyToUser center={[userLocation.lat, userLocation.lng]} trigger={recenterTrigger} />
         <MapUpdater center={[userLocation.lat, userLocation.lng]} zoom={13} bounds={bounds} activeTab={activeTab} />
