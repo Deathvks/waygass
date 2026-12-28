@@ -1,19 +1,27 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState, useEffect, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import 'overlayscrollbars/styles/overlayscrollbars.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'flag-icons/css/flag-icons.min.css';
 
-import App from './App.jsx'
-
-import { PrivacyPage, LegalPage, CookiesPolicyPage } from './components/LegalPages.jsx';
-import { useState, useEffect } from 'react';
 import CookiesBanner from './components/CookiesBanner.jsx';
-import { BlogIndex, BlogPostPage, BlogPost1, BlogPost2, BlogPost3, BlogPost4 } from './components/BlogPage.jsx';
-import ProvincePage from './components/ProvincePage.jsx';
-import ProvincesDirectory from './components/ProvincesDirectory.jsx';
-import AboutPage from './components/AboutPage.jsx';
+
+const App = lazy(() => import('./App.jsx'));
+const PrivacyPage = lazy(() => import('./components/LegalPages.jsx').then(m => ({ default: m.PrivacyPage })));
+const LegalPage = lazy(() => import('./components/LegalPages.jsx').then(m => ({ default: m.LegalPage })));
+const CookiesPolicyPage = lazy(() => import('./components/LegalPages.jsx').then(m => ({ default: m.CookiesPolicyPage })));
+const BlogIndex = lazy(() => import('./components/BlogPage.jsx').then(m => ({ default: m.BlogIndex })));
+const BlogPostPage = lazy(() => import('./components/BlogPage.jsx').then(m => ({ default: m.BlogPostPage })));
+const ProvincePage = lazy(() => import('./components/ProvincePage.jsx'));
+const ProvincesDirectory = lazy(() => import('./components/ProvincesDirectory.jsx'));
+const AboutPage = lazy(() => import('./components/AboutPage.jsx'));
+
+const PageLoader = () => (
+  <div className="min-h-screen w-full flex items-center justify-center bg-[#f5f5f7]">
+    <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import axios from 'axios'
@@ -132,7 +140,9 @@ const WrappedPage = ({ children }) => {
           defer
           style={{ height: '100%', width: '100vw' }}
         >
-          {children}
+          <Suspense fallback={<PageLoader />}>
+            {children}
+          </Suspense>
           {showCookiesBanner && (
             <CookiesBanner 
               onAccept={handleAcceptCookies} 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import axios from 'axios';
 import Header from './components/Header';
 
@@ -6,20 +6,26 @@ import SummaryCards from './components/SummaryCards';
 import SearchBar from './components/SearchBar';
 import Filters, { FUELS } from './components/Filters';
 import StationList from './components/StationList';
-import MapView from './components/MapView';
-import SettingsModal from './components/SettingsModal';
-import GarageView from './components/GarageView';
-import SecurityPanel from './components/SecurityPanel';
-import SubscriptionModal from './components/SubscriptionModal';
 import NavigationDock from './components/NavigationDock';
-import LandingPage from './components/LandingPage';
-import AuthScreen from './components/AuthScreen';
-import LogoutModal from './components/LogoutModal';
-import ProfileModal from './components/ProfileModal';
-import CookiesBanner from './components/CookiesBanner';
-import LegalModal from './components/LegalModal';
-import VerifyEmail from './components/VerifyEmail';
 import { Toaster, toast } from 'sonner';
+
+const MapView = lazy(() => import('./components/MapView'));
+const SettingsModal = lazy(() => import('./components/SettingsModal'));
+const GarageView = lazy(() => import('./components/GarageView'));
+const SecurityPanel = lazy(() => import('./components/SecurityPanel'));
+const SubscriptionModal = lazy(() => import('./components/SubscriptionModal'));
+const LandingPage = lazy(() => import('./components/LandingPage'));
+const AuthScreen = lazy(() => import('./components/AuthScreen'));
+const LogoutModal = lazy(() => import('./components/LogoutModal'));
+const ProfileModal = lazy(() => import('./components/ProfileModal'));
+const LegalModal = lazy(() => import('./components/LegalModal'));
+const VerifyEmail = lazy(() => import('./components/VerifyEmail'));
+
+const PanelLoader = () => (
+  <div className="w-full h-full flex items-center justify-center bg-[#f5f5f7]">
+    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
 
 const API_BASE = '/api/gas';
 const SETTINGS_API = '/api/settings';
@@ -962,14 +968,14 @@ function App({ initialAuth = false }) {
  };
 
  if (window.location.pathname === '/verify') {
- return <VerifyEmail />;
+ return <Suspense fallback={<PanelLoader />}><VerifyEmail /></Suspense>;
  }
 
  if (!authToken) {
   if (showAuth) {
-    return <AuthScreen onLoginSuccess={handleLoginSuccess} />;
+    return <Suspense fallback={<PanelLoader />}><AuthScreen onLoginSuccess={handleLoginSuccess} /></Suspense>;
   }
-  return <LandingPage onEnterApp={() => window.location.href = '/login'} />;
+  return <Suspense fallback={<PanelLoader />}><LandingPage onEnterApp={() => window.location.href = '/login'} /></Suspense>;
  }
 
  return (
@@ -1004,15 +1010,20 @@ function App({ initialAuth = false }) {
         />
 
  {isSettingsOpen && (
+ <Suspense fallback={null}>
  <SettingsModal isOpen={true} settings={settings} setSettings={setSettings} onSave={saveSettings} onClose={() => setSettingsOpen(false)} onLogout={() => setLogoutOpen(true)} user={authUser} openCookies={() => window.dispatchEvent(new Event('openCookiesBanner'))} />
+ </Suspense>
  )}
  {isSubOpen && (
+ <Suspense fallback={null}>
  <SubscriptionModal isOpen={true} 
  onClose={() => setSubOpen(false)} 
  isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'}
  />
+ </Suspense>
  )}
  {isProfileOpen && (
+ <Suspense fallback={null}>
  <ProfileModal isOpen={true} 
           user={authUser} 
           onClose={() => setProfileOpen(false)}
@@ -1020,6 +1031,7 @@ function App({ initialAuth = false }) {
           openSub={() => setSubOpen(true)}
           openSettings={() => setSettingsOpen(true)}
         />
+ </Suspense>
  )}
 
  {/* MOBILE HEADER (Floating Search Pill) */}
@@ -1030,24 +1042,22 @@ function App({ initialAuth = false }) {
  
       
       {/* SECURITY PANEL (Admin Only) */}
-      {authUser?.role === 'admin' && (
-        <div className={`
-          fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] transition-transform duration-300 ease-in-out
-          lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[480px] xl:w-[540px] lg:rounded-2xl lg:shadow-2xl overflow-hidden
-          ${activeTab === 'security' ? 'translate-y-0 lg:translate-x-0' : 'translate-y-[150%] lg:translate-x-[-150%]'}
-        `}>
-          <SecurityPanel onClose={() => setActiveTab("list")} />
+      {authUser?.role === 'admin' && activeTab === 'security' && (
+        <div className="fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[480px] xl:w-[540px] lg:rounded-2xl lg:shadow-2xl overflow-hidden">
+          <Suspense fallback={<PanelLoader />}>
+            <SecurityPanel onClose={() => setActiveTab("list")} />
+          </Suspense>
         </div>
       )}
 
       {/* GARAGE PANEL */}
-      <div className={`
-        fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] transition-transform duration-300 ease-in-out
-        lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-2xl lg:border lg:shadow-2xl overflow-hidden
-        ${activeTab === 'garage' ? 'translate-y-0 lg:translate-x-0' : 'translate-y-[150%] lg:translate-x-[-150%]'}
-      `}>
-        <GarageView settings={settings} setSettings={setSettings} />
-      </div>
+      {activeTab === 'garage' && (
+        <div className="fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-2xl lg:border lg:shadow-2xl overflow-hidden">
+          <Suspense fallback={<PanelLoader />}>
+            <GarageView settings={settings} setSettings={setSettings} />
+          </Suspense>
+        </div>
+      )}
 
       {/* DESKTOP LIST PANEL / MOBILE BOTTOM SHEET */}
  <div className={`
@@ -1101,7 +1111,7 @@ function App({ initialAuth = false }) {
  tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20}
  radius={filters.radius}
  getGpsUrl={getGpsUrl}
- activeFuelLabel={FUELS.find(f => f.id === filters.fuel)?.label || 'Gasolina 95'}
+ activeFuelLabel={activeFuelLabel}
  favoriteIds={favoriteIds}
  onToggleFavorite={toggleFavorite}
  selectedStationId={selectedStationId}
@@ -1118,6 +1128,7 @@ function App({ initialAuth = false }) {
  </div>
  {/* MAP AREA */}
  <div className="absolute inset-0 z-0">
+ <Suspense fallback={<PanelLoader />}>
  <MapView settings={settings} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
  stations={processedStations} 
  minPrice={minPrice} 
@@ -1135,6 +1146,7 @@ function App({ initialAuth = false }) {
      await detectProvince(center.lat, center.lng);
    }}
  />
+ </Suspense>
  </div>
 
  {/* MOBILE BOTTOM TAB BAR */}
@@ -1145,11 +1157,13 @@ function App({ initialAuth = false }) {
  </div>
 
       {isLogoutOpen && (
-        <LogoutModal 
-          isOpen={isLogoutOpen} 
-          onClose={() => setLogoutOpen(false)} 
-          onConfirm={handleLogout} 
-        />
+        <Suspense fallback={null}>
+          <LogoutModal 
+            isOpen={isLogoutOpen} 
+            onClose={() => setLogoutOpen(false)} 
+            onConfirm={handleLogout} 
+          />
+        </Suspense>
       )}
 
       {gpsModal && (
