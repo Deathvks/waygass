@@ -3,16 +3,25 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
+const getHistoryFuelKey = (label) => {
+ const normalized = String(label || '').trim().toLowerCase();
+ if (normalized === 'gasolina 95') return 'price95';
+ if (normalized === 'diésel a' || normalized === 'diesel a') return 'priceDiesel';
+ return null;
+};
+
 export default function StationList({ stations, totalStations, minPrice, avgPrice, tankSize, radius, getGpsUrl, activeFuelLabel, favoriteIds = [], onToggleFavorite, selectedStationId, onSelectStation, lastUpdate, dataSource, refuelAmount = 20}) {
  const cardRefs = useRef({});
  const loadMoreRef = useRef(null);
 
  const [expandedId, setExpandedId] = useState(null);
- const [historyData, setHistoryData] = useState([]);
+ const [historyRowsMap, setHistoryRowsMap] = useState({});
  const [loadingHistory, setLoadingHistory] = useState(false);
  const [detailsMap, setDetailsMap] = useState({});
  const [loadingDetails, setLoadingDetails] = useState(false);
  const [visibleCount, setVisibleCount] = useState(10);
+
+ const historyFuelKey = useMemo(() => getHistoryFuelKey(activeFuelLabel), [activeFuelLabel]);
 
  
  
@@ -51,14 +60,32 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  fetchMyVotes();
  }, [stations]); // Recargar si cambian las estaciones
 
- const toggleExpand = async (station, fuelType) => {
+ const fetchHistoryForStation = async (stationId) => {
+ setLoadingHistory(true);
+ try {
+ const res = await axios.get(`/api/history/${stationId}`);
+ const rows = Array.isArray(res.data) ? res.data : [];
+ setHistoryRowsMap(prev => ({ ...prev, [stationId]: rows }));
+ } catch (error) {
+ console.error("Error cargando histórico", error);
+ setHistoryRowsMap(prev => ({ ...prev, [stationId]: [] }));
+ }
+ setLoadingHistory(false);
+ };
+
+ useEffect(() => {
+ if (expandedId && historyFuelKey && historyRowsMap[expandedId] === undefined) {
+   fetchHistoryForStation(expandedId);
+ }
+ }, [expandedId, historyFuelKey, historyRowsMap]);
+
+ const toggleExpand = async (station) => {
  if (expandedId === station.id) {
  setExpandedId(null);
  return;
  }
- 
+
  setExpandedId(station.id);
- setLoadingHistory(true);
 
  const shouldFetchDetails = detailsMap[station.id] === undefined;
  if (shouldFetchDetails) {
@@ -72,27 +99,10 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
      })
      .finally(() => setLoadingDetails(false));
  }
- 
- try {
- const res = await axios.get(`/api/history/${station.id}`);
- 
- const mappedData = res.data.map(d => {
- const dateObj = new Date(d.date);
- const day = dateObj.getDate();
- const month = dateObj.toLocaleString('es-ES', { month: 'short' });
- 
- return {
- name: `${day} ${month}`,
- precio: fuelType === 'diesel' ? d.priceDiesel : d.price95
- };
- }).filter(d => d.precio != null);
 
- setHistoryData(mappedData.reverse());
- } catch (error) {
- console.error("Error cargando histórico", error);
- setHistoryData([]);
+ if (historyFuelKey && historyRowsMap[station.id] === undefined) {
+   await fetchHistoryForStation(station.id);
  }
- setLoadingHistory(false);
  };
 
  useEffect(() => {
@@ -341,7 +351,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
 
  {/* Botón de Histórico y Servicios */}
  <button 
- onClick={(e) => { e.stopPropagation(); toggleExpand(s, activeFuelLabel.toLowerCase().includes('diésel') ? 'diesel' : '95'); }}
+ onClick={(e) => { e.stopPropagation(); toggleExpand(s); }}
  className={`w-full flex items-center justify-center gap-2 py-2 mt-1 transition-colors rounded-lg text-xs font-medium ${
  isExpanded ? 'bg-transparent text-primary dark:bg-transparent text-primary text-primary-dark dark:text-primary' : 'bg-transparent dark:bg-transparent dark:border-white/10 hover:bg-transparent border border-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
  }`}
@@ -407,6 +417,18 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
    { key: 'tienda', label: 'Tienda', icon: 'fa-store', active: services.tienda, activeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30' },
    { key: 'cafeteria', label: 'Cafetería', icon: 'fa-mug-hot', active: services.cafeteria, activeClass: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30' }
  ] : [];
+ const stationHistoryRows = historyRowsMap[s.id] || [];
+ const historyData = historyFuelKey
+   ? stationHistoryRows
+       .map(d => {
+         const dateObj = new Date(d.date);
+         const day = dateObj.getDate();
+         const month = dateObj.toLocaleString('es-ES', { month: 'short' });
+         return { name: `${day} ${month}`, precio: d[historyFuelKey] };
+       })
+       .filter(d => d.precio != null)
+       .reverse()
+   : [];
  return (
  <div className="bg-transparent dark:bg-transparent dark:border-white/10 border-t border-slate-100 dark:border-slate-800 p-4 animate-in slide-in-from-top-2 fade-in duration-200">
  {(loadingDetails && details === undefined) && (
@@ -450,12 +472,21 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
    </div>
  )}
  <div className="flex items-center justify-between mb-3">
- <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Histórico de Precios</span>
+ <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Histórico de Precios &bull; {activeFuelLabel}</span>
  <span className="text-[9px] font-medium text-slate-400 dark:text-slate-500">Últimos 30 días</span>
  </div>
  
  <div className="h-32 w-full">
- {loadingHistory ? (
+ {!historyFuelKey ? (
+ <div className="w-full h-full flex flex-col items-center justify-center text-center px-3 gap-1">
+ <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+ Histórico aún no disponible para {activeFuelLabel}.
+ </span>
+ <span className="text-[10px] text-slate-400 dark:text-slate-500">
+ Actualmente disponible para Gasolina 95 y Diésel A.
+ </span>
+ </div>
+ ) : loadingHistory ? (
  <div className="w-full h-full flex items-center justify-center">
  <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-lg animate-spin"></div>
  </div>
