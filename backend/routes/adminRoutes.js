@@ -132,21 +132,6 @@ const handleUpdateRole = async (req, res) => {
 router.patch('/users/:id/role', verifyAdmin, handleUpdateRole);
 router.put('/users/:id/role', verifyAdmin, handleUpdateRole);
 
-// Endpoint temporal para convertir un usuario en administrador (Solo para pruebas/inicialización)
-router.get('/make-me-admin/:email', async (req, res) => {
-  try {
-    const user = await User.findOne({ where: { email: req.params.email } });
-    if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
-    
-    user.role = 'admin';
-    await user.save();
-    res.json({ message: `¡Usuario ${user.email} ascendido a Administrador!` });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-
 // Helper para filtros de fecha
 const getDateFilter = (from, to) => {
   const { Op } = require('sequelize');
