@@ -25,15 +25,18 @@ const isConfiguredAdminEmail = (candidate) => {
   return Boolean(adminEmail) && String(candidate || '').trim().toLowerCase() === adminEmail;
 };
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.dondominio.com',
-  port: process.env.SMTP_PORT || 587,
-  secure: process.env.SMTP_PORT == 465,
-  auth: {
-    user: process.env.SMTP_USER || 'info@waygass.es',
-    pass: process.env.SMTP_PASS || 'TUPASSWORD_AQUI'
-  }
-});
+const hasSmtpCredentials = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+const transporter = hasSmtpCredentials
+  ? nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.dondominio.com',
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: Number(process.env.SMTP_PORT) === 465,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    })
+  : null;
 
   router.post('/register', async (req, res) => {
     try {
@@ -109,10 +112,14 @@ const transporter = nodemailer.createTransport({
       `
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (mailError) {
-      // Opcional: Podríamos borrar el usuario o decirle que lo intente luego, pero para este caso lo dejamos registrado
+    if (transporter) {
+      try {
+        await transporter.sendMail(mailOptions);
+      } catch (mailError) {
+        console.error('Error enviando correo de verificación:', mailError.message);
+      }
+    } else {
+      console.warn('[SMTP] Credenciales no configuradas (SMTP_USER/SMTP_PASS). No se envió el correo de verificación.');
     }
     
     res.json({
@@ -188,6 +195,9 @@ const transporter = nodemailer.createTransport({
         `
       };
 
+      if (!transporter) {
+        return res.status(503).json({ error: 'El servicio de correo no está configurado en el servidor.' });
+      }
       await transporter.sendMail(mailOptions);
       res.json({ message: 'Se ha reenviado el correo de verificación.' });
     } catch (error) {
