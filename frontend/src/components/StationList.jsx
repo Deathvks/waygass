@@ -10,7 +10,7 @@ const getHistoryFuelKey = (label) => {
  return null;
 };
 
-export default function StationList({ stations, totalStations, minPrice, avgPrice, tankSize, radius, getGpsUrl, activeFuelLabel, favoriteIds = [], onToggleFavorite, selectedStationId, onSelectStation, lastUpdate, dataSource, refuelAmount = 20}) {
+export default function StationList({ stations, totalStations, minPrice, avgPrice, tankSize, radius, getGpsUrl, activeFuelLabel, favoriteIds = [], onToggleFavorite, selectedStationId, onSelectStation, lastUpdate, dataSource, refuelAmount = 20, sortBy }) {
  const cardRefs = useRef({});
  const loadMoreRef = useRef(null);
 
@@ -170,40 +170,33 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  }
  };
 
- // Calcular la gasolinera recomendada (balance real entre precio y distancia)
+ // Calcular la gasolinera recomendada (menor coste real ida y vuelta)
  const recommendedIds = useMemo(() => {
  if (stations.length === 0) return [];
- 
- // Filtrar aquellas con precio y distancia válidos
  const validStations = stations.filter(s => s.price > 0 && typeof s.distance === 'number');
  if (validStations.length === 0) return [];
- 
- const scored = validStations.map(s => {
- // Cálculo del coste real absoluto para determinar si compensa ir más lejos:
- // - Asumimos un repostaje medio de 50 Litros.
- // - Asumimos un consumo de 7 L / 100 km (0.07 L / km).
- // - El coste de desplazamiento es de ida y vuelta (distancia * 2).
+
  const capacity = tankSize || 50;
- const costOfFuel = capacity * s.price;
- const costPerKm = (0.07 * s.price) + 0.15;
- const travelCost = (s.distance * 2) * costPerKm;
- 
- const trueCost = costOfFuel + travelCost;
- 
+ const scored = validStations.map(s => {
+ const trueCost = typeof s.realCost === 'number'
+   ? s.realCost
+   : (capacity * s.price) + ((s.distance * 2) * 0.065 * s.price);
  return { id: s.id, score: trueCost };
  });
 
  scored.sort((a, b) => a.score - b.score);
- // Devolvemos el ID de la gasolinera con el menor gasto total
  return [scored[0].id];
- }, [stations]);
+ }, [stations, tankSize]);
 
  const sortedStations = React.useMemo(() => {
     if (!stations || stations.length === 0) return [];
+    if (sortBy === 'distance' || sortBy === 'price' || sortBy === 'realCost') {
+      return stations;
+    }
     const recommended = stations.filter(s => recommendedIds.includes(s.id));
     const others = stations.filter(s => !recommendedIds.includes(s.id));
     return [...recommended, ...others];
- }, [stations, recommendedIds]);
+ }, [stations, recommendedIds, sortBy]);
 
  const CustomTooltip = ({ active, payload, label }) => {
  if (active && payload && payload.length) {
@@ -348,6 +341,26 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
             </div>
           )}
         </div>
+
+        {(isRecommended || (sortBy === 'realCost' && s.netSavingsVsNearest >= 0.15)) &&
+          typeof s.netSavingsVsNearest === 'number' &&
+          typeof s.extraKmVsNearest === 'number' &&
+          s.netSavingsVsNearest >= 0.10 &&
+          !s.isNearest && (
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-2 flex items-start gap-2 text-[11px] text-emerald-700 leading-snug">
+            <i className="fa-solid fa-route text-[11px] mt-[2px] shrink-0 text-emerald-600"></i>
+            <div>
+              <span className="font-bold">
+                {s.extraKmVsNearest > 0.2
+                  ? `Aunque está ${s.extraKmVsNearest.toFixed(1).replace('.', ',')} km más lejos, te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} €`
+                  : `Te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} € frente a la más cercana`}
+              </span>
+              <span className="block text-[10px] text-emerald-600/80 mt-0.5">
+                Llenado de {tankSize || 50} L + ida y vuelta (~6,5 L/100 km)
+              </span>
+            </div>
+          </div>
+        )}
 
  {/* Botón de Histórico y Servicios */}
  <button 

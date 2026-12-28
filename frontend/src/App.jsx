@@ -920,6 +920,29 @@ function App({ initialAuth = false }) {
  }
  }
 
+ const CONSUMPTION_L_PER_KM = 0.065; // 6,5 L / 100 km aprox.
+ const tankLiters = settings.tankSize || 50;
+ let nearestStation = null;
+ processed = processed.map(s => {
+   const travelCost = (s.distance * 2) * CONSUMPTION_L_PER_KM * s.price;
+   const realCost = (tankLiters * s.price) + travelCost;
+   const enriched = { ...s, travelCost, realCost };
+   if (!nearestStation || s.distance < nearestStation.distance) {
+     nearestStation = enriched;
+   }
+   return enriched;
+ });
+
+ if (nearestStation) {
+   processed = processed.map(s => ({
+     ...s,
+     extraKmVsNearest: s.distance - nearestStation.distance,
+     netSavingsVsNearest: nearestStation.realCost - s.realCost,
+     isNearest: s.id === nearestStation.id
+   }));
+ }
+
+ if (filters.sortBy === 'realCost') processed.sort((a, b) => a.realCost - b.realCost);
  if (filters.sortBy === 'price') processed.sort((a, b) => a.price - b.price);
  if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
@@ -1109,6 +1132,7 @@ function App({ initialAuth = false }) {
  minPrice={minPrice} 
  avgPrice={avgPrice} 
  tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20}
+ sortBy={filters.sortBy}
  radius={filters.radius}
  getGpsUrl={getGpsUrl}
  activeFuelLabel={activeFuelLabel}

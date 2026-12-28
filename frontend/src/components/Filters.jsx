@@ -173,6 +173,7 @@ export default function Filters({ filters, setFilters }) {
     { value: 0, label: 'Sin límite' }
   ];
   const sortOptions = [
+    { value: 'realCost', label: 'Mejor coste real' },
     { value: 'price', label: 'Más baratas' },
     { value: 'distance', label: 'Más cercanas' }
   ];
@@ -289,19 +290,35 @@ export default function Filters({ filters, setFilters }) {
         ))}
       </div>
 
-      {/* SOLID FILTROS BUTTON */}
-      <button 
-        onClick={openModal}
-        className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition-all duration-200 bg-black/5 dark:bg-white/5 text-slate-800 dark:text-white hover:bg-black/10 dark:hover:bg-white/10 active:scale-[0.98] cursor-pointer"
-      >
-        <i className="fa-solid fa-sliders text-sm text-slate-500 dark:text-slate-400"></i>
-        <span>Más Filtros y Opciones</span>
-        {selectedBrands.length > 0 && (
-          <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-primary text-white shadow-sm shadow-primary/30">
-            {selectedBrands.length} {selectedBrands.length === 1 ? 'marca' : 'marcas'}
-          </span>
-        )}
-      </button>
+      {/* ACCIÓN RÁPIDA + BOTÓN FILTROS */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
+          className={`flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+            sortBy === 'realCost'
+              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
+              : 'bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 border border-emerald-500/20'
+          }`}
+          title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
+        >
+          <i className="fa-solid fa-route text-xs"></i>
+          <span className="truncate">Más rentable</span>
+        </button>
+
+        <button 
+          onClick={openModal}
+          className="flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 bg-black/5 dark:bg-white/5 text-slate-800 dark:text-white hover:bg-black/10 dark:hover:bg-white/10 active:scale-[0.98] cursor-pointer"
+        >
+          <i className="fa-solid fa-sliders text-xs text-slate-500 dark:text-slate-400"></i>
+          <span className="truncate">Filtros</span>
+          {selectedBrands.length > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-primary text-white shadow-sm shadow-primary/30 shrink-0">
+              {selectedBrands.length}
+            </span>
+          )}
+        </button>
+      </div>
 
       {/* CHIPS DE GASOLINERAS SELECCIONADAS FUERA DEL MODAL */}
       {selectedBrands.length > 0 && (
