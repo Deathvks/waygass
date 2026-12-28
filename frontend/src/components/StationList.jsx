@@ -350,15 +350,15 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
           typeof s.extraKmVsNearest === 'number' &&
           s.netSavingsVsNearest >= 0.10 &&
           !s.isNearest && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-2 flex items-start gap-2 text-[11px] text-emerald-700 leading-snug">
-            <i className="fa-solid fa-route text-[11px] mt-[2px] shrink-0 text-emerald-600"></i>
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-2 flex items-start gap-2 text-[11px] text-emerald-700 dark:text-emerald-300 leading-snug">
+            <i className="fa-solid fa-route text-[11px] mt-[2px] shrink-0 text-emerald-600 dark:text-emerald-400"></i>
             <div>
               <span className="font-bold">
                 {s.extraKmVsNearest > 0.2
                   ? `Aunque está ${s.extraKmVsNearest.toFixed(1).replace('.', ',')} km más lejos, te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} €`
                   : `Te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} € frente a la más cercana`}
               </span>
-              <span className="block text-[10px] text-emerald-600/80 mt-0.5">
+              <span className="block text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
                 Llenado de {tankSize || 50} L + ida y vuelta (~6,5 L/100 km)
               </span>
             </div>
@@ -462,7 +462,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
      <button
        type="button"
        onClick={(e) => { e.stopPropagation(); fetchDetailsForStation(s.id); }}
-       className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer active:scale-95"
+       className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer active:scale-95"
      >
        <i className="fa-solid fa-rotate-right text-[10px]"></i>
        <span>Reintentar</span>

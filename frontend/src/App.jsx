@@ -22,7 +22,7 @@ const LegalModal = lazy(() => import('./components/LegalModal'));
 const VerifyEmail = lazy(() => import('./components/VerifyEmail'));
 
 const PanelLoader = () => (
-  <div className="w-full h-full flex items-center justify-center bg-[#f5f5f7]">
+  <div className="w-full h-full flex items-center justify-center bg-[#f5f5f7] dark:bg-black">
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
   </div>
 );
@@ -189,15 +189,25 @@ function App({ initialAuth = false }) {
     if (!saved) return base;
     try {
       const parsed = JSON.parse(saved);
-      return { ...parsed, theme: 'light' };
+      return { ...base, ...parsed, theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'light' };
     } catch {
       return base;
     }
   });
 
  useEffect(() => {
-    document.documentElement.classList.remove('dark');
-  }, []);
+    const theme = settings.theme || 'light';
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const apply = () => {
+      const shouldBeDark = theme === 'dark' || (theme === 'system' && Boolean(media?.matches));
+      document.documentElement.classList.toggle('dark', shouldBeDark);
+    };
+    apply();
+    if (theme === 'system' && media?.addEventListener) {
+      media.addEventListener('change', apply);
+      return () => media.removeEventListener('change', apply);
+    }
+  }, [settings.theme]);
     useEffect(() => {
     const isApple = typeof navigator !== 'undefined' && (
       /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ||

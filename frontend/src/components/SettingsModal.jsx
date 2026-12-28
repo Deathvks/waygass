@@ -209,6 +209,41 @@ export default function SettingsModal({
                 </div>
               </div>
 
+              {/* Theme Row */}
+              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
+                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                  <i className="fa-solid fa-circle-half-stroke text-sm text-primary"></i>
+                  Apariencia (Interfaz)
+                </label>
+                <div className="flex bg-slate-100/50 dark:bg-black/30 p-1 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => setSettings({ ...settings, theme: 'light' })}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${(!settings.theme || settings.theme === 'light') ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                  >
+                    <i className="fa-solid fa-sun text-[11px]"></i>
+                    <span>Claro</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettings({ ...settings, theme: 'dark' })}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'dark' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                  >
+                    <i className="fa-solid fa-moon text-[11px]"></i>
+                    <span>Oscuro</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettings({ ...settings, theme: 'system' })}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'system' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                  >
+                    <i className="fa-solid fa-display text-[11px]"></i>
+                    <span>Sistema</span>
+                  </button>
+                </div>
+                <p className="text-[10px] leading-tight text-slate-400 dark:text-slate-500">Se aplica a la lista, paneles y menús. El mapa conserva siempre su estilo normal o satélite.</p>
+              </div>
+
               {/* Color Row */}
               <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
                 <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">

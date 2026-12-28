@@ -105,7 +105,17 @@ export default function Filters({ filters, setFilters }) {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
-  const isDark = document.documentElement.classList.contains('dark');
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
+
+  useEffect(() => {
+    const syncDark = () => setIsDark(document.documentElement.classList.contains('dark'));
+    syncDark();
+    const observer = new MutationObserver(syncDark);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   // Múltiples marcas seleccionadas
   const selectedBrands = Array.isArray(brands)
@@ -298,7 +308,7 @@ export default function Filters({ filters, setFilters }) {
           className={`flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer ${
             sortBy === 'realCost'
               ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-              : 'bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 border border-emerald-500/20'
+              : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 dark:hover:bg-emerald-500/20 border border-emerald-500/20'
           }`}
           title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
         >

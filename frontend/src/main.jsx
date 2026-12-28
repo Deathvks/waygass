@@ -49,8 +49,9 @@ const applyThemeAndColor = () => {
     }
   }
 
-  // Always Light Mode
-  document.documentElement.classList.remove('dark');
+  const prefersDark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const shouldBeDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
+  document.documentElement.classList.toggle('dark', Boolean(shouldBeDark));
 
   // Apply Color
   const colors = {
