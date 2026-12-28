@@ -18,7 +18,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  const [historyRowsMap, setHistoryRowsMap] = useState({});
  const [loadingHistory, setLoadingHistory] = useState(false);
  const [detailsMap, setDetailsMap] = useState({});
- const [loadingDetails, setLoadingDetails] = useState(false);
+ const [loadingDetailsId, setLoadingDetailsId] = useState(null);
  const [visibleCount, setVisibleCount] = useState(10);
 
  const historyFuelKey = useMemo(() => getHistoryFuelKey(activeFuelLabel), [activeFuelLabel]);
@@ -79,6 +79,18 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  }
  }, [expandedId, historyFuelKey, historyRowsMap]);
 
+ const fetchDetailsForStation = async (stationId) => {
+   setLoadingDetailsId(stationId);
+   try {
+     const res = await axios.get(`/api/stations/${stationId}/details`);
+     setDetailsMap(prev => ({ ...prev, [stationId]: res.data || { available: false, services: null } }));
+   } catch {
+     setDetailsMap(prev => ({ ...prev, [stationId]: { available: false, services: null } }));
+   } finally {
+     setLoadingDetailsId(prev => (prev === stationId ? null : prev));
+   }
+ };
+
  const toggleExpand = async (station) => {
  if (expandedId === station.id) {
  setExpandedId(null);
@@ -87,17 +99,8 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
 
  setExpandedId(station.id);
 
- const shouldFetchDetails = detailsMap[station.id] === undefined;
- if (shouldFetchDetails) {
-   setLoadingDetails(true);
-   axios.get(`/api/stations/${station.id}/details`)
-     .then(res => {
-       setDetailsMap(prev => ({ ...prev, [station.id]: res.data || { available: false, services: null } }));
-     })
-     .catch(() => {
-       setDetailsMap(prev => ({ ...prev, [station.id]: { available: false, services: null } }));
-     })
-     .finally(() => setLoadingDetails(false));
+ if (detailsMap[station.id] === undefined) {
+   fetchDetailsForStation(station.id);
  }
 
  if (historyFuelKey && historyRowsMap[station.id] === undefined) {
@@ -444,10 +447,26 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
    : [];
  return (
  <div className="bg-transparent dark:bg-transparent dark:border-white/10 border-t border-slate-100 dark:border-slate-800 p-4 animate-in slide-in-from-top-2 fade-in duration-200">
- {(loadingDetails && details === undefined) && (
+ {loadingDetailsId === s.id && (
    <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-400">
      <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
      <span>Comprobando servicios disponibles...</span>
+   </div>
+ )}
+ {loadingDetailsId !== s.id && details && !services && (
+   <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+     <span className="flex items-center gap-1.5 min-w-0">
+       <i className="fa-solid fa-circle-info text-slate-400 shrink-0"></i>
+       <span className="truncate">Servicios no disponibles ahora mismo.</span>
+     </span>
+     <button
+       type="button"
+       onClick={(e) => { e.stopPropagation(); fetchDetailsForStation(s.id); }}
+       className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer active:scale-95"
+     >
+       <i className="fa-solid fa-rotate-right text-[10px]"></i>
+       <span>Reintentar</span>
+     </button>
    </div>
  )}
  {services && (
