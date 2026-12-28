@@ -217,12 +217,17 @@ function App({ initialAuth = false }) {
     document.documentElement.style.setProperty('--app-secondary', c.secondary);
   }, [settings.appColor]);
 
-  // Persistir ajustes localmente cada vez que cambien para que no se pierdan al recargar
+  // Persistir ajustes localmente y en la cuenta del usuario si ha iniciado sesión
  useEffect(() => {
     safeSetItem('waygas_settings', JSON.stringify(settings));
-    if (authToken && cookieConsent === 'accepted') {
-        const timeout = setTimeout(() => {
-          axios.put(SETTINGS_API, settings, { headers: { Authorization: `Bearer ${authToken}` } }).catch(e => console.error("Sync error", e));
+    if (authToken) {
+      const parsedRefuel = Number(settings.refuelAmount);
+      const payload = {
+        ...settings,
+        refuelAmount: Number.isFinite(parsedRefuel) && parsedRefuel >= 1 ? Math.min(500, Math.round(parsedRefuel)) : undefined
+      };
+      const timeout = setTimeout(() => {
+        axios.put(SETTINGS_API, payload, { headers: { Authorization: `Bearer ${authToken}` } }).catch(e => console.error("Sync error", e));
       }, 1000);
       return () => clearTimeout(timeout);
     }
@@ -285,6 +290,7 @@ function App({ initialAuth = false }) {
  const [stationsData, setStationsData] = useState([]);
  const [loading, setLoading] = useState(false);
  const [lastUpdate, setLastUpdate] = useState(null);
+ const [dataSource, setDataSource] = useState(null);
  
  const [isSettingsOpen, setSettingsOpen] = useState(false);
  const [isSubOpen, setSubOpen] = useState(false);
@@ -358,16 +364,14 @@ function App({ initialAuth = false }) {
       setAuthUser(res.data);
       localStorage.setItem('waygas_user', JSON.stringify(res.data));
       
-      if (cookieConsent === 'accepted') {
-          setSettings(prev => ({
-            ...prev,
-            tankSize: res.data.tankSize || prev.tankSize,
-            refuelAmount: res.data.refuelAmount || prev.refuelAmount,
-            gpsApp: res.data.gpsApp || prev.gpsApp,
-            theme: res.data.theme || prev.theme,
-            appColor: res.data.appColor || prev.appColor
-          }));
-        }
+      setSettings(prev => ({
+        ...prev,
+        tankSize: res.data.tankSize || prev.tankSize,
+        refuelAmount: res.data.refuelAmount || prev.refuelAmount,
+        gpsApp: res.data.gpsApp || prev.gpsApp,
+        theme: res.data.theme || prev.theme,
+        appColor: res.data.appColor || prev.appColor
+      }));
     }
  } catch (e) {
  console.error("Error cargando perfil", e);
@@ -379,15 +383,20 @@ function App({ initialAuth = false }) {
 
  const saveSettings = async (newSettings) => {
     try {
-      if (cookieConsent === 'accepted') {
-        await axios.put(SETTINGS_API, newSettings, {
+      const parsedRefuel = Number(newSettings.refuelAmount);
+      const cleanSettings = {
+        ...newSettings,
+        refuelAmount: Number.isFinite(parsedRefuel) && parsedRefuel >= 1 ? Math.min(500, Math.round(parsedRefuel)) : 20
+      };
+      if (authToken) {
+        await axios.put(SETTINGS_API, cleanSettings, {
           headers: { Authorization: `Bearer ${authToken}` }
         });
       }
- setSettings(newSettings);
- } catch (e) {
- console.error(e);
- }
+      setSettings(cleanSettings);
+    } catch (e) {
+      console.error(e);
+    }
  };
 
  // Geolocalización
@@ -564,6 +573,7 @@ function App({ initialAuth = false }) {
  const res = await axios.get(`${API_BASE}/${endpoint}`, { signal: controller.signal });
  if (res.data && res.data.ListaEESSPrecio) {
  setStationsData(res.data.ListaEESSPrecio);
+ setDataSource(res.data._source || null);
  // Convertir la fecha del API (hora peninsular Europe/Madrid) a la hora local del usuario
  if (res.data.Fecha) {
  try {
@@ -596,6 +606,7 @@ function App({ initialAuth = false }) {
  } else {
  setStationsData([]);
  setLastUpdate(null);
+ setDataSource(null);
  }
  } catch (e) {
  if (!axios.isCancel(e)) {
@@ -702,7 +713,7 @@ function App({ initialAuth = false }) {
  const brandLower = (s['Rótulo'] || '').toLowerCase();
  if (settings.isPro) {
  if (settings.cardWaylet && brandLower.includes('repsol')) price = Math.max(0.1, price - 0.05);
- if (settings.cardCepsa && brandLower.includes('cepsa')) price = Math.max(0.1, price - 0.05);
+ if (settings.cardCepsa && (brandLower.includes('cepsa') || brandLower.includes('moeve'))) price = Math.max(0.1, price - 0.05);
  }
 
  const schedule = s['Horario'] || 'Horario no disponible';
@@ -751,14 +762,22 @@ function App({ initialAuth = false }) {
    : (filters.brand && filters.brand !== 'all' && filters.brand !== 'multi' ? [filters.brand] : []);
 
  if (selectedBrands.length > 0 && !selectedBrands.includes('all')) {
-   const mains = ['REPSOL', 'CEPSA', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
+   const BRAND_ALIASES = {
+     PLENOIL: ['PLENOIL', 'PLENERGY'],
+     PLENERGY: ['PLENOIL', 'PLENERGY'],
+     CEPSA: ['CEPSA', 'MOEVE'],
+     MOEVE: ['CEPSA', 'MOEVE']
+   };
+   const mains = ['REPSOL', 'CEPSA', 'MOEVE', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PLENERGY', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
    processed = processed.filter(s => {
      const b = (s.brand || '').toUpperCase();
      return selectedBrands.some(brandKey => {
        if (brandKey === 'Otras') {
          return !mains.some(m => b.includes(m));
        }
-       return b.includes(brandKey.toUpperCase());
+       const upper = brandKey.toUpperCase();
+       const aliases = BRAND_ALIASES[upper] || [upper];
+       return aliases.some(alias => b.includes(alias));
      });
    });
  }
@@ -961,6 +980,7 @@ function App({ initialAuth = false }) {
      }}
    
  lastUpdate={lastUpdate}
+ dataSource={dataSource}
  />
  )}
  </div>

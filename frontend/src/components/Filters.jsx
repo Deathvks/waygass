@@ -18,7 +18,7 @@ export const BRAND_OPTIONS = [
   { value: 'BP', label: 'BP' },
   { value: 'GALP', label: 'Galp' },
   { value: 'SHELL', label: 'Shell' },
-  { value: 'PLENOIL', label: 'Plenoil' },
+  { value: 'PLENOIL', label: 'Plenoil / Plenergy' },
   { value: 'PETROPRIX', label: 'Petroprix' },
   { value: 'BALLENOIL', label: 'Ballenoil' },
   { value: 'AVIA', label: 'Avia' },

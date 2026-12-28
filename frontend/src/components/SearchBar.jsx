@@ -7,14 +7,15 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
   const debounceRef = useRef(null);
 
   useEffect(() => {
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
       setSuggestions([]);
       return;
     }
     clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       try {
-        const res = { data: await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&bbox=-18.16,27.63,4.32,43.79&limit=5`)).json() };
+        const res = { data: await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(trimmed)}&bbox=-18.16,27.63,4.32,43.79&limit=5`)).json() };
         if (res.data && res.data.features) {
           const formatted = res.data.features
             .filter(f => f.properties.countrycode === 'ES')
@@ -42,7 +43,7 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
           setSuggestions([]);
         }
       } catch (e) {}
-    }, 150);
+    }, 550);
     return () => clearTimeout(debounceRef.current);
   }, [query]);
 

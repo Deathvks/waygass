@@ -62,6 +62,10 @@ module.exports = (sequelize, Sequelize) => {
       type: Sequelize.INTEGER,
       defaultValue: 50
     },
+    refuelAmount: {
+      type: Sequelize.INTEGER,
+      defaultValue: 20
+    },
     gpsApp: {
       type: Sequelize.STRING,
       defaultValue: 'gmaps'

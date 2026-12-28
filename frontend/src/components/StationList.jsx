@@ -3,13 +3,15 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
-export default function StationList({ stations, totalStations, minPrice, avgPrice, tankSize, radius, getGpsUrl, activeFuelLabel, favoriteIds = [], onToggleFavorite, selectedStationId, onSelectStation, lastUpdate , refuelAmount = 20}) {
+export default function StationList({ stations, totalStations, minPrice, avgPrice, tankSize, radius, getGpsUrl, activeFuelLabel, favoriteIds = [], onToggleFavorite, selectedStationId, onSelectStation, lastUpdate, dataSource, refuelAmount = 20}) {
  const cardRefs = useRef({});
  const loadMoreRef = useRef(null);
 
  const [expandedId, setExpandedId] = useState(null);
  const [historyData, setHistoryData] = useState([]);
  const [loadingHistory, setLoadingHistory] = useState(false);
+ const [detailsMap, setDetailsMap] = useState({});
+ const [loadingDetails, setLoadingDetails] = useState(false);
  const [visibleCount, setVisibleCount] = useState(10);
 
  
@@ -57,6 +59,19 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  
  setExpandedId(station.id);
  setLoadingHistory(true);
+
+ const shouldFetchDetails = detailsMap[station.id] === undefined;
+ if (shouldFetchDetails) {
+   setLoadingDetails(true);
+   axios.get(`/api/stations/${station.id}/details`)
+     .then(res => {
+       setDetailsMap(prev => ({ ...prev, [station.id]: res.data || { available: false, services: null } }));
+     })
+     .catch(() => {
+       setDetailsMap(prev => ({ ...prev, [station.id]: { available: false, services: null } }));
+     })
+     .finally(() => setLoadingDetails(false));
+ }
  
  try {
  const res = await axios.get(`/api/history/${station.id}`);
@@ -218,6 +233,11 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </div>
  )}
  </div>
+ {dataSource === 'preciosgasolina.es' && (
+ <div className="px-2 text-[10px] text-slate-400 dark:text-slate-500 leading-snug">
+ Respaldo activo · Fuente: <a href="https://preciosgasolina.es/datos/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Gasolina hoy (preciosgasolina.es)</a>, con datos oficiales de MITECO (CC BY 4.0).
+ </div>
+ )}
  {sortedStations.slice(0, visibleCount).map(s => {
  const diff = s.price - minPrice;
  const category = diff <= 0.03 ? 'cheap' : diff > 0.08 ? 'expensive' : 'avg';
@@ -319,7 +339,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
           )}
         </div>
 
- {/* Botón de Histórico Prominente */}
+ {/* Botón de Histórico y Servicios */}
  <button 
  onClick={(e) => { e.stopPropagation(); toggleExpand(s, activeFuelLabel.toLowerCase().includes('diésel') ? 'diesel' : '95'); }}
  className={`w-full flex items-center justify-center gap-2 py-2 mt-1 transition-colors rounded-lg text-xs font-medium ${
@@ -327,7 +347,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  }`}
  >
  <i className={`fa-solid fa-chevron-down text-xs transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
- {isExpanded ? 'Ocultar Histórico' : 'Ver Histórico de Precios (30d)'}
+ {isExpanded ? 'Ocultar Detalles' : 'Ver Servicios e Histórico (30d)'}
  </button>
 
  <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -365,9 +385,58 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </div>
  </div>
 
- {/* Zona Expandida: Gráfica de Histórico */}
- {isExpanded && (
+ {/* Zona Expandida: Servicios y Gráfica de Histórico */}
+ {isExpanded && (() => {
+ const details = detailsMap[s.id];
+ const services = details?.services;
+ const serviceItems = services ? [
+   { key: 'lavado', label: 'Lavado', icon: 'fa-soap', active: services.lavado, activeClass: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30' },
+   { key: 'aguaAire', label: 'Agua y aire', icon: 'fa-wind', active: services.aguaAire, activeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' },
+   { key: 'tienda', label: 'Tienda', icon: 'fa-store', active: services.tienda, activeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30' },
+   { key: 'cafeteria', label: 'Cafetería', icon: 'fa-mug-hot', active: services.cafeteria, activeClass: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30' }
+ ] : [];
+ return (
  <div className="bg-transparent dark:bg-transparent dark:border-white/10 border-t border-slate-100 dark:border-slate-800 p-4 animate-in slide-in-from-top-2 fade-in duration-200">
+ {(loadingDetails && details === undefined) && (
+   <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-400">
+     <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+     <span>Comprobando servicios disponibles...</span>
+   </div>
+ )}
+ {services && (
+   <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+     <div className="flex items-center justify-between gap-2 mb-2">
+       <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Servicios de la estación</span>
+       {details?.officialName && (
+         <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[55%]" title={details.officialName}>
+           {details.officialName}
+         </span>
+       )}
+     </div>
+     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+       {serviceItems.map(item => (
+         <div
+           key={item.key}
+           className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+             item.active
+               ? item.activeClass
+               : 'bg-slate-50/70 text-slate-400 border-slate-200/60 dark:bg-white/5 dark:text-slate-500 dark:border-white/10 line-through opacity-60'
+           }`}
+           title={`${item.label}: ${item.active ? 'Disponible' : 'No disponible'}`}
+         >
+           <i className={`fa-solid ${item.icon} text-[10px] shrink-0`}></i>
+           <span className="truncate">{item.label}</span>
+         </div>
+       ))}
+     </div>
+     {details?.schedule && s.schedule === 'Horario no disponible' && (
+       <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5 leading-snug">
+         <i className="fa-regular fa-clock text-[10px] mt-[1px] shrink-0"></i>
+         <span>Horario oficial: {details.schedule}</span>
+       </p>
+     )}
+   </div>
+ )}
  <div className="flex items-center justify-between mb-3">
  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Histórico de Precios</span>
  <span className="text-[9px] font-medium text-slate-400 dark:text-slate-500">Últimos 30 días</span>
@@ -414,7 +483,8 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  )}
  </div>
  </div>
- )}
+ );
+ })()}
  
  {/* Botones de Validación (Comunidad) - Siempre visibles */}
  <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-white/10 bg-transparent rounded-b-xl">

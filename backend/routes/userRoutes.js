@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../models');
+const jwt = require('jsonwebtoken');
 const { Favorite, Validation } = db;
 const User = db.users;
 const { verifyToken } = require('../middlewares/authMiddleware');
+const JWT_SECRET = require('../config/jwtSecret');
 
 
 router.get('/ranking', async (req, res) => {
@@ -194,7 +196,7 @@ router.put('/settings', verifyToken, async (req, res) => {
   try {
     // VULNERABILIDAD CORREGIDA: Solo permitimos actualizar campos específicos (Whitelisting).
     // Si usáramos "...updateData", un hacker podría enviar { "subscription": "pro" } y hacerse premium gratis.
-    const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, gpsApp, cardWaylet, cardCepsa } = req.body;
+    const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, refuelAmount, gpsApp, cardWaylet, cardCepsa } = req.body;
       
       const updateData = {};
       if (name !== undefined) updateData.name = name;
@@ -204,6 +206,12 @@ router.put('/settings', verifyToken, async (req, res) => {
       if (vehicleName !== undefined) updateData.vehicleName = vehicleName;
       if (theme !== undefined) updateData.theme = theme;
       if (tankSize !== undefined) updateData.tankSize = tankSize;
+      if (refuelAmount !== undefined) {
+        const parsedRefuel = parseInt(refuelAmount, 10);
+        if (!Number.isNaN(parsedRefuel) && parsedRefuel >= 1 && parsedRefuel <= 500) {
+          updateData.refuelAmount = parsedRefuel;
+        }
+      }
       if (gpsApp !== undefined) updateData.gpsApp = gpsApp;
       if (cardWaylet !== undefined) updateData.cardWaylet = cardWaylet;
       if (cardCepsa !== undefined) updateData.cardCepsa = cardCepsa;

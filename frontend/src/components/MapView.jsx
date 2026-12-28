@@ -209,6 +209,44 @@ const handleMapMove = (isUserAction) => {
 
  const selectedStation = stations.find(s => s.id === selectedStationId);
 
+ const mapTilerKey = import.meta.env.VITE_MAPTILER_KEY;
+ const isSatellite = mapStyle === 'satellite';
+ const tileConfig = mapTilerKey
+   ? (isSatellite
+       ? {
+           key: 'maptiler-satellite',
+           url: `https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${mapTilerKey}`,
+           subdomains: undefined,
+           maxZoom: 20,
+           className: 'satellite-tiles',
+           attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+         }
+       : {
+           key: 'maptiler-roadmap',
+           url: `https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${mapTilerKey}`,
+           subdomains: undefined,
+           maxZoom: 20,
+           className: 'roadmap-tiles',
+           attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+         })
+   : (isSatellite
+       ? {
+           key: 'esri-satellite',
+           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+           subdomains: undefined,
+           maxZoom: 19,
+           className: 'satellite-tiles',
+           attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>'
+         }
+       : {
+           key: 'carto-voyager',
+           url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+           subdomains: ['a', 'b', 'c', 'd'],
+           maxZoom: 20,
+           className: 'roadmap-tiles',
+           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+         });
+
  return (
  <div className="relative w-full h-full overflow-hidden z-0">
  <MapContainer 
@@ -221,25 +259,14 @@ const handleMapMove = (isUserAction) => {
  zoomControl={false}
  >
  <ZoomControl position="bottomright" />
- {mapStyle === 'satellite' ? (
-    <TileLayer 
-      key="google-satellite"
-      url="https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
-      subdomains={['0', '1', '2', '3']}
-      maxZoom={20}
-      className="satellite-tiles"
-      attribution="&copy; Google Maps"
-    />
-  ) : (
-    <TileLayer 
-      key="google-roadmap"
-      url="https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-      subdomains={['0', '1', '2', '3']}
-      maxZoom={20}
-      className="roadmap-tiles"
-      attribution="&copy; Google Maps"
-    />
-  )}
+ <TileLayer 
+   key={tileConfig.key}
+   url={tileConfig.url}
+   {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
+   maxZoom={tileConfig.maxZoom}
+   className={tileConfig.className}
+   attribution={tileConfig.attribution}
+ />
  <CustomMapEvents onMapMoveEnd={handleMapMove} onMapClick={() => onSelectStation && onSelectStation(null)} onBoundsChange={setMapBounds} />
  <FlyToUser center={[userLocation.lat, userLocation.lng]} trigger={recenterTrigger} />
         <MapUpdater center={[userLocation.lat, userLocation.lng]} zoom={13} bounds={bounds} activeTab={activeTab} />

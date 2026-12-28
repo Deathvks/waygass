@@ -10,7 +10,7 @@ const { SecurityLog } = db;
 const User = db.users;
 const { loginRateLimiter, recordFailedLogin, clearLoginAttempts } = require('../middlewares/securityMiddleware');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'waygas_super_secret_key_2026';
+const JWT_SECRET = require('../config/jwtSecret');
 const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 const transporter = nodemailer.createTransport({
