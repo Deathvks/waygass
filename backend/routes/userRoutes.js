@@ -191,37 +191,187 @@ router.get('/settings', verifyToken, async (req, res) => {
   }
 });
 
+const ALLOWED_THEMES = new Set(['light', 'dark', 'system']);
+const ALLOWED_GPS_APPS = new Set(['gmaps', 'waze', 'apple']);
+const MAX_GARAGE_ITEMS = 10;
+const MAX_GARAGE_BYTES = 4096;
+
+const parseStrictIntInRange = (value, min, max) => {
+  if (typeof value === 'boolean' || value === null || value === '') return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const num = Number(value);
+  if (!Number.isFinite(num) || !Number.isInteger(num)) return null;
+  if (num < min || num > max) return null;
+  return num;
+};
+
+const validateGarage = (rawGarage) => {
+  if (rawGarage === null) return { value: null };
+
+  let parsed = rawGarage;
+  if (typeof rawGarage === 'string') {
+    if (Buffer.byteLength(rawGarage, 'utf8') > MAX_GARAGE_BYTES) {
+      return { error: 'garage excede el tamaño máximo permitido.' };
+    }
+    try {
+      parsed = JSON.parse(rawGarage);
+    } catch (_) {
+      return { error: 'garage debe ser un array JSON válido.' };
+    }
+  }
+
+  if (!Array.isArray(parsed)) {
+    return { error: 'garage debe ser un array de vehículos.' };
+  }
+  if (parsed.length > MAX_GARAGE_ITEMS) {
+    return { error: `garage no puede contener más de ${MAX_GARAGE_ITEMS} vehículos.` };
+  }
+
+  const sanitized = [];
+  for (const item of parsed) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { error: 'Cada vehículo en garage debe ser un objeto válido.' };
+    }
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    const name = typeof item.name === 'string' ? item.name.trim() : '';
+    const tankSize = parseStrictIntInRange(item.tankSize, 10, 200);
+
+    if (!id || id.length > 64) {
+      return { error: 'id de vehículo en garage inválido.' };
+    }
+    if (!name || name.length > 100) {
+      return { error: 'name de vehículo en garage inválido.' };
+    }
+    if (tankSize === null) {
+      return { error: 'tankSize de vehículo en garage debe ser un entero entre 10 y 200.' };
+    }
+
+    const cleanItem = { id, name, tankSize };
+    if (item.originalTankSize !== undefined && item.originalTankSize !== null) {
+      const originalTankSize = parseStrictIntInRange(item.originalTankSize, 10, 200);
+      if (originalTankSize === null) {
+        return { error: 'originalTankSize de vehículo en garage inválido.' };
+      }
+      cleanItem.originalTankSize = originalTankSize;
+    }
+    sanitized.push(cleanItem);
+  }
+
+  const serialized = JSON.stringify(sanitized);
+  if (Buffer.byteLength(serialized, 'utf8') > MAX_GARAGE_BYTES) {
+    return { error: 'garage excede el tamaño máximo permitido.' };
+  }
+  return { value: serialized };
+};
+
 // Actualizar configuración del usuario logueado
 router.put('/settings', verifyToken, async (req, res) => {
   try {
-    // VULNERABILIDAD CORREGIDA: Solo permitimos actualizar campos específicos (Whitelisting).
-    // Si usáramos "...updateData", un hacker podría enviar { "subscription": "pro" } y hacerse premium gratis.
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({ error: 'Cuerpo de la petición inválido.' });
+    }
+
+    // VULNERABILIDAD CORREGIDA: Solo permitimos actualizar campos específicos (Whitelisting)
+    // y validamos estrictamente tipo, rango y tamaño de cada campo.
     const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, refuelAmount, gpsApp, cardWaylet, cardCepsa } = req.body;
-      
-      const updateData = {};
-      if (name !== undefined) updateData.name = name;
-      if (lastName !== undefined) updateData.lastName = lastName;
-      if (garage !== undefined) updateData.garage = garage;
-      if (activeGarageId !== undefined) updateData.activeGarageId = activeGarageId;
-      if (vehicleName !== undefined) updateData.vehicleName = vehicleName;
-      if (theme !== undefined) updateData.theme = theme;
-      if (tankSize !== undefined) updateData.tankSize = tankSize;
-      if (refuelAmount !== undefined) {
-        const parsedRefuel = parseInt(refuelAmount, 10);
-        if (!Number.isNaN(parsedRefuel) && parsedRefuel >= 1 && parsedRefuel <= 500) {
-          updateData.refuelAmount = parsedRefuel;
-        }
+
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim() || name.trim().length > 80) {
+        return res.status(400).json({ error: 'name debe ser un texto entre 1 y 80 caracteres.' });
       }
-      if (gpsApp !== undefined) updateData.gpsApp = gpsApp;
-      if (cardWaylet !== undefined) updateData.cardWaylet = cardWaylet;
-      if (cardCepsa !== undefined) updateData.cardCepsa = cardCepsa;
-    
+      updateData.name = name.trim();
+    }
+
+    if (lastName !== undefined) {
+      if (lastName === null) {
+        updateData.lastName = null;
+      } else if (typeof lastName !== 'string' || lastName.trim().length > 80) {
+        return res.status(400).json({ error: 'lastName debe ser un texto de máximo 80 caracteres.' });
+      } else {
+        updateData.lastName = lastName.trim();
+      }
+    }
+
+    if (garage !== undefined) {
+      const garageResult = validateGarage(garage);
+      if (garageResult.error) {
+        return res.status(400).json({ error: garageResult.error });
+      }
+      updateData.garage = garageResult.value;
+    }
+
+    if (activeGarageId !== undefined) {
+      if (activeGarageId === null) {
+        updateData.activeGarageId = null;
+      } else if (typeof activeGarageId !== 'string' || activeGarageId.trim().length > 64) {
+        return res.status(400).json({ error: 'activeGarageId debe ser un texto de máximo 64 caracteres.' });
+      } else {
+        updateData.activeGarageId = activeGarageId.trim();
+      }
+    }
+
+    if (vehicleName !== undefined) {
+      if (vehicleName === null) {
+        updateData.vehicleName = null;
+      } else if (typeof vehicleName !== 'string' || vehicleName.trim().length > 100) {
+        return res.status(400).json({ error: 'vehicleName debe ser un texto de máximo 100 caracteres.' });
+      } else {
+        updateData.vehicleName = vehicleName.trim();
+      }
+    }
+
+    if (theme !== undefined) {
+      if (typeof theme !== 'string' || !ALLOWED_THEMES.has(theme)) {
+        return res.status(400).json({ error: 'theme inválido.' });
+      }
+      updateData.theme = theme;
+    }
+
+    if (tankSize !== undefined) {
+      const parsedTank = parseStrictIntInRange(tankSize, 10, 200);
+      if (parsedTank === null) {
+        return res.status(400).json({ error: 'tankSize debe ser un número entero entre 10 y 200.' });
+      }
+      updateData.tankSize = parsedTank;
+    }
+
+    if (refuelAmount !== undefined) {
+      const parsedRefuel = parseStrictIntInRange(refuelAmount, 1, 500);
+      if (parsedRefuel === null) {
+        return res.status(400).json({ error: 'refuelAmount debe ser un número entero entre 1 y 500.' });
+      }
+      updateData.refuelAmount = parsedRefuel;
+    }
+
+    if (gpsApp !== undefined) {
+      if (typeof gpsApp !== 'string' || !ALLOWED_GPS_APPS.has(gpsApp)) {
+        return res.status(400).json({ error: 'gpsApp inválido.' });
+      }
+      updateData.gpsApp = gpsApp;
+    }
+
+    if (cardWaylet !== undefined) {
+      if (typeof cardWaylet !== 'boolean') {
+        return res.status(400).json({ error: 'cardWaylet debe ser booleano.' });
+      }
+      updateData.cardWaylet = cardWaylet;
+    }
+
+    if (cardCepsa !== undefined) {
+      if (typeof cardCepsa !== 'boolean') {
+        return res.status(400).json({ error: 'cardCepsa debe ser booleano.' });
+      }
+      updateData.cardCepsa = cardCepsa;
+    }
+
     if (Object.keys(updateData).length > 0) {
       await User.update(updateData, {
         where: { id: req.user.id }
       });
     }
-    
+
     const updatedUser = await User.findByPk(req.user.id, {
       attributes: { exclude: ['password'] }
     });
