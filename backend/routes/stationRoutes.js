@@ -53,7 +53,8 @@ router.get('/history/:stationId', async (req, res) => {
     });
     res.json(history);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error('Error obteniendo historial de precios:', error);
+    res.status(500).json({ error: 'Error obteniendo el historial de precios.' });
   }
 });
 

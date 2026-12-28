@@ -173,9 +173,7 @@ router.post('/favorites/toggle', verifyToken, async (req, res) => {
       }
   } catch (error) {
     console.error("Error BD Favoritos:", error);
-    let detail = error.message;
-    if (error.errors && error.errors.length > 0) detail = error.errors.map(e => e.message).join(", ");
-    res.status(500).json({ error: "BD Error: " + detail });
+    res.status(500).json({ error: "Error actualizando favoritos." });
   }
 });
 
@@ -187,7 +185,8 @@ router.get('/settings', verifyToken, async (req, res) => {
     if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
     res.json(user);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Error obteniendo configuración:", error);
+    res.status(500).json({ error: "Error obteniendo configuración." });
   }
 });
 
@@ -377,7 +376,8 @@ router.put('/settings', verifyToken, async (req, res) => {
     });
     res.json(updatedUser);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Error actualizando configuración:", error);
+    res.status(500).json({ error: "Error actualizando configuración." });
   }
 });
 

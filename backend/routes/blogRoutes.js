@@ -30,7 +30,8 @@ router.get('/blog', async (req, res) => {
       articles: posts.map(p => p.toArticleJSON())
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error listando artículos:', err);
+    res.status(500).json({ success: false, error: 'Error obteniendo artículos.' });
   }
 });
 
@@ -57,7 +58,8 @@ router.get('/blog/:slug', async (req, res) => {
       article: post.toArticleJSON()
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error obteniendo artículo:', err);
+    res.status(500).json({ success: false, error: 'Error obteniendo el artículo.' });
   }
 });
 
@@ -91,7 +93,8 @@ router.get('/admin/blog/status', verifyAdmin, async (req, res) => {
       logs: blogAutomationService.getLogs()
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error obteniendo estado del blog:', err);
+    res.status(500).json({ success: false, error: 'Error obteniendo el estado del blog.' });
   }
 });
 
@@ -109,7 +112,8 @@ router.post('/admin/blog/generate', verifyAdmin, async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error generando artículo IA:', err);
+    res.status(500).json({ success: false, error: 'Error generando el artículo.' });
   }
 });
 
@@ -119,7 +123,8 @@ router.post('/admin/blog/sync', verifyAdmin, async (req, res) => {
     await blogAutomationService.syncAiArticlesFile();
     res.json({ success: true, message: 'aiArticles.js sincronizado correctamente' });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error sincronizando aiArticles.js:', err);
+    res.status(500).json({ success: false, error: 'Error sincronizando artículos.' });
   }
 });
 

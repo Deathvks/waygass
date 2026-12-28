@@ -27,7 +27,8 @@ router.post('/trigger-cron', verifyAdmin, async (req, res) => {
     fetchAndStoreDailyPrices();
     res.json({ message: "Descarga iniciada en segundo plano." });
   } catch(e) {
-    res.status(500).json({ error: e.message });
+    console.error('Error iniciando descarga cron:', e);
+    res.status(500).json({ error: 'Error iniciando la descarga.' });
   }
 });
 
@@ -37,10 +38,12 @@ router.get('/force-history-sync', verifyAdmin, async (req, res) => {
     if (result && result.success) {
       res.json({ message: result.message });
     } else {
-      res.status(500).json({ error: "Error de la API del Ministerio: " + (result ? result.message : "Desconocido") });
+      console.error('Error en sincronización de historial:', result ? result.message : 'Desconocido');
+      res.status(500).json({ error: 'Error sincronizando datos de la API del Ministerio.' });
     }
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    console.error('Error en force-history-sync:', e);
+    res.status(500).json({ error: 'Error sincronizando datos de la API del Ministerio.' });
   }
 });
 
