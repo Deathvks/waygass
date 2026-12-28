@@ -43,17 +43,25 @@ if (process.env.ALLOWED_ORIGINS) {
   });
 }
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const isNgrokDevOrigin = (origin) => {
+  if (isProduction) return false;
+  try {
+    const { hostname } = new URL(origin);
+    return hostname.endsWith('.ngrok-free.app') || hostname.endsWith('.ngrok.io');
+  } catch (_) {
+    return false;
+  }
+};
+
 const corsOptions = {
   origin: (origin, callback) => {
     // Permitir peticiones sin header 'Origin' (como apps móviles nativas, PWAs, curl, cron)
     if (!origin) return callback(null, true);
 
-    // Permitir orígenes autorizados y túneles de desarrollo
-    if (
-      allowedOrigins.includes(origin) ||
-      /\.ngrok-free\.app$/.test(origin) ||
-      /\.ngrok\.io$/.test(origin)
-    ) {
+    // Permitir orígenes autorizados y túneles ngrok solo fuera de producción
+    if (allowedOrigins.includes(origin) || isNgrokDevOrigin(origin)) {
       return callback(null, true);
     }
 
