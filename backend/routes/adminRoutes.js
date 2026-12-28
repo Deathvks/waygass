@@ -60,17 +60,16 @@ router.get('/stats', verifyAdmin, async (req, res) => {
     const lastUpdate = await db.PriceHistory.max('createdAt');
 
     res.json({
-        totalUsers,
-        proUsers,
-        totalValidations,
-        totalStations: totalStations || 0,
-        debugTotalRows: await db.PriceHistory.count(),
-        debugSchema: await db.sequelize.query("SELECT sql FROM sqlite_master WHERE type='table' AND name='PriceHistories'", { type: db.sequelize.QueryTypes.SELECT }),
-
-        lastStationUpdate: lastUpdate || null,
-        lastCronError: global.lastCronError || ("Rows: " + await db.PriceHistory.count() + " | Schema: " + JSON.stringify(await db.sequelize.query("SELECT sql FROM sqlite_master WHERE type='table' AND name='PriceHistories'", { type: db.sequelize.QueryTypes.SELECT })))
-      });
-  } catch (e) { console.error('Stats error:', e); res.status(500).json({ error: e.message }); }
+      totalUsers,
+      proUsers,
+      totalValidations,
+      totalStations: totalStations || 0,
+      lastStationUpdate: lastUpdate || null
+    });
+  } catch (e) {
+    console.error('Stats error:', e);
+    res.status(500).json({ error: 'Error obteniendo estadísticas.' });
+  }
 });
 
 router.get('/users', verifyAdmin, async (req, res) => {
