@@ -173,7 +173,82 @@ setInterval(() => {
       loginAttemptsTracker.delete(ip);
     }
   }
+  for (const trackerMap of emailLimiterMaps) {
+    for (const [key, record] of trackerMap.entries()) {
+      if (now > record.resetAt) {
+        trackerMap.delete(key);
+      }
+    }
+  }
 }, 60000);
+
+// --- Rate Limiting Específico para Registro y Reenvío de Verificación ---
+const emailLimiterMaps = [];
+
+const checkAndBumpWindow = (map, key, max, windowMs, now) => {
+  const existing = map.get(key);
+  if (!existing || now > existing.resetAt) {
+    map.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, remainingMs: 0 };
+  }
+  if (existing.count >= max) {
+    return { allowed: false, remainingMs: existing.resetAt - now };
+  }
+  existing.count += 1;
+  return { allowed: true, remainingMs: 0 };
+};
+
+const createEmailRateLimiter = ({ name, maxPerIp, maxPerEmail, windowMs }) => {
+  const ipMap = new Map();
+  const emailMap = new Map();
+  emailLimiterMaps.push(ipMap, emailMap);
+
+  return (req, res, next) => {
+    const ip = getClientIp(req);
+    req.clientIP = ip;
+    const now = Date.now();
+
+    const ipResult = checkAndBumpWindow(ipMap, ip, maxPerIp, windowMs, now);
+    const rawEmail = req.body && typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const emailResult = rawEmail
+      ? checkAndBumpWindow(emailMap, rawEmail, maxPerEmail, windowMs, now)
+      : { allowed: true, remainingMs: 0 };
+
+    if (!ipResult.allowed || !emailResult.allowed) {
+      const remainingMs = Math.max(ipResult.remainingMs, emailResult.remainingMs);
+      const remainingMinutes = Math.max(1, Math.ceil(remainingMs / 60000));
+      SecurityLog.create({
+        ip,
+        method: req.method,
+        path: req.path,
+        statusCode: 429,
+        userAgent: req.headers['user-agent'] || '',
+        eventType: 'RATE_LIMITED',
+        detail: `${name} limitado por frecuencia`
+      }).catch(() => {});
+
+      return res.status(429).json({
+        error: `Demasiadas solicitudes. Inténtalo de nuevo en ${remainingMinutes} minuto${remainingMinutes > 1 ? 's' : ''}.`
+      });
+    }
+
+    next();
+  };
+};
+
+const registerRateLimiter = createEmailRateLimiter({
+  name: 'Registro',
+  maxPerIp: 5,
+  maxPerEmail: 3,
+  windowMs: 15 * 60 * 1000
+});
+
+const resendVerificationRateLimiter = createEmailRateLimiter({
+  name: 'Reenvío de verificación',
+  maxPerIp: 3,
+  maxPerEmail: 3,
+  windowMs: 15 * 60 * 1000
+});
 
 // --- Rate Limiting Específico para Login (Anti Fuerza Bruta) ---
 const loginAttemptsTracker = new Map();
@@ -248,5 +323,7 @@ module.exports = {
   unblockIP,
   loginRateLimiter,
   recordFailedLogin,
-  clearLoginAttempts
+  clearLoginAttempts,
+  registerRateLimiter,
+  resendVerificationRateLimiter
 };

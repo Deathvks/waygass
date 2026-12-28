@@ -8,7 +8,7 @@ const { OAuth2Client } = require('google-auth-library');
 const db = require('../models');
 const { SecurityLog } = db;
 const User = db.users;
-const { loginRateLimiter, recordFailedLogin, clearLoginAttempts } = require('../middlewares/securityMiddleware');
+const { loginRateLimiter, recordFailedLogin, clearLoginAttempts, registerRateLimiter, resendVerificationRateLimiter } = require('../middlewares/securityMiddleware');
 
 const JWT_SECRET = require('../config/jwtSecret');
 const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -38,7 +38,7 @@ const transporter = hasSmtpCredentials
     })
   : null;
 
-  router.post('/register', async (req, res) => {
+  router.post('/register', registerRateLimiter, async (req, res) => {
     try {
       const { name, lastName, email, password, rememberMe } = req.body;
       const expiresIn = rememberMe ? '30d' : '7d';
@@ -154,7 +154,7 @@ const transporter = hasSmtpCredentials
     }
   });
   // Reenviar email de verificación
-  router.post('/resend-verification', async (req, res) => {
+  router.post('/resend-verification', resendVerificationRateLimiter, async (req, res) => {
     try {
       const { email } = req.body;
       if (!email) return res.status(400).json({ error: 'Email requerido.' });
