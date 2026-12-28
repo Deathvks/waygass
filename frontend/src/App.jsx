@@ -694,36 +694,137 @@ function App({ initialAuth = false }) {
    return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) * 1.35;
  };
 
- const isOpenNow = (scheduleStr) => {
- if (!scheduleStr) return true;
- const s = scheduleStr.toLowerCase();
- if (s.includes('24h') || s.includes('00:00-23:59')) return true;
- 
+ const DAY_MAP = { l: 0, m: 1, x: 2, j: 3, v: 4, s: 5, d: 6 };
+
+ const getMadridNow = () => {
+ try {
+ const parts = new Intl.DateTimeFormat('en-US', {
+ timeZone: 'Europe/Madrid',
+ weekday: 'short',
+ hour: '2-digit',
+ minute: '2-digit',
+ hour12: false
+ }).formatToParts(new Date());
+ const get = (type) => parts.find(p => p.type === type)?.value;
+ const wk = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[get('weekday')];
+ const hour = parseInt(get('hour'), 10) % 24;
+ const minute = parseInt(get('minute'), 10);
+ if (wk !== undefined && !Number.isNaN(hour) && !Number.isNaN(minute)) {
+ return { dayIdx: wk, currentMinutes: hour * 60 + minute };
+ }
+ } catch (_) {}
  const now = new Date();
- const currentMinutes = now.getHours() * 60 + now.getMinutes();
+ return { dayIdx: (now.getDay() + 6) % 7, currentMinutes: now.getHours() * 60 + now.getMinutes() };
+ };
+
+ const expandDayToken = (token) => {
+ const clean = token.toLowerCase().replace(/\s+/g, '');
+ const result = new Set();
+ const pieces = clean.split(',').filter(Boolean);
+ for (const piece of pieces) {
+ const rangeMatch = piece.match(/^([lmxjvds])-([lmxjvds])$/);
+ if (rangeMatch) {
+ const start = DAY_MAP[rangeMatch[1]];
+ const end = DAY_MAP[rangeMatch[2]];
+ let idx = start;
+ for (let i = 0; i < 7; i++) {
+ result.add(idx);
+ if (idx === end) break;
+ idx = (idx + 1) % 7;
+ }
+ } else if (DAY_MAP[piece] !== undefined) {
+ result.add(DAY_MAP[piece]);
+ }
+ }
+ return result;
+ };
+
+ const isOpenNow = (scheduleStr, nowOverride) => {
+ if (!scheduleStr || typeof scheduleStr !== 'string') return null;
+ const raw = scheduleStr.trim();
+ if (!raw || raw.toLowerCase() === 'horario no disponible') return null;
+
+ const { dayIdx: todayIdx, currentMinutes } = nowOverride || getMadridNow();
+ const prevDayIdx = (todayIdx + 6) % 7;
+
+ const segments = raw.split(';').map(seg => seg.trim()).filter(Boolean);
+ let parsedAnyRule = false;
+ let hasDayHeaders = false;
+ let matchedToday = false;
+ let openNow = false;
+
+ for (const seg of segments) {
+ const colonIdx = seg.indexOf(':');
+ let days = null;
+ let body = seg;
+
+ if (colonIdx !== -1) {
+ const header = seg.slice(0, colonIdx).trim();
+ const expanded = expandDayToken(header);
+ if (expanded.size > 0) {
+ days = expanded;
+ hasDayHeaders = true;
+ body = seg.slice(colonIdx + 1).trim();
+ }
+ }
+
+ const bodyLower = body.toLowerCase();
+ const appliesToday = days === null || days.has(todayIdx);
+ const appliesPrevDay = days === null || days.has(prevDayIdx);
+
+ if (bodyLower.includes('24h') || bodyLower.includes('00:00-23:59')) {
+ parsedAnyRule = true;
+ if (appliesToday) {
+ matchedToday = true;
+ openNow = true;
+ }
+ continue;
+ }
+
+ if (bodyLower.includes('cerrado')) {
+ parsedAnyRule = true;
+ if (appliesToday) matchedToday = true;
+ continue;
+ }
 
  const regex = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g;
  let match;
- let hasTimeRange = false;
- let isCurrentlyOpen = false;
+ let foundRange = false;
+ while ((match = regex.exec(bodyLower)) !== null) {
+ foundRange = true;
+ parsedAnyRule = true;
+ const startMinutes = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+ const endMinutes = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
 
- while ((match = regex.exec(s)) !== null) {
- hasTimeRange = true;
- const startMinutes = parseInt(match[1]) * 60 + parseInt(match[2]);
- let endMinutes = parseInt(match[3]) * 60 + parseInt(match[4]);
- if (endMinutes < startMinutes) endMinutes += 24 * 60; // closes after midnight
-
- let checkMinutes = currentMinutes;
- if (currentMinutes < startMinutes && endMinutes > 24 * 60) {
- checkMinutes += 24 * 60;
+ if (endMinutes < startMinutes) {
+ // Cruza medianoche (ej. 22:00-06:00)
+ if (appliesToday) {
+ matchedToday = true;
+ if (currentMinutes >= startMinutes) openNow = true;
+ }
+ if (appliesPrevDay && currentMinutes <= endMinutes) {
+ matchedToday = true;
+ openNow = true;
+ }
+ } else if (startMinutes === 0 && endMinutes === 0) {
+ if (appliesToday) {
+ matchedToday = true;
+ openNow = true;
+ }
+ } else if (appliesToday) {
+ matchedToday = true;
+ if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) {
+ openNow = true;
+ }
+ }
  }
 
- if (checkMinutes >= startMinutes && checkMinutes <= endMinutes) {
- isCurrentlyOpen = true;
- break;
+ if (!foundRange && bodyLower.length === 0) continue;
  }
- }
- return hasTimeRange ? isCurrentlyOpen : true; // default to open if unparseable
+
+ if (!parsedAnyRule) return null;
+ if (matchedToday) return openNow;
+ return hasDayHeaders ? false : null;
  };
 
  const getGpsUrl = (lat, lng) => {
@@ -776,7 +877,7 @@ function App({ initialAuth = false }) {
  }
  
  if (filters.openNow) {
- processed = processed.filter(s => s.isOpen);
+ processed = processed.filter(s => s.isOpen === true);
  }
  
  if (filters.priceCategory === 'cheap') {

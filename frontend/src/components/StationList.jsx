@@ -352,13 +352,25 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
 
  <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-3 border-t border-slate-100 dark:border-slate-800">
  <div className={`flex items-start sm:items-center gap-1.5 text-[11px] font-medium px-2 py-1.5 rounded-md mr-3 ${
- s.isOpen ? 'bg-emerald-50 dark:bg-emerald-500/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400' : 'bg-red-50 dark:bg-red-500/10 backdrop-blur-md text-red-600 dark:text-red-400'
+ s.isOpen === true
+   ? 'bg-emerald-50 dark:bg-emerald-500/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400'
+   : s.isOpen === false
+     ? 'bg-red-50 dark:bg-red-500/10 backdrop-blur-md text-red-600 dark:text-red-400'
+     : 'bg-slate-100 dark:bg-white/5 backdrop-blur-md text-slate-500 dark:text-slate-400'
  }`}>
- <i className={`fa-regular fa-clock text-xs shrink-0 mt-[1px] ${s.isOpen ? 'text-emerald-500' : 'text-red-500'}`}></i>
+ <i className={`fa-regular fa-clock text-xs shrink-0 mt-[1px] ${
+ s.isOpen === true ? 'text-emerald-500' : s.isOpen === false ? 'text-red-500' : 'text-slate-400'
+ }`}></i>
  <span className="leading-relaxed">
-    <span className={s.isOpen ? 'font-bold' : 'font-bold'}>
-      {s.isOpen ? 'Abierto' : 'Cerrado'}
-    </span> &bull; {s.schedule}
+    {s.isOpen === null ? (
+      <span>{s.schedule || 'Horario no disponible'}</span>
+    ) : (
+      <>
+        <span className="font-bold">
+          {s.isOpen ? 'Abierto' : 'Cerrado'}
+        </span> &bull; {s.schedule}
+      </>
+    )}
   </span>
  </div>
  <div className="flex items-center gap-1.5 shrink-0">
