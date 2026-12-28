@@ -217,10 +217,17 @@ function App({ initialAuth = false }) {
     document.documentElement.style.setProperty('--app-secondary', c.secondary);
   }, [settings.appColor]);
 
+  const profileLoadedRef = useRef(false);
+  const skipNextSyncRef = useRef(false);
+
   // Persistir ajustes localmente y en la cuenta del usuario si ha iniciado sesión
  useEffect(() => {
     safeSetItem('waygas_settings', JSON.stringify(settings));
-    if (authToken) {
+    if (authToken && profileLoadedRef.current) {
+      if (skipNextSyncRef.current) {
+        skipNextSyncRef.current = false;
+        return;
+      }
       const parsedRefuel = Number(settings.refuelAmount);
       const payload = {
         ...settings,
@@ -363,14 +370,35 @@ function App({ initialAuth = false }) {
  if (res.data) {
       setAuthUser(res.data);
       localStorage.setItem('waygas_user', JSON.stringify(res.data));
-      
+
+      let parsedGarage;
+      if (Array.isArray(res.data.garage)) {
+        parsedGarage = res.data.garage;
+      } else if (typeof res.data.garage === 'string' && res.data.garage.trim()) {
+        try {
+          const tmp = JSON.parse(res.data.garage);
+          if (Array.isArray(tmp)) parsedGarage = tmp;
+        } catch (_) {}
+      }
+
+      skipNextSyncRef.current = true;
+      profileLoadedRef.current = true;
       setSettings(prev => ({
         ...prev,
         tankSize: res.data.tankSize || prev.tankSize,
         refuelAmount: res.data.refuelAmount || prev.refuelAmount,
         gpsApp: res.data.gpsApp || prev.gpsApp,
         theme: res.data.theme || prev.theme,
-        appColor: res.data.appColor || prev.appColor
+        appColor: res.data.appColor || prev.appColor,
+        garage: parsedGarage !== undefined ? parsedGarage : prev.garage,
+        activeGarageId: res.data.activeGarageId !== undefined && res.data.activeGarageId !== null
+          ? res.data.activeGarageId
+          : (parsedGarage !== undefined ? (parsedGarage[0]?.id ?? null) : prev.activeGarageId),
+        vehicleName: res.data.vehicleName !== undefined && res.data.vehicleName !== null
+          ? res.data.vehicleName
+          : prev.vehicleName,
+        cardWaylet: typeof res.data.cardWaylet === 'boolean' ? res.data.cardWaylet : prev.cardWaylet,
+        cardCepsa: typeof res.data.cardCepsa === 'boolean' ? res.data.cardCepsa : prev.cardCepsa
       }));
     }
  } catch (e) {
@@ -533,6 +561,8 @@ function App({ initialAuth = false }) {
  if (!queryParamProvince) {
    getUserGPS();
  }
+ profileLoadedRef.current = false;
+ skipNextSyncRef.current = false;
  if (authToken) {
  fetchProfile();
  fetchFavorites();
