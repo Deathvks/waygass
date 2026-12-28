@@ -291,8 +291,8 @@ router.post('/login', loginRateLimiter, async (req, res) => {
     }
 
 
-    // Generar JWT
-    const token = jwt.sign({ id: user.id, role: user.role, email: user.email }, JWT_SECRET, { expiresIn: rememberMe ? '365d' : '1d' });
+    // Generar JWT (máximo 30 días incluso con "Recuérdame")
+    const token = jwt.sign({ id: user.id, role: user.role, email: user.email }, JWT_SECRET, { expiresIn: rememberMe ? '30d' : '1d' });
     
     res.json({
       token,
