@@ -106,10 +106,13 @@ const autoBlockIp = async (ip, reason, req) => {
   }
 };
 
+const getClientIp = (req) => {
+  const raw = req.ip || req.socket?.remoteAddress || 'unknown';
+  return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+};
+
 const securityMiddleware = async (req, res, next) => {
-  const forwarded = req.headers["x-forwarded-for"];
-  const realIp = req.headers["x-real-ip"];
-  const ip = (forwarded ? forwarded.split(",")[0] : null) || realIp || req.ip || req.connection?.remoteAddress || "unknown";
+  const ip = getClientIp(req);
   req.clientIP = ip;
 
   // 1. Rechazar IPs bloqueadas inmediatamente
@@ -178,9 +181,7 @@ const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_BLOCK_TIME_MS = 5 * 60 * 1000; // 5 minutos de bloqueo
 
 const loginRateLimiter = (req, res, next) => {
-  const forwarded = req.headers["x-forwarded-for"];
-  const realIp = req.headers["x-real-ip"];
-  const ip = (forwarded ? forwarded.split(",")[0] : null) || realIp || req.ip || req.connection?.remoteAddress || "unknown";
+  const ip = getClientIp(req);
   req.clientIP = ip;
 
   const now = Date.now();

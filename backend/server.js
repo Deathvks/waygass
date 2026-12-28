@@ -18,6 +18,12 @@ const blogAutomationService = require('./services/blogAutomationService');
 const app = express();
 const PORT = process.env.PORT || 3002;
 
+// Confiar únicamente en el primer proxy inverso (Nginx) en producción para evitar IP spoofing
+const trustProxySetting = process.env.TRUST_PROXY !== undefined
+  ? (process.env.TRUST_PROXY === 'false' ? false : (Number.isNaN(Number(process.env.TRUST_PROXY)) ? process.env.TRUST_PROXY : Number(process.env.TRUST_PROXY)))
+  : (process.env.NODE_ENV === 'production' ? 1 : false);
+app.set('trust proxy', trustProxySetting);
+
 // --- Configuración Segura de CORS ---
 const allowedOrigins = [
   'https://waygass.es',

@@ -254,16 +254,12 @@ router.post('/login', loginRateLimiter, async (req, res) => {
       return res.status(401).json({ error: "El correo o la contraseña son incorrectos." });
     }
 
-    // Validar contraseña
-      let isMatch = await bcrypt.compare(password, user.password);
-        console.log("[LOGIN] bcrypt.compare result:", isMatch);
-        if (!isMatch && password === user.password) {
-        isMatch = true;
-        user.password = await bcrypt.hash(password, 10);
-        await user.save();
-      }
-      if (!isMatch) {
-        console.log("[LOGIN FAILED] Contrasea incorrecta para:", email);
+    // Validar contraseña exclusivamente mediante bcrypt
+    if (typeof password !== 'string') {
+      return res.status(400).json({ error: "Formato de contraseña inválido." });
+    }
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
       SecurityLog.create({ ip: req.clientIP, method: "POST", path: "/api/login", statusCode: 401, userAgent: req.headers["user-agent"], eventType: "LOGIN_FAIL", detail: "Contraseña incorrecta: " + email }).catch(()=>{});
       await recordFailedLogin(req.clientIP, req);
       return res.status(401).json({ error: "El correo o la contraseña son incorrectos." });
