@@ -20,6 +20,11 @@ const escapeHtml = (value) => String(value ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
+const isConfiguredAdminEmail = (candidate) => {
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  return Boolean(adminEmail) && String(candidate || '').trim().toLowerCase() === adminEmail;
+};
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.dondominio.com',
   port: process.env.SMTP_PORT || 587,
@@ -81,8 +86,8 @@ const transporter = nodemailer.createTransport({
       password: hashedPassword,
       isVerified: false,
       verificationToken,
-      role: email === 'dylanjesussuarez@gmail.com' ? 'admin' : 'user',
-      subscription: email === 'dylanjesussuarez@gmail.com' ? 'pro' : 'free'
+      role: isConfiguredAdminEmail(email) ? 'admin' : 'user',
+      subscription: isConfiguredAdminEmail(email) ? 'pro' : 'free'
     });
 
 
@@ -280,8 +285,8 @@ router.post('/login', loginRateLimiter, async (req, res) => {
       clearLoginAttempts(req.clientIP);
       SecurityLog.create({ ip: req.clientIP, method: "POST", path: "/api/login", statusCode: 200, userAgent: req.headers["user-agent"], userId: user.id, eventType: "LOGIN_OK", detail: "Login exitoso: " + user.email }).catch(()=>{});
 
-      // Auto-upgrade a ADMIN en login (para entorno de producción si la cuenta ya existía)
-    if (email === 'dylanjesussuarez@gmail.com') {
+    // Auto-upgrade a ADMIN solo si coincide con ADMIN_EMAIL en .env
+    if (isConfiguredAdminEmail(email)) {
       let updated = false;
       if (user.role !== 'admin') { user.role = 'admin'; updated = true; }
       if (user.subscription !== 'pro') { user.subscription = 'pro'; updated = true; }
