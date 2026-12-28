@@ -13,6 +13,13 @@ const { loginRateLimiter, recordFailedLogin, clearLoginAttempts } = require('../
 const JWT_SECRET = require('../config/jwtSecret');
 const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.dondominio.com',
   port: process.env.SMTP_PORT || 587,
@@ -89,9 +96,9 @@ const transporter = nodemailer.createTransport({
       subject: 'Verifica tu cuenta en WayGass',
       html: `
         <div style="font-family: Arial, sans-serif; text-align: center; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-          <h2 style="color: #f97316;">¡Bienvenido a WayGass, ${name}!</h2>
+          <h2 style="color: #f97316;">¡Bienvenido a WayGass, ${escapeHtml(name)}!</h2>
           <p>Gracias por registrarte. Para poder iniciar sesión y empezar a ahorrar en combustible, por favor verifica tu cuenta haciendo clic en el siguiente botón:</p>
-          <a href="${verifyUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #f97316; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Verificar Cuenta</a>
+          <a href="${escapeHtml(verifyUrl)}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #f97316; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Verificar Cuenta</a>
           <p style="font-size: 12px; color: #666;">Si no te has registrado en WayGass, puedes ignorar este correo.</p>
         </div>
       `
@@ -168,9 +175,9 @@ const transporter = nodemailer.createTransport({
         subject: 'Verifica tu cuenta en WayGass (Reenvío)',
         html: `
           <div style="font-family: Arial, sans-serif; text-align: center; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-            <h2 style="color: #f97316;">¡Hola de nuevo, ${user.name}!</h2>
+            <h2 style="color: #f97316;">¡Hola de nuevo, ${escapeHtml(user.name)}!</h2>
             <p>Has solicitado un nuevo enlace para verificar tu cuenta en WayGass.</p>
-            <a href="${verifyUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #f97316; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Verificar Cuenta</a>
+            <a href="${escapeHtml(verifyUrl)}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #f97316; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Verificar Cuenta</a>
             <p style="font-size: 12px; color: #666;">Si no has solicitado este correo, puedes ignorarlo.</p>
           </div>
         `
