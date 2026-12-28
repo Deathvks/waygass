@@ -136,9 +136,15 @@ const transporter = hasSmtpCredentials
   router.get('/verify', async (req, res) => {
     try {
       const { token } = req.query;
-      if (!token) return res.status(400).json({ error: 'Token no proporcionado.' });
+      if (typeof token !== 'string') {
+        return res.status(400).json({ error: 'Token no proporcionado o inválido.' });
+      }
+      const cleanToken = token.trim();
+      if (!cleanToken || cleanToken.length > 128) {
+        return res.status(400).json({ error: 'Token no proporcionado o inválido.' });
+      }
 
-      const user = await User.findOne({ where: { verificationToken: token } });
+      const user = await User.findOne({ where: { verificationToken: cleanToken } });
       if (!user) {
         return res.status(400).json({ error: 'Token inválido o expirado.' });
       }
