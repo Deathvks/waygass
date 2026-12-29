@@ -41,32 +41,38 @@ const VEHICLE_PROFILES = {
 
 const TIER_THEMES = {
   free: {
-    accent: '#94a3b8',
+    accent: '#475569',
     accentBright: '#e2e8f0',
-    glow: 'rgba(148, 163, 184, 0.24)',
-    rimLine: 'rgba(203, 213, 225, 0.55)',
-    barGrad: 'linear-gradient(90deg, #64748b 0%, #cbd5e1 100%)',
-    dotClass: 'bg-slate-400',
+    wireLight: '#1e293b',
+    wireDark: '#e2e8f0',
+    glow: 'rgba(100, 116, 139, 0.24)',
+    rimLine: 'rgba(148, 163, 184, 0.72)',
+    barGrad: 'linear-gradient(90deg, #334155 0%, #64748b 100%)',
+    dotClass: 'bg-slate-500 dark:bg-slate-300',
     badgeText: 'FREE',
-    badgeClass: 'text-slate-600 dark:text-slate-300 border-slate-400/30 bg-slate-500/10',
+    badgeClass: 'text-slate-700 dark:text-slate-200 border-slate-400/40 bg-slate-500/12',
   },
   pro: {
     accent: '#6b62f2',
     accentBright: '#a5a0ff',
+    wireLight: '#4f46e5',
+    wireDark: '#a5a0ff',
     glow: 'rgba(107, 98, 242, 0.30)',
-    rimLine: 'rgba(129, 122, 255, 0.85)',
+    rimLine: 'rgba(129, 122, 255, 0.90)',
     barGrad: 'linear-gradient(90deg, #6b62f2 0%, #34d399 100%)',
-    dotClass: 'bg-indigo-400',
+    dotClass: 'bg-indigo-500 dark:bg-indigo-400',
     badgeText: 'PRO',
     badgeClass: 'text-indigo-700 dark:text-indigo-200 border-indigo-500/35 bg-indigo-500/15',
   },
   fleet: {
-    accent: '#f5b44b',
+    accent: '#d97706',
     accentBright: '#fde0a0',
-    glow: 'rgba(245, 180, 75, 0.25)',
-    rimLine: 'rgba(245, 196, 105, 0.85)',
+    wireLight: '#b45309',
+    wireDark: '#fde0a0',
+    glow: 'rgba(245, 180, 75, 0.26)',
+    rimLine: 'rgba(245, 196, 105, 0.90)',
     barGrad: 'linear-gradient(90deg, #d97706 0%, #fcd34d 100%)',
-    dotClass: 'bg-amber-300',
+    dotClass: 'bg-amber-500 dark:bg-amber-300',
     badgeText: 'FLOTA',
     badgeClass: 'text-amber-800 dark:text-amber-200 border-amber-400/40 bg-amber-400/15',
   },
@@ -168,9 +174,9 @@ export default function GarageCar3D({
       const tgt = targetRef.current;
       const cur = currentRef.current;
 
-      const idleRx = reduced ? 12 : 12 + Math.sin(t * 0.72) * 3.2;
-      const idleRy = reduced ? -14 : -13 + Math.cos(t * 0.52) * 13;
-      const idleTy = reduced ? 0 : Math.sin(t * 1.1) * 4;
+      const idleRx = reduced ? 6 : 6 + Math.sin(t * 0.72) * 2.2;
+      const idleRy = reduced ? -14 : -12 + Math.cos(t * 0.52) * 14;
+      const idleTy = reduced ? 0 : Math.sin(t * 1.1) * 3.5;
 
       const goalRx = tgt.active ? tgt.rx : idleRx;
       const goalRy = tgt.active ? tgt.ry : idleRy;
@@ -237,8 +243,8 @@ export default function GarageCar3D({
     const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
     targetRef.current = {
       active: true,
-      ry: (px - 0.5) * 44,
-      rx: 12 + (0.5 - py) * 20,
+      ry: (px - 0.5) * 46,
+      rx: 6 + (0.5 - py) * 12,
       gx: px * 100,
       gy: py * 100,
     };
@@ -320,97 +326,140 @@ export default function GarageCar3D({
       </div>
 
       {/* 3D Interactive Showroom Stage */}
-      <div className="absolute inset-0 flex items-center justify-center pt-2 pb-9 pointer-events-none">
+      <div className="absolute inset-0 flex items-center justify-center pt-1 pb-12 pointer-events-none">
         <div
           ref={stageRef}
-          className="relative w-[248px] h-[126px] will-change-transform"
+          className="relative w-[248px] h-[132px] will-change-transform"
           style={{
             transformStyle: 'preserve-3d',
-            transform: 'perspective(920px) rotateX(14deg) rotateY(-14deg)',
+            transform: 'perspective(920px) rotateX(6deg) rotateY(-12deg)',
           }}
         >
-          {/* Turntable Base Shadow */}
+          {/* Solid Machined 3D Turntable Plinth (layered vertically so it never collapses edge-on) */}
           <div
             aria-hidden="true"
             className="absolute left-1/2 -bottom-[10px] -ml-[124px] w-[248px] h-[54px] rounded-full"
             style={{
-              transform: 'rotateX(76deg) translateZ(-26px)',
-              background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.48) 0%, transparent 72%)',
+              transform: 'rotateX(52deg) translateZ(-26px)',
+              background: 'radial-gradient(ellipse at center, rgba(15,23,42,0.42) 0%, transparent 72%)',
             }}
           />
-
-          {/* Turntable Lower Rim */}
           <div
             aria-hidden="true"
-            className="absolute left-1/2 -bottom-[2px] -ml-[116px] w-[232px] h-[48px] rounded-full border border-black/20 dark:border-white/15"
+            className="absolute left-1/2 bottom-[0px] -ml-[116px] w-[232px] h-[48px] rounded-full"
             style={{
-              transform: 'rotateX(76deg) translateZ(-14px)',
-              background: 'linear-gradient(180deg, #1b1d26 0%, #0a0b10 100%)',
+              transform: 'rotateX(52deg) translateZ(-22px)',
+              background: 'linear-gradient(180deg, #0b0d12 0%, #050608 100%)',
+              border: '1px solid rgba(255,255,255,0.08)',
             }}
           />
-
-          {/* Turntable Top Brushed Disc */}
           <div
             aria-hidden="true"
-            className="absolute left-1/2 bottom-[2px] -ml-[114px] w-[228px] h-[46px] rounded-full border"
+            className="absolute left-1/2 bottom-[4px] -ml-[116px] w-[232px] h-[48px] rounded-full"
             style={{
-              transform: 'rotateX(76deg) translateZ(-10px)',
+              transform: 'rotateX(52deg) translateZ(-18px)',
+              background: 'linear-gradient(180deg, #1b1f29 0%, #0e1016 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 bottom-[8px] -ml-[114px] w-[228px] h-[46px] rounded-full border"
+            style={{
+              transform: 'rotateX(52deg) translateZ(-14px)',
               borderColor: tier.rimLine,
-              background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.14) 0%, rgba(28,30,40,0.92) 64%, rgba(10,11,16,0.98) 100%)',
+              background: 'radial-gradient(ellipse at 50% 35%, #373e4f 0%, #1d212b 58%, #0f1117 100%)',
               boxShadow: `inset 0 0 18px ${tier.glow}`,
             }}
           />
-
-          {/* Turntable Inner Ring */}
           <div
             aria-hidden="true"
-            className="absolute left-1/2 bottom-[10px] -ml-[86px] w-[172px] h-[30px] rounded-full border border-dashed border-white/25"
-            style={{ transform: 'rotateX(76deg) translateZ(-8px)' }}
+            className="absolute left-1/2 bottom-[16px] -ml-[86px] w-[172px] h-[30px] rounded-full border border-dashed border-white/30"
+            style={{ transform: 'rotateX(52deg) translateZ(-12px)' }}
           />
-
-          {/* Underbody Contact Shadow */}
+          {/* Subtle contact glow/shadow right beneath tires */}
           <div
             aria-hidden="true"
-            className="absolute left-1/2 bottom-[14px] -ml-[96px] w-[192px] h-[22px] rounded-full"
+            className="absolute left-1/2 bottom-[19px] -ml-[92px] w-[184px] h-[24px] rounded-full"
             style={{
-              transform: 'rotateX(76deg) translateZ(-4px)',
+              transform: 'rotateX(52deg) translateZ(-10px)',
               background: isEmpty
                 ? `radial-gradient(ellipse at center, ${tier.glow} 0%, transparent 72%)`
-                : 'radial-gradient(ellipse at center, rgba(0,0,0,0.72) 0%, transparent 72%)',
+                : 'radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, transparent 72%)',
             }}
           />
 
           {/* Volumetric 3D Vehicle Extrusion Slices */}
           {isEmpty ? (
             <>
-              {[-6, 0, 6].map((z, idx) => (
-                <svg
-                  key={z}
-                  viewBox="0 0 240 96"
-                  className="absolute inset-x-0 bottom-[14px] w-full h-[98px] overflow-visible"
-                  style={{ transform: `translateZ(${z}px)`, opacity: idx === 2 ? 0.95 : 0.35 }}
-                >
-                  <path
-                    d={VEHICLE_PROFILES.touring.body}
-                    fill={idx === 2 ? 'rgba(148,163,184,0.06)' : 'none'}
-                    stroke={tier.accentBright}
-                    strokeWidth={idx === 2 ? 1.5 : 1}
-                    strokeDasharray={idx === 2 ? '5 4' : '2 5'}
-                  />
-                  {VEHICLE_PROFILES.touring.wheels.map((wx) => (
-                    <circle
-                      key={wx}
-                      cx={wx}
-                      cy="69"
-                      r="15"
-                      fill="none"
-                      stroke={tier.accent}
-                      strokeWidth="1"
-                      strokeDasharray="3 4"
+              {[-10, -4, 2, 8, 12].map((z, idx) => {
+                const isFront = idx === 4;
+                const isBack = idx === 0;
+                return (
+                  <svg
+                    key={z}
+                    viewBox="0 0 240 96"
+                    className="absolute inset-x-0 bottom-[22px] w-full h-[98px] overflow-visible"
+                    style={{ transform: `translateZ(${z}px)` }}
+                  >
+                    <path
+                      d={VEHICLE_PROFILES.touring.body}
+                      className={
+                        isFront
+                          ? 'fill-slate-900/20 dark:fill-white/10 stroke-slate-800 dark:stroke-slate-200'
+                          : isBack
+                            ? 'fill-slate-900/10 dark:fill-white/5 stroke-slate-600/50 dark:stroke-white/25'
+                            : 'fill-slate-900/5 dark:fill-white/[0.03] stroke-slate-500/25 dark:stroke-white/15'
+                      }
+                      strokeWidth={isFront ? 1.6 : 0.9}
+                      strokeDasharray={isFront ? '5 3.5' : '2 4'}
+                      strokeLinejoin="round"
                     />
-                  ))}
-                </svg>
-              ))}
+                    {isFront && (
+                      <>
+                        <path
+                          d={VEHICLE_PROFILES.touring.glass}
+                          className="fill-slate-900/15 dark:fill-indigo-400/15 stroke-slate-700/80 dark:stroke-white/55"
+                          strokeWidth="1.05"
+                          strokeDasharray="4 3"
+                        />
+                        <path
+                          d={VEHICLE_PROFILES.touring.crease}
+                          fill="none"
+                          className="stroke-slate-700/50 dark:stroke-white/35"
+                          strokeWidth="0.9"
+                          strokeLinecap="round"
+                        />
+                        {/* Subtle blueprint DRL headlight & tail */}
+                        <path d={VEHICLE_PROFILES.touring.headlight} fill={planTier === 'fleet' ? '#fbbf24' : planTier === 'pro' ? '#818cf8' : '#38bdf8'} opacity="0.95" />
+                        <path d={VEHICLE_PROFILES.touring.taillight} fill="#f43f5e" opacity="0.9" />
+                      </>
+                    )}
+                    {(isFront || isBack) &&
+                      VEHICLE_PROFILES.touring.wheels.map((wx) => (
+                        <g key={wx}>
+                          <circle
+                            cx={wx}
+                            cy="69"
+                            r="15"
+                            className="fill-slate-900/25 dark:fill-black/45 stroke-slate-800/80 dark:stroke-white/70"
+                            strokeWidth={isFront ? 1.4 : 0.9}
+                            strokeDasharray="4 3"
+                          />
+                          {isFront && (
+                            <circle
+                              cx={wx}
+                              cy="69"
+                              r="7.5"
+                              fill="none"
+                              className="stroke-slate-700/75 dark:stroke-white/50"
+                              strokeWidth="1.1"
+                            />
+                          )}
+                        </g>
+                      ))}
+                  </svg>
+                );
+              })}
             </>
           ) : (
             EXTRUSION_SLICES.map((z, idx) => {
@@ -424,7 +473,7 @@ export default function GarageCar3D({
                 <svg
                   key={z}
                   viewBox="0 0 240 96"
-                  className="absolute inset-x-0 bottom-[14px] w-full h-[98px] overflow-visible"
+                  className="absolute inset-x-0 bottom-[22px] w-full h-[98px] overflow-visible"
                   style={{ transform: `translateZ(${z}px)` }}
                 >
                   {isFront && (
