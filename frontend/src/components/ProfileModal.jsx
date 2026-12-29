@@ -10,12 +10,12 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
  {/* Fondo borroso y oscuro */}
  <div 
- className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+ className="absolute inset-0 bg-black/60 transition-opacity"
  onClick={onClose}
  ></div>
 
  {/* Contenido del modal */}
- <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-2xl dark:bg-[#16171c]/95 rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+ <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
  
  {/* Decoración superior Dusk Violet */}
  <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>

@@ -12,8 +12,11 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rafId;
     const start = performance.now();
+    let prev = start;
 
     const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+      prev = now;
       const t = (now - start) / 1000;
       const tgt = targetRef.current;
       const cur = currentRef.current;
@@ -27,22 +30,25 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
       const goalTy = tgt.active ? idleTy * 0.3 : idleTy;
       const goalAlpha = tgt.active ? 1 : 0;
 
-      const ease = tgt.active ? 0.1 : 0.05;
+      const ease = 1 - Math.exp(-(tgt.active ? 7.0 : 3.4) * dt);
+      const alphaEase = 1 - Math.exp(-5.0 * dt);
+      const glareEase = 1 - Math.exp(-8.5 * dt);
+
       cur.rx += (goalRx - cur.rx) * ease;
       cur.ry += (goalRy - cur.ry) * ease;
       cur.ty += (goalTy - cur.ty) * ease;
-      cur.gAlpha += (goalAlpha - cur.gAlpha) * 0.07;
+      cur.gAlpha += (goalAlpha - cur.gAlpha) * alphaEase;
       if (tgt.active) {
-        cur.gx += (tgt.gx - cur.gx) * 0.12;
-        cur.gy += (tgt.gy - cur.gy) * 0.12;
+        cur.gx += (tgt.gx - cur.gx) * glareEase;
+        cur.gy += (tgt.gy - cur.gy) * glareEase;
       }
 
       if (stageRef.current) {
-        stageRef.current.style.transform = `perspective(950px) translateY(${cur.ty.toFixed(2)}px) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`;
+        stageRef.current.style.transform = `perspective(950px) translate3d(0, ${cur.ty.toFixed(2)}px, 0) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`;
       }
       if (glareRef.current) {
         glareRef.current.style.opacity = cur.gAlpha.toFixed(3);
-        glareRef.current.style.background = `radial-gradient(circle 160px at ${cur.gx.toFixed(1)}% ${cur.gy.toFixed(1)}%, rgba(255,255,255,0.22) 0%, rgba(16,185,129,0.16) 40%, transparent 72%)`;
+        glareRef.current.style.transform = `translate3d(${((cur.gx - 50) * 2.2).toFixed(1)}px, ${((cur.gy - 50) * 1.6).toFixed(1)}px, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -211,11 +217,11 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
         </span>
       </div>
 
-      {/* Sombra de base */}
+      {/* Sombra de base pre-difuminada (sin filter: blur) */}
       <div
         aria-hidden="true"
-        className="absolute bottom-3 w-[250px] h-7 rounded-full blur-2xl opacity-35 dark:opacity-70 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse at center, #0a0a0a 0%, transparent 72%)' }}
+        className="absolute bottom-2 w-[270px] h-9 rounded-full opacity-35 dark:opacity-70 pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse at center, rgba(10,10,14,0.6) 0%, rgba(10,10,14,0.2) 45%, transparent 72%)' }}
       />
 
       {/* Escena 3D de los 2 surtidores */}
@@ -234,7 +240,15 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)'
           }}
         >
-          <div ref={glareRef} className="absolute inset-0 pointer-events-none" style={{ opacity: 0 }} />
+          <div
+            ref={glareRef}
+            className="absolute -inset-[100%] pointer-events-none"
+            style={{
+              opacity: 0,
+              background: 'radial-gradient(circle 160px at 50% 50%, rgba(255,255,255,0.22) 0%, rgba(16,185,129,0.16) 40%, transparent 72%)',
+              willChange: 'transform, opacity'
+            }}
+          />
         </div>
         <div
           aria-hidden="true"
@@ -296,9 +310,12 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
   ];
 
   return (
-    <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[110] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="w-full sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#16171c]/95 text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-white/[0.1] shadow-2xl">
+        <div
+          style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+          className="bg-white dark:bg-[#16171c] text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-white/[0.1] shadow-2xl"
+        >
           <div className="dimension-violet-line absolute top-0 inset-x-0" />
           <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
 

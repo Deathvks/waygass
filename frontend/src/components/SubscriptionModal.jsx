@@ -115,8 +115,11 @@ function MembershipCard3D({ plan }) {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rafId;
     const start = performance.now();
+    let prev = start;
 
     const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+      prev = now;
       const t = (now - start) / 1000;
       const tgt = targetRef.current;
       const cur = currentRef.current;
@@ -131,34 +134,39 @@ function MembershipCard3D({ plan }) {
       const goalScale = tgt.active ? 1.035 : 1;
       const goalAlpha = tgt.active ? 1 : 0;
 
-      const ease = tgt.active ? 0.11 : 0.055;
+      // Suavizado exponencial independiente de Hz (idéntico en 60/120/144/240 fps)
+      const ease = 1 - Math.exp(-(tgt.active ? 7.5 : 3.6) * dt);
+      const alphaEase = 1 - Math.exp(-5.0 * dt);
+      const glareEase = 1 - Math.exp(-8.5 * dt);
+
       cur.rx += (goalRx - cur.rx) * ease;
       cur.ry += (goalRy - cur.ry) * ease;
       cur.ty += (goalTy - cur.ty) * ease;
       cur.scale += (goalScale - cur.scale) * ease;
-      cur.gAlpha += (goalAlpha - cur.gAlpha) * 0.07;
+      cur.gAlpha += (goalAlpha - cur.gAlpha) * alphaEase;
       if (tgt.active) {
-        cur.gx += (tgt.gx - cur.gx) * 0.12;
-        cur.gy += (tgt.gy - cur.gy) * 0.12;
+        cur.gx += (tgt.gx - cur.gx) * glareEase;
+        cur.gy += (tgt.gy - cur.gy) * glareEase;
       }
 
-      const ambX = 50 + Math.sin(t * 0.65) * 28;
-      const ambY = 38 + Math.cos(t * 0.5) * 18;
-      const ambTint = tintRef.current;
+      const ambOffsetX = Math.sin(t * 0.65) * 76;
+      const ambOffsetY = Math.cos(t * 0.5) * 32 - 14;
+      const ptrOffsetX = (cur.gx - 50) * 2.7;
+      const ptrOffsetY = (cur.gy - 50) * 1.65;
 
       if (cardRef.current) {
-        cardRef.current.style.transform = `perspective(1000px) translateY(${cur.ty.toFixed(2)}px) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg) scale3d(${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)})`;
+        cardRef.current.style.transform = `perspective(1000px) translate3d(0, ${cur.ty.toFixed(2)}px, 0) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg) scale3d(${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)}, 1)`;
       }
       if (ambientGlareRef.current) {
-        ambientGlareRef.current.style.background = `radial-gradient(circle 210px at ${ambX.toFixed(1)}% ${ambY.toFixed(1)}%, rgba(255,255,255,0.16) 0%, ${ambTint} 40%, transparent 74%)`;
+        ambientGlareRef.current.style.transform = `translate3d(${ambOffsetX.toFixed(1)}px, ${ambOffsetY.toFixed(1)}px, 0)`;
       }
       if (glareRef.current) {
         glareRef.current.style.opacity = cur.gAlpha.toFixed(3);
-        glareRef.current.style.background = `radial-gradient(circle 190px at ${cur.gx.toFixed(1)}% ${cur.gy.toFixed(1)}%, rgba(255,255,255,0.24) 0%, ${ambTint} 38%, transparent 72%)`;
+        glareRef.current.style.transform = `translate3d(${ptrOffsetX.toFixed(1)}px, ${ptrOffsetY.toFixed(1)}px, 0)`;
       }
       if (shadowRef.current) {
         const s = 1 - cur.ty * 0.012;
-        shadowRef.current.style.transform = `translateX(${(-cur.ry * 0.9).toFixed(1)}px) scale(${s.toFixed(3)})`;
+        shadowRef.current.style.transform = `translate3d(${(-cur.ry * 0.9).toFixed(1)}px, 0, 0) scale(${s.toFixed(3)})`;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -241,8 +249,25 @@ function MembershipCard3D({ plan }) {
             }}
           />
 
-          <div ref={ambientGlareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
-          <div ref={glareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ opacity: 0 }} />
+          <div
+            ref={ambientGlareRef}
+            aria-hidden="true"
+            className="absolute -inset-[65%] pointer-events-none"
+            style={{
+              background: `radial-gradient(circle 210px at 50% 50%, rgba(255,255,255,0.16) 0%, ${f.ambientTint} 40%, transparent 72%)`,
+              willChange: 'transform'
+            }}
+          />
+          <div
+            ref={glareRef}
+            aria-hidden="true"
+            className="absolute -inset-[65%] pointer-events-none"
+            style={{
+              opacity: 0,
+              background: `radial-gradient(circle 190px at 50% 50%, rgba(255,255,255,0.24) 0%, ${f.ambientTint} 38%, transparent 70%)`,
+              willChange: 'transform, opacity'
+            }}
+          />
 
           <div
             aria-hidden="true"
@@ -298,13 +323,13 @@ function MembershipCard3D({ plan }) {
         </div>
       </div>
 
-      {/* Sombra de contacto */}
+      {/* Sombra de contacto pre-difuminada (sin filter: blur animado) */}
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className="w-[205px] h-5 mt-4 rounded-full blur-xl opacity-35 dark:opacity-65 pointer-events-none"
+        className="w-[240px] h-7 mt-3 rounded-full opacity-35 dark:opacity-65 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at center, #0a0a0a 0%, transparent 72%)',
+          background: 'radial-gradient(ellipse at center, rgba(10,10,14,0.65) 0%, rgba(10,10,14,0.22) 42%, transparent 72%)',
           willChange: 'transform'
         }}
       />
@@ -321,6 +346,10 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
   const isFeatured = plan.id === 'pro';
   const isFleet = plan.id === 'fleet';
 
+  const handleEnter = () => {
+    if (cardRef.current) cardRef.current.style.transition = 'border-color 200ms ease, box-shadow 200ms ease';
+  };
+
   const handleMove = (e) => {
     const el = cardRef.current;
     if (!el || window.innerWidth < 768) return;
@@ -329,18 +358,17 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
     const py = (e.clientY - rect.top) / rect.height;
     const rx = (0.5 - py) * 7;
     const ry = (px - 0.5) * 9;
-    el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(${isFeatured ? -6 : -3}px)`;
+    el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, ${isFeatured ? -6 : -3}px, 0)`;
     if (glareRef.current) {
       glareRef.current.style.opacity = '1';
-      glareRef.current.style.background = `radial-gradient(circle 220px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, ${
-        isFleet ? 'rgba(245,196,105,0.16)' : isFeatured ? 'rgba(129,122,255,0.18)' : 'rgba(255,255,255,0.12)'
-      } 0%, transparent 70%)`;
+      glareRef.current.style.transform = `translate3d(${((px - 0.5) * rect.width).toFixed(1)}px, ${((py - 0.5) * rect.height).toFixed(1)}px, 0)`;
     }
   };
 
   const handleLeave = () => {
     const el = cardRef.current;
     if (!el) return;
+    el.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease';
     el.style.transform = '';
     if (glareRef.current) glareRef.current.style.opacity = '0';
   };
@@ -351,10 +379,11 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
     <div
       ref={cardRef}
       onClick={() => onSelect(plan.id)}
+      onMouseEnter={handleEnter}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-      className={`${orderClass} relative flex flex-col rounded-[24px] p-5 border text-left cursor-pointer transition-[border-color,background-color,box-shadow,transform] duration-300 ${
+      style={{ transformStyle: 'preserve-3d', willChange: 'transform', contain: 'layout style' }}
+      className={`${orderClass} relative flex flex-col rounded-[24px] p-5 border text-left cursor-pointer overflow-hidden ${
         isFeatured
           ? `md:-translate-y-1.5 bg-white dark:bg-[#1c1d26] ${
               isSelected
@@ -374,12 +403,18 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
               }`
       }`}
     >
-      {/* Brillo 3D dinámico */}
+      {/* Brillo 3D dinámico en capa GPU sin repintado */}
       <div
         ref={glareRef}
         aria-hidden="true"
-        className="absolute inset-0 rounded-[24px] pointer-events-none transition-opacity duration-300"
-        style={{ opacity: 0 }}
+        className="absolute -inset-[55%] pointer-events-none transition-opacity duration-200"
+        style={{
+          opacity: 0,
+          background: `radial-gradient(circle 210px at 50% 50%, ${
+            isFleet ? 'rgba(245,196,105,0.16)' : isFeatured ? 'rgba(129,122,255,0.18)' : 'rgba(255,255,255,0.12)'
+          } 0%, transparent 70%)`,
+          willChange: 'transform, opacity'
+        }}
       />
 
       {/* Borde superior cromático para Pro y Flota */}
@@ -530,12 +565,13 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
 
   return (
     <div
-      className="fixed inset-0 z-[110] bg-slate-950/55 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[110] bg-slate-950/65 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white/95 backdrop-blur-2xl dark:bg-[#14151a]/95 text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-4xl rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto no-scrollbar p-5 sm:p-7 flex flex-col gap-5 border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
+        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+        className="bg-white dark:bg-[#14151a] text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-4xl rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto no-scrollbar p-5 sm:p-7 flex flex-col gap-5 border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
       >
         <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
         <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto -mt-1 mb-0 sm:hidden"></div>

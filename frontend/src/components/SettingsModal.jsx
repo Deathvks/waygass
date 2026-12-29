@@ -158,10 +158,10 @@ export default function SettingsModal({
     <>
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 pb-8 sm:pb-6">
       {/* Fondo borroso y oscuro */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" onClick={handleClose}></div>
+      <div className="absolute inset-0 bg-black/60 transition-opacity" onClick={handleClose}></div>
 
       {/* Contenido del modal */}
-      <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all shadow-2xl`}>
+      <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all shadow-2xl`}>
         <div className="dimension-violet-line" />
         <div className="sticky top-0 z-20 bg-[#f5f5f7] dark:bg-[#14151a] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center justify-between mb-3">
@@ -560,7 +560,7 @@ export default function SettingsModal({
       {roleModalUser && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div 
-            className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" 
+            className="absolute inset-0 bg-black/60 transition-opacity" 
             onClick={() => !updatingRole && setRoleModalUser(null)}
           ></div>
           <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
@@ -709,7 +709,7 @@ export default function SettingsModal({
       {deleteModalUser && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div 
-            className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" 
+            className="absolute inset-0 bg-black/60 transition-opacity" 
             onClick={() => setDeleteModalUser(null)}
           ></div>
           <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">

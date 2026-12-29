@@ -338,7 +338,7 @@ export default function GarageView({ settings, setSettings }) {
         if (!carToDelete) return null;
         return (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-6" onClick={() => setDeleteConfirmId(null)}>
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-black/65" />
             <div 
               className="relative bg-[#f5f5f7] dark:bg-[#1c1c1e] rounded-2xl p-6 w-full max-w-sm border border-slate-200/50 dark:border-white/10"
               onClick={(e) => e.stopPropagation()}

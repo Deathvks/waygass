@@ -395,9 +395,9 @@ export default React.memo(function Filters({ filters, setFilters }) {
           className="fixed inset-0 z-[99999] flex flex-col justify-end sm:justify-center sm:items-center select-none"
           style={{ overscrollBehavior: 'none' }}
         >
-          {/* BACKDROP FLUIDO CON DESENFOQUE CINEMÁTICO */}
+          {/* BACKDROP LIGERO (120 FPS sobre WebGL) */}
           <div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity duration-300"
+            className="absolute inset-0 bg-black/65 transition-opacity duration-300"
             style={{ 
               opacity: dynamicBackdropOpacity,
               transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)'

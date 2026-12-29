@@ -7,12 +7,12 @@ export default function LogoutModal({ isOpen, onClose, onConfirm }) {
  <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
  {/* Fondo oscuro con blur profundo */}
  <div 
- className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity"
+ className="absolute inset-0 bg-black/60 transition-opacity"
  onClick={onClose}
  ></div>
 
  {/* Contenido del modal */}
- <div className="relative w-full max-w-sm bg-white dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+ <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
  
  <div className="flex flex-col items-center text-center mt-2">
  {/* Icono de advertencia/salida */}
