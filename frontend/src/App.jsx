@@ -1171,8 +1171,9 @@ function App({ initialAuth = false }) {
    onSavingsClick={() => setSavingsProOpen(true)}
  />
  <Filters filters={filters} setFilters={setFilters} />
+ <div className="flex justify-center">
  <SegmentedControl
-   className="w-full"
+   style={{ '--lg-tab-width': '140px' }}
    size="md"
    value={viewMode}
    onValueChange={(val) => setViewMode(val)}
@@ -1181,6 +1182,7 @@ function App({ initialAuth = false }) {
      { value: 'favorites', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-heart text-[10px]"></i>Favoritas</span> }
    ]}
  />
+ </div>
  
  {loading ? (
  <div className="flex flex-col gap-4">
