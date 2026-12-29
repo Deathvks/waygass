@@ -309,29 +309,29 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  {/* Cabecera de la Tarjeta — Dimension numbered row */}
  <div className={`p-5 flex flex-col gap-3.5 ${isRecommended && !isSelected ? 'pt-8' : ''}`}>
  <div className="flex items-start justify-between gap-3">
- <div className="flex items-start gap-2.5 flex-1 min-w-0">
- <span className="font-mono text-[11px] text-slate-400 dark:text-[#686868] pt-0.5 tabular-nums shrink-0">{rowNum}</span>
- <div className="min-w-0 flex-1">
- <div className="flex items-center gap-1.5">
- <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-tight truncate tracking-[-0.015em]">{s.brand}</h3>
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center gap-2 min-w-0">
+ <span className="font-mono text-[11px] leading-none text-slate-400 dark:text-[#686868] tabular-nums shrink-0 w-4 text-left">{rowNum}</span>
+ <div className="flex items-center gap-1.5 min-w-0 flex-1">
+ <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
  <button 
  onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
- className="shrink-0 p-1 rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
+ className="shrink-0 w-6 h-6 inline-flex items-center justify-center rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
  >
- <i className={`text-xs transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
+ <i className={`text-xs leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
  </button>
  </div>
- <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2]/80 mt-1 leading-snug truncate">{s.address}, {s.town}</p>
  </div>
+ <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2]/80 mt-1 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
  </div>
 
  <div className="text-right shrink-0 min-w-0">
- <div className="inline-flex items-center gap-1.5 justify-end">
+ <div className="inline-flex items-center gap-1.5 justify-end h-6">
  <span className={`w-1.5 h-1.5 rounded-full ${dotColor} shrink-0`}></span>
  <span className="font-display text-[20px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
  {s.price.toFixed(3)}
  </span>
- <span className="text-[11px] text-slate-400 dark:text-[#686868] font-normal">€</span>
+ <span className="text-[11px] leading-none text-slate-400 dark:text-[#686868] font-normal">€</span>
  </div>
  <p className="text-[11px] text-slate-400 dark:text-[#686868] mt-1 font-normal whitespace-nowrap tabular-nums">{activeFuelLabel} &middot; {s.distance.toFixed(1)} km</p>
  </div>
