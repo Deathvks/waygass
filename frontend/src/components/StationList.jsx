@@ -500,28 +500,28 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
    </div>
  )}
  {services && (
-   <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+   <div className="pb-3 border-b border-black/[0.05] dark:border-[rgba(229,229,229,0.09)]">
      <div className="flex items-center justify-between gap-2 mb-2">
-       <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Servicios de la estación</span>
+       <span className="text-[10px] font-medium text-slate-400 dark:text-[#686868] uppercase tracking-[0.08em]">Servicios de la estación</span>
        {details?.officialName && (
-         <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[55%]" title={details.officialName}>
+         <span className="text-[10px] text-slate-400 dark:text-[#686868] truncate max-w-[55%]" title={details.officialName}>
            {details.officialName}
          </span>
        )}
      </div>
-     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+     <div className="flex flex-wrap gap-1.5">
        {serviceItems.map(item => (
          <div
            key={item.key}
-           className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium whitespace-nowrap transition-colors ${
              item.active
                ? item.activeClass
-               : 'bg-slate-50/70 text-slate-400 border-slate-200/60 dark:bg-white/5 dark:text-slate-500 dark:border-white/10 line-through opacity-60'
+               : 'bg-black/[0.02] text-slate-400 border-black/[0.07] dark:bg-white/[0.04] dark:text-[#686868] dark:border-[rgba(229,229,229,0.1)] line-through opacity-65'
            }`}
            title={`${item.label}: ${item.active ? 'Disponible' : 'No disponible'}`}
          >
            <i className={`fa-solid ${item.icon} text-[10px] shrink-0`}></i>
-           <span className="truncate">{item.label}</span>
+           <span>{item.label}</span>
          </div>
        ))}
      </div>
