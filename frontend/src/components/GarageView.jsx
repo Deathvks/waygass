@@ -39,7 +39,7 @@ function AddManualView({ onBack, onSave }) {
           <span>120L (Furgoneta)</span>
         </div>
         
-        <button onClick={() => onSave(tank)} className="w-full bg-primary text-slate-900 font-bold py-3 rounded-xl hover:scale-105 transition-transform">
+        <button onClick={() => onSave(tank)} className="w-full bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium py-3 rounded-full hover:opacity-90 transition-opacity">
           Guardar Vehículo
         </button>
       </div>
@@ -222,7 +222,7 @@ export default function GarageView({ settings, setSettings }) {
                 <p className="text-sm text-slate-500 mb-6">Añade tu coche para calcular llenados exactos.</p>
                 <button 
                   onClick={() => setMode('add_catalog')}
-                  className="bg-primary text-slate-900 font-bold px-6 py-3 rounded-full hover:scale-105 transition-transform"
+                  className="bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium px-6 py-3 rounded-full hover:opacity-90 transition-opacity"
                 >
                   Añadir Vehículo
                 </button>

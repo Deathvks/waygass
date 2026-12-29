@@ -58,10 +58,21 @@
     --app-secondary: #c2c2c2;
   }
 
-  html.dark.theme-mono .bg-primary.text-white,
-  html.dark.theme-mono button.bg-primary,
-  html.dark.theme-mono a.bg-primary {
+  /* En modo monocromo oscuro, todo elemento e icono dentro de fondos sólidos bg-primary / from-primary (blancos) debe ir en tinta oscura #161616 */
+  html.dark.theme-mono :is(.bg-primary, .from-primary, .to-primary),
+  html.dark.theme-mono :is(.bg-primary, .from-primary, .to-primary) :not(.text-amber-300):not(.text-amber-400):not(.text-emerald-400):not(.text-rose-400) {
     color: #161616 !important;
+  }
+
+  html.dark.theme-mono .bg-primary .border-t-white {
+    border-top-color: #161616 !important;
+    border-color: rgba(22, 22, 22, 0.25) !important;
+  }
+
+  /* Toggles (knob oscuro sobre pista blanca en modo monocromo oscuro) */
+  html.dark.theme-mono button.bg-primary > div.bg-white,
+  html.dark.theme-mono .peer:checked ~ .peer-checked\:bg-primary::after {
+    background-color: #161616 !important;
   }
 
   /* Interactive elements pointer cursor */
