@@ -45,11 +45,43 @@ function CustomMapEvents({ onMapMoveEnd, onMapClick, onBoundsChange }) {
 }
 
 
+const getDesktopSidebarInset = () => {
+  if (typeof window === 'undefined') return 0;
+  if (window.innerWidth >= 1280) return 484; // left-3 (12) + xl:w-[460] + 12 gap
+  if (window.innerWidth >= 1024) return 444; // left-3 (12) + lg:w-[420] + 12 gap
+  return 0;
+};
+
+const getOffsetCenter = (map, latlng, zoom) => {
+  const inset = getDesktopSidebarInset();
+  if (!inset) return latlng;
+  const targetPoint = map.project(latlng, zoom);
+  return map.unproject(L.point(targetPoint.x - inset / 2, targetPoint.y), zoom);
+};
+
+const getVisibleCenter = (map) => {
+  const center = map.getCenter();
+  const inset = getDesktopSidebarInset();
+  if (!inset) return center;
+  const zoom = map.getZoom();
+  const centerPoint = map.project(center, zoom);
+  return map.unproject(L.point(centerPoint.x + inset / 2, centerPoint.y), zoom);
+};
+
+const getFitBoundsOptions = () => {
+  const inset = getDesktopSidebarInset();
+  return {
+    paddingTopLeft: [inset + 24, 30],
+    paddingBottomRight: [30, 30],
+    maxZoom: 14
+  };
+};
+
 function FlyToUser({ center, trigger }) {
   const map = useMap();
   useEffect(() => {
     if (trigger > 0 && center) {
-      map.flyTo(center, 15, { animate: true, duration: 1 });
+      map.flyTo(getOffsetCenter(map, center, 15), 15, { animate: true, duration: 1 });
     }
   }, [trigger, map]); // Only run when trigger changes
   return null;
@@ -59,9 +91,9 @@ function MapUpdater({ center, zoom, bounds, activeTab }) {
  const map = useMap();
  useEffect(() => {
  if (bounds && bounds.length > 0) {
- map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+ map.fitBounds(bounds, getFitBoundsOptions());
  } else if (center) {
- map.setView(center, zoom);
+ map.setView(getOffsetCenter(map, center, zoom), zoom);
  }
  }, [center?.[0], center?.[1], zoom, bounds, map]);
 
@@ -73,7 +105,7 @@ function MapUpdater({ center, zoom, bounds, activeTab }) {
  const resizeObserver = new ResizeObserver(() => {
  map.invalidateSize();
  if (bounds && bounds.length > 0 && activeTab === 'map') {
- map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+ map.fitBounds(bounds, getFitBoundsOptions());
  }
  });
  
@@ -95,10 +127,11 @@ function FlyToSelected({ selectedStation, activeTab }) {
 
  // Add a slight delay so the DOM has time to update if the tab was just switched
  const timer = setTimeout(() => {
+   const target = getOffsetCenter(map, [selectedStation.lat, selectedStation.lng], 15);
    try {
-     map.flyTo([selectedStation.lat, selectedStation.lng], 15, { duration: 0.6 });
+     map.flyTo(target, 15, { duration: 0.6 });
    } catch (e) {
-     try { map.setView([selectedStation.lat, selectedStation.lng], 15); } catch (_) {}
+     try { map.setView(target, 15); } catch (_) {}
    }
  }, 150);
  
@@ -180,7 +213,7 @@ const handleMapMove = (isUserAction) => {
  const executeSearch = () => {
  setShowSearchBtn(false);
  if (mapRef.current) {
- const center = mapRef.current.getCenter();
+ const center = getVisibleCenter(mapRef.current);
  onSearchArea({ lat: center.lat, lng: center.lng });
  }
  };
@@ -310,7 +343,7 @@ const handleMapMove = (isUserAction) => {
  {showSearchBtn && (
  <button 
  onClick={executeSearch}
- className="map-search-btn absolute top-24 lg:top-6 left-1/2 -translate-x-1/2 z-[500] bg-primary/90 text-white shadow-[0_4px_15px_rgba(255,59,48,0.4)] border-none text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg transition hover:bg-primary active:scale-95"
+ className="map-search-btn absolute top-24 lg:top-6 left-1/2 lg:left-[calc(50%+222px)] xl:left-[calc(50%+242px)] -translate-x-1/2 z-[500] bg-slate-900 dark:bg-[#161616]/90 backdrop-blur-md text-white border border-white/20 text-[13px] font-medium px-5 py-2.5 rounded-full shadow-lg transition hover:opacity-90 active:scale-95 whitespace-nowrap"
  >
  Buscar en esta zona
  </button>
