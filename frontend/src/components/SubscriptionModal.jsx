@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, SegmentedControl } from 'glisse';
 import { toast } from 'sonner';
+import WayGassLogo from './WayGassLogo';
 
 const PLANS = [
   {
@@ -322,9 +323,7 @@ function MembershipCard3D({ plan }) {
 
           {/* Emblema WayGass en relieve */}
           <div className="relative flex items-center gap-2.5" style={{ transform: 'translateZ(22px)' }}>
-            <div className="w-8 h-8 rounded-[9px] bg-white text-[#0d0e11] flex items-center justify-center shadow-md">
-              <i className="fa-solid fa-gas-pump text-sm"></i>
-            </div>
+            <WayGassLogo className="w-8 h-8 rounded-[9px] shadow-md shrink-0" />
             <span className="font-display text-[20px] font-medium tracking-[-0.03em] text-white leading-none">
               Way<span className="text-white/60">Gass</span>
             </span>

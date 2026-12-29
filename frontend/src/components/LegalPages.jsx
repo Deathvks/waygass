@@ -1,5 +1,6 @@
 import SEOHead from './SEOHead.jsx';
 import React from 'react';
+import WayGassLogo from './WayGassLogo';
 
 const PageLayout = ({ title, children }) => (
   <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
@@ -10,9 +11,7 @@ const PageLayout = ({ title, children }) => (
       }}
     >
       <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-          <i className="fa-solid fa-gas-pump text-white text-sm"></i>
-        </div>
+        <WayGassLogo className="w-8 h-8 rounded-[9px] shrink-0" />
         <span className="text-xl font-black tracking-tight">Way<span className="text-primary">Gass</span></span>
       </a>
       <a href="/" className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black font-bold rounded-lg text-sm transition-transform hover:scale-105">Volver al mapa</a>

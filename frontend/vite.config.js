@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'WayGass',
         short_name: 'WayGass',
         description: 'Encuentra las gasolineras más baratas de España en tiempo real.',
-        theme_color: '#f97316',
-        background_color: '#ffffff',
+        theme_color: '#0b0c10',
+        background_color: '#0b0c10',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

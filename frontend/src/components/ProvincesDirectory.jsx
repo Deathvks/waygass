@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import SEOHead from './SEOHead.jsx';
+import WayGassLogo from './WayGassLogo';
 import { PROVINCES_DATA } from '../data/provincesData.js';
 
 export default function ProvincesDirectory() {
@@ -49,9 +50,7 @@ export default function ProvincesDirectory() {
         }}
       >
         <a href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-            <i className="fa-solid fa-gas-pump text-white text-sm"></i>
-          </div>
+          <WayGassLogo className="w-8 h-8 rounded-[9px] shrink-0" />
           <span className="text-xl font-black tracking-tight">Way<span className="text-primary">Gass</span></span>
         </a>
         <a 

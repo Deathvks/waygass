@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BLOG_POSTS } from '../data/blogData.js';
+import WayGassLogo from './WayGassLogo';
 
 export default function LandingPage({ onEnterApp }) {
   useEffect(() => {
@@ -24,9 +25,7 @@ export default function LandingPage({ onEnterApp }) {
       >
         <header className="pointer-events-auto w-full max-w-[1200px] px-4 py-2.5 rounded-[19px] bg-white/85 dark:bg-[#161616]/85 backdrop-blur-md border border-black/10 dark:border-[rgba(229,229,229,0.2)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-[8px] bg-slate-900 dark:bg-white flex items-center justify-center">
-              <i className="fa-solid fa-gas-pump text-white dark:text-[#0a0a0a] text-xs"></i>
-            </div>
+            <WayGassLogo className="w-8 h-8 shrink-0 rounded-[9px]" />
             <span className="font-display text-lg font-medium tracking-[-0.03em]">Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span></span>
           </div>
           <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import WayGassLogo from './WayGassLogo';
 
 const FUEL_SAMPLES = [
   { code: 'G95', price: '1.179', unit: '€/L', dot: '#34d399' },
@@ -197,9 +198,7 @@ export default function GasStation3D() {
 
           {/* Emblema central grabado */}
           <div className="relative flex flex-col items-center gap-1.5 my-1">
-            <div className="w-9 h-9 rounded-[11px] bg-white text-[#0d0e11] flex items-center justify-center">
-              <i className="fa-solid fa-gas-pump text-sm"></i>
-            </div>
+            <WayGassLogo className="w-10 h-10 rounded-[11px] shadow-md" />
             <span className="font-display text-[11px] font-medium tracking-[0.04em] text-white/75">
               WayGass
             </span>

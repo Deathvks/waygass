@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
+import WayGassLogo from './WayGassLogo';
 
 export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, openGarage, openFleet, openAlerts, triggeredAlertsCount = 0, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -31,9 +32,7 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
       {/* Izquierda: Logotipo y Marca */}
       <div className="flex items-center gap-2">
         <a href="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-[10px] bg-slate-900 dark:bg-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <i className="fa-solid fa-gas-pump text-white dark:text-[#0a0a0a] text-xs"></i>
-          </div>
+          <WayGassLogo className="w-8 h-8 shrink-0 rounded-[9px] group-hover:scale-105 transition-transform" />
           <span className="font-display text-lg sm:text-xl font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none">
             Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span>
           </span>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { GoogleLogin } from '@react-oauth/google';
 import GasStation3D from './GasStation3D';
+import WayGassLogo from './WayGassLogo';
 
 export default function AuthScreen({ onLoginSuccess }) {
  const [isLogin, setIsLogin] = useState(true);
@@ -203,7 +204,7 @@ export default function AuthScreen({ onLoginSuccess }) {
 
  {/* Contenido Izquierdo */}
  <div className="absolute md:relative auth-notch-safe left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 flex flex-col items-center md:items-start md:px-16 lg:px-24 z-20 w-full">
- <img src="/logo.png" alt="WayGass" className="w-12 h-12 md:w-16 md:h-16 rounded-2xl border border-white/20" />
+ <WayGassLogo className="w-12 h-12 md:w-16 md:h-16 rounded-2xl shadow-xl" />
  <span className="text-white/90 font-display font-medium tracking-[0.14em] mt-3 text-xs md:text-sm">WAYGASS</span>
  
  <h2 className="hidden md:block font-display text-white text-4xl lg:text-5xl font-medium tracking-[-0.035em] leading-[1.08] mt-8">

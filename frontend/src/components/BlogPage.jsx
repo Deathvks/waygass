@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SEOHead from './SEOHead.jsx';
+import WayGassLogo from './WayGassLogo';
 import { BLOG_POSTS, getBlogPostBySlug } from '../data/blogData.js';
 
 // BARRA DE PROGRESO DE LECTURA (ESTILO XATAKA)
@@ -40,9 +41,7 @@ const BlogLayout = ({ children }) => (
     >
       <div className="flex items-center gap-6">
         <a href="/" className="flex items-center gap-2.5 hover:opacity-85 transition-opacity group">
-          <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
-            <img src="/logo.png" alt="WayGass" className="w-full h-full object-contain" />
-          </div>
+          <WayGassLogo className="w-8 h-8 rounded-[9px] shrink-0 group-hover:scale-105 transition-transform" />
           <div className="flex flex-col">
             <span className="text-xl font-black tracking-tight leading-none">
               Way<span className="text-primary">Gass</span>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import SEOHead from './SEOHead.jsx';
+import WayGassLogo from './WayGassLogo';
 import { getProvinceBySlug, PROVINCES_DATA } from '../data/provincesData.js';
 
 const FUELS = [
@@ -187,9 +188,7 @@ export default function ProvincePage({ slug }) {
         }}
       >
         <a href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-            <i className="fa-solid fa-gas-pump text-white text-sm"></i>
-          </div>
+          <WayGassLogo className="w-8 h-8 rounded-[9px] shrink-0" />
           <span className="text-xl font-black tracking-tight">Way<span className="text-primary">Gass</span></span>
         </a>
         <div className="flex items-center gap-2 sm:gap-4">

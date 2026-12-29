@@ -109,7 +109,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "7 min de lectura",
     date: "18 Sept, 2026",
@@ -278,7 +278,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "6 min de lectura",
     date: "21 Sept, 2026",
@@ -431,7 +431,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "6 min de lectura",
     date: "26 Oct, 2026",
@@ -510,7 +510,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
@@ -572,7 +572,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
@@ -638,7 +638,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
@@ -700,7 +700,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
@@ -767,7 +767,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "7 min de lectura",
     date: "26 Oct, 2026",
@@ -835,7 +835,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
@@ -897,7 +897,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "7 min de lectura",
     date: "26 Oct, 2026",
@@ -970,7 +970,7 @@ export const STATIC_BLOG_POSTS = [
     author: {
       name: "Redacción WayGass",
       role: "Equipo editorial de Motor y Ahorro",
-      avatar: "/logo.jpg"
+      avatar: "/logo.png"
     },
     readTime: "5 min de lectura",
     date: "26 Oct, 2026",
