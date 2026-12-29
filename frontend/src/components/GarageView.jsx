@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Slider } from 'glisse';
 
 const POPULAR_BRANDS = [
   { id: 'seat', name: 'SEAT', logo: 'https://unpkg.com/simple-icons@11.12.0/icons/seat.svg', models: [{name: 'Ibiza', tank: 40}, {name: 'León', tank: 50}, {name: 'Arona', tank: 40}] },
@@ -20,21 +21,22 @@ function AddManualView({ onBack, onSave }) {
         <h4 className="text-sm font-bold text-slate-900 dark:text-white">Ajuste Manual</h4>
       </div>
 
-      <div className="bg-white dark:bg-black border border-slate-200/50 dark:border-white/5 p-5 rounded-2xl">
+      <div className="bg-white dark:bg-[rgba(212,212,212,0.06)] border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] p-5 rounded-[24px]">
         <div className="flex justify-between items-end mb-4">
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-300">Capacidad del depósito</label>
-          <span className="text-2xl font-black text-primary">{tank}L</span>
+          <label className="text-sm font-medium text-slate-700 dark:text-[#c2c2c2]">Capacidad del depósito</label>
+          <span className="font-display text-2xl font-medium text-slate-900 dark:text-[#ededed] tabular-nums">{tank}L</span>
         </div>
-        <input 
-          type="range" 
-          min="20" 
-          max="120" 
-          step="1"
-          value={tank}
-          onChange={(e) => setTank(parseInt(e.target.value))}
-          className="w-full accent-primary"
-        />
-        <div className="flex justify-between text-xs font-medium text-slate-400 mt-2 mb-6">
+        <div className="py-2">
+          <Slider
+            min={20}
+            max={120}
+            step={1}
+            value={tank}
+            onValueChange={(val) => setTank(Math.round(val))}
+            aria-label="Capacidad del depósito en litros"
+          />
+        </div>
+        <div className="flex justify-between text-xs font-normal text-slate-400 dark:text-[#686868] mt-2 mb-6">
           <span>20L (Moto/Híbrido)</span>
           <span>120L (Furgoneta)</span>
         </div>
@@ -296,21 +298,22 @@ export default function GarageView({ settings, setSettings }) {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">Ajustar {activeCar.name}</h4>
             </div>
 
-            <div className="bg-white dark:bg-black border border-slate-200/50 dark:border-white/5 p-5 rounded-2xl">
+            <div className="bg-white dark:bg-[rgba(212,212,212,0.06)] border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] p-5 rounded-[24px]">
               <div className="flex justify-between items-end mb-4">
-                <label className="text-sm font-bold text-slate-700 dark:text-slate-300">Capacidad real (L)</label>
-                <span className="text-2xl font-black text-primary">{activeCar.tankSize}L</span>
+                <label className="text-sm font-medium text-slate-700 dark:text-[#c2c2c2]">Capacidad real (L)</label>
+                <span className="font-display text-2xl font-medium text-slate-900 dark:text-[#ededed] tabular-nums">{activeCar.tankSize}L</span>
               </div>
-              <input 
-                type="range" 
-                min="20" 
-                max="120" 
-                step="1"
-                value={activeCar.tankSize}
-                onChange={(e) => handleEditTank(activeCar.id, parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs font-medium text-slate-400 mt-2 mb-4">
+              <div className="py-2">
+                <Slider
+                  min={20}
+                  max={120}
+                  step={1}
+                  value={activeCar.tankSize}
+                  onValueChange={(val) => handleEditTank(activeCar.id, Math.round(val))}
+                  aria-label="Capacidad real del depósito en litros"
+                />
+              </div>
+              <div className="flex justify-between text-xs font-normal text-slate-400 dark:text-[#686868] mt-2 mb-4">
                 <span>20L</span>
                 <span>120L</span>
               </div>

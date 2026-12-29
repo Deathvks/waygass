@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Select from 'react-select';
+import { Glass, Switch } from 'glisse';
 
 export const FUELS = [
   { id: 'g95', label: 'Gasolina 95' },
@@ -300,34 +301,38 @@ export default function Filters({ filters, setFilters }) {
         ))}
       </div>
 
-      {/* ACCIÓN RÁPIDA + BOTÓN FILTROS */}
+      {/* ACCIÓN RÁPIDA + BOTÓN FILTROS (con cristal interactivo glisse) */}
       <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
-          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 active:scale-[0.98] cursor-pointer border ${
-            sortBy === 'realCost'
-              ? 'bg-emerald-600 text-white border-transparent dark:bg-white dark:text-[#161616]'
-              : 'bg-transparent text-emerald-700 dark:text-[#ededed] border-emerald-500/30 dark:border-[rgba(229,229,229,0.18)] hover:bg-emerald-500/10 dark:hover:bg-white/[0.07]'
-          }`}
-          title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
-        >
-          <i className="fa-solid fa-route text-[10px]"></i>
-          <span className="truncate">Más rentable</span>
-        </button>
+        <Glass interactive className="rounded-full overflow-hidden">
+          <button
+            type="button"
+            onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
+            className={`w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 cursor-pointer ${
+              sortBy === 'realCost'
+                ? 'bg-emerald-600 text-white dark:bg-white dark:text-[#161616]'
+                : 'bg-transparent text-emerald-700 dark:text-[#ededed]'
+            }`}
+            title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
+          >
+            <i className="fa-solid fa-route text-[10px]"></i>
+            <span className="truncate">Más rentable</span>
+          </button>
+        </Glass>
 
-        <button 
-          onClick={openModal}
-          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 bg-transparent dark:bg-transparent text-slate-700 dark:text-[#ededed] border border-black/10 dark:border-[rgba(229,229,229,0.18)] hover:bg-black/5 dark:hover:bg-white/[0.07] active:scale-[0.98] cursor-pointer"
-        >
-          <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
-          <span className="truncate">Filtros</span>
-          {selectedBrands.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
-              {selectedBrands.length}
-            </span>
-          )}
-        </button>
+        <Glass interactive className="rounded-full overflow-hidden">
+          <button 
+            onClick={openModal}
+            className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 bg-transparent text-slate-700 dark:text-[#ededed] cursor-pointer"
+          >
+            <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
+            <span className="truncate">Filtros</span>
+            {selectedBrands.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
+                {selectedBrands.length}
+              </span>
+            )}
+          </button>
+        </Glass>
       </div>
 
       {/* CHIPS DE GASOLINERAS SELECCIONADAS FUERA DEL MODAL */}
@@ -549,16 +554,17 @@ export default function Filters({ filters, setFilters }) {
             </div>
             
             <div className="mt-4 pt-4 border-t border-black/10 dark:border-white/10">
-               <label className="flex items-center justify-between cursor-pointer bg-black/5 dark:bg-white/5 px-4 py-3 rounded-2xl transition hover:bg-black/10 dark:hover:bg-white/10 active:scale-[0.99]">
+               <div className="flex items-center justify-between bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] px-4 py-3 rounded-[20px]">
                   <div className="flex flex-col">
-                     <span className="font-bold text-slate-900 dark:text-white text-sm">Abierto Ahora</span>
-                     <span className="text-xs text-slate-500">Filtrar solo estaciones abiertas en este momento</span>
+                     <span className="font-medium text-slate-900 dark:text-[#ededed] text-sm">Abierto Ahora</span>
+                     <span className="text-xs text-slate-500 dark:text-[#686868]">Filtrar solo estaciones abiertas en este momento</span>
                   </div>
-                  <div className="relative inline-flex items-center">
-                    <input type="checkbox" checked={openNow || false} onChange={(e) => handleChange('openNow', e.target.checked)} className="sr-only peer" />
-                    <div className="w-11 h-6 bg-slate-300 dark:bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary shadow-inner"></div>
-                  </div>
-               </label>
+                  <Switch
+                    checked={Boolean(openNow)}
+                    onCheckedChange={(checked) => handleChange('openNow', checked)}
+                    aria-label="Filtrar solo abiertas ahora"
+                  />
+               </div>
             </div>
 
             <button 

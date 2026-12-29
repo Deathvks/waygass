@@ -1,6 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { SegmentedControl, Switch } from 'glisse';
 import SniffingPanel from './SniffingPanel';
 
 export default function SettingsModal({ 
@@ -172,12 +173,18 @@ export default function SettingsModal({
             </button>
           </div>
           
-          <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
-            <button onClick={() => setActiveTab('settings')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${activeTab === 'settings' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>General</button>
-            <button onClick={() => setActiveTab('ranking')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${activeTab === 'ranking' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>Ranking</button>
-            {user?.role === 'admin' && (
-              <button onClick={() => setActiveTab('admin')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${activeTab === 'admin' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>Admin</button>
-            )}
+          <div className="flex justify-center">
+            <SegmentedControl
+              size="md"
+              style={{ '--lg-tab-width': user?.role === 'admin' ? '96px' : '124px' }}
+              value={activeTab}
+              onValueChange={(val) => setActiveTab(val)}
+              items={[
+                { value: 'settings', label: 'General' },
+                { value: 'ranking', label: 'Ranking' },
+                ...(user?.role === 'admin' ? [{ value: 'admin', label: 'Admin' }] : [])
+              ]}
+            />
           </div>
         </div>
 
@@ -215,31 +222,18 @@ export default function SettingsModal({
                   <i className="fa-solid fa-circle-half-stroke text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Apariencia (Interfaz)
                 </label>
-                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, theme: 'light' })}
-                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${(!settings.theme || settings.theme === 'light') ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
-                  >
-                    <i className="fa-solid fa-sun text-[10px]"></i>
-                    <span>Claro</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, theme: 'dark' })}
-                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'dark' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
-                  >
-                    <i className="fa-solid fa-moon text-[10px]"></i>
-                    <span>Oscuro</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, theme: 'system' })}
-                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'system' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
-                  >
-                    <i className="fa-solid fa-display text-[10px]"></i>
-                    <span>Sistema</span>
-                  </button>
+                <div className="flex justify-center">
+                  <SegmentedControl
+                    size="md"
+                    style={{ '--lg-tab-width': '98px' }}
+                    value={settings.theme || 'dark'}
+                    onValueChange={(val) => setSettings({ ...settings, theme: val })}
+                    items={[
+                      { value: 'light', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-sun text-[10px]"></i>Claro</span> },
+                      { value: 'dark', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-moon text-[10px]"></i>Oscuro</span> },
+                      { value: 'system', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-display text-[10px]"></i>Sistema</span> }
+                    ]}
+                  />
                 </div>
                 <p className="text-[10px] leading-tight text-slate-400 dark:text-[#686868]">Se aplica a la lista, paneles y menús. El mapa conserva siempre su estilo normal o satélite.</p>
               </div>
@@ -279,10 +273,18 @@ export default function SettingsModal({
                   <i className="fa-solid fa-location-arrow text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Navegador Predeterminado
                 </label>
-                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'gmaps' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'gmaps' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>G. Maps</button>
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'waze' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'waze' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Waze</button>
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'apple' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'apple' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Apple</button>
+                <div className="flex justify-center">
+                  <SegmentedControl
+                    size="md"
+                    style={{ '--lg-tab-width': '98px' }}
+                    value={settings.gpsApp || 'gmaps'}
+                    onValueChange={(val) => setSettings({ ...settings, gpsApp: val })}
+                    items={[
+                      { value: 'gmaps', label: 'G. Maps' },
+                      { value: 'waze', label: 'Waze' },
+                      { value: 'apple', label: 'Apple' }
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -292,9 +294,17 @@ export default function SettingsModal({
                   <i className="fa-solid fa-table-cells-large text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Vista Inicial
                 </label>
-                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
-                  <button onClick={() => setSettings({ ...settings, viewMode: 'list' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'list' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Lista</button>
-                  <button onClick={() => setSettings({ ...settings, viewMode: 'map' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'map' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Mapa</button>
+                <div className="flex justify-center">
+                  <SegmentedControl
+                    size="md"
+                    style={{ '--lg-tab-width': '132px' }}
+                    value={settings.viewMode || 'list'}
+                    onValueChange={(val) => setSettings({ ...settings, viewMode: val })}
+                    items={[
+                      { value: 'list', label: 'Lista' },
+                      { value: 'map', label: 'Mapa' }
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -305,13 +315,17 @@ export default function SettingsModal({
                   <i className="fa-solid fa-map text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Estilo de Mapa
                 </label>
-                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
-                  <button onClick={() => setSettings({ ...settings, mapStyle: 'light' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${(!settings.mapStyle || settings.mapStyle === 'light' || settings.mapStyle === 'auto' || settings.mapStyle === 'dark') ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>
-                    Normal
-                  </button>
-                  <button onClick={() => setSettings({ ...settings, mapStyle: 'satellite' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${settings.mapStyle === 'satellite' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>
-                    Satélite
-                  </button>
+                <div className="flex justify-center">
+                  <SegmentedControl
+                    size="md"
+                    style={{ '--lg-tab-width': '132px' }}
+                    value={settings.mapStyle === 'satellite' ? 'satellite' : 'light'}
+                    onValueChange={(val) => setSettings({ ...settings, mapStyle: val })}
+                    items={[
+                      { value: 'light', label: 'Normal' },
+                      { value: 'satellite', label: 'Satélite' }
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -334,18 +348,22 @@ export default function SettingsModal({
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${settings.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
                       <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Waylet</span>
                     </div>
-                    <button onClick={() => setSettings({ ...settings, cardWaylet: !settings.cardWaylet })} className={`w-9 h-5 flex items-center rounded-full p-1 duration-300 ease-in-out ${settings.cardWaylet ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'}`}>
-                      <div className={`bg-white w-3 h-3 rounded-full shadow-md transform duration-300 ease-in-out ${settings.cardWaylet ? 'translate-x-4' : ''}`} />
-                    </button>
+                    <Switch
+                      checked={Boolean(settings.cardWaylet)}
+                      onCheckedChange={(checked) => setSettings({ ...settings, cardWaylet: checked })}
+                      aria-label="Activar Waylet"
+                    />
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${settings.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
                       <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Cepsa Gow</span>
                     </div>
-                    <button onClick={() => setSettings({ ...settings, cardCepsa: !settings.cardCepsa })} className={`w-9 h-5 flex items-center rounded-full p-1 duration-300 ease-in-out ${settings.cardCepsa ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'}`}>
-                      <div className={`bg-white w-3 h-3 rounded-full shadow-md transform duration-300 ease-in-out ${settings.cardCepsa ? 'translate-x-4' : ''}`} />
-                    </button>
+                    <Switch
+                      checked={Boolean(settings.cardCepsa)}
+                      onCheckedChange={(checked) => setSettings({ ...settings, cardCepsa: checked })}
+                      aria-label="Activar Cepsa Gow"
+                    />
                   </div>
                 </div>
               </div>
