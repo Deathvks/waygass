@@ -133,7 +133,7 @@ const StationCard = React.memo(function StationCard({
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-mono text-[11px] leading-none text-slate-400 dark:text-[#8e8f98] tabular-nums shrink-0 w-4 text-left">{rowNum}</span>
               <div className="flex items-center gap-1 min-w-0 flex-1">
-                <h3 className="font-medium text-slate-900 dark:text-[#f4f4f5] text-[14px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
+                <h3 className="font-medium text-slate-900 dark:text-[#f4f4f5] text-[14px] leading-snug py-[1px] truncate tracking-[-0.015em]">{s.brand}</h3>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
@@ -157,7 +157,7 @@ const StationCard = React.memo(function StationCard({
                 )}
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-[#a1a1aa] mt-0.5 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
+            <p className="text-[11px] text-slate-500 dark:text-[#a1a1aa] pl-6 leading-snug truncate">{s.address}, {s.town}</p>
           </div>
 
           <div className="text-right shrink-0 min-w-0">

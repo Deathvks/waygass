@@ -282,7 +282,7 @@ export default function ProfileModal({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-[#8e8f98] truncate mt-0.5 leading-tight">
+                  <div className="text-[11px] text-slate-500 dark:text-[#8e8f98] truncate mt-0.5 leading-snug">
                     {row.subtitle}
                   </div>
                 </div>

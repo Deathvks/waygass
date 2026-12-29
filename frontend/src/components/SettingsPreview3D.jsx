@@ -333,7 +333,7 @@ export default function SettingsPreview3D({ draft = {}, isProPlan = false }) {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                 <div className="min-w-0">
                   <div
-                    className={`text-[9.5px] font-semibold leading-tight truncate ${
+                    className={`text-[9.5px] font-semibold leading-snug truncate ${
                       isDarkPreview ? 'text-[#f4f4f5]' : 'text-slate-900'
                     }`}
                   >
@@ -371,7 +371,7 @@ export default function SettingsPreview3D({ draft = {}, isProPlan = false }) {
                 />
                 <div className="min-w-0">
                   <div
-                    className={`text-[9.5px] font-semibold leading-tight truncate flex items-center gap-1 ${
+                    className={`text-[9.5px] font-semibold leading-snug truncate flex items-center gap-1 ${
                       isDarkPreview ? 'text-[#d4d4d8]' : 'text-slate-700'
                     }`}
                   >
