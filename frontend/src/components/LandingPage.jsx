@@ -351,20 +351,31 @@ export default function LandingPage({ onEnterApp }) {
                   </p>
                 </div>
 
-                <div className="space-y-5">
+                <div
+                  className="space-y-5"
+                  style={{
+                    '--lg-track': 'rgba(255, 255, 255, 0.22)',
+                    '--lg-rail': 'rgba(255, 255, 255, 0.18)',
+                    '--lg-fill': '#34d399',
+                    '--lg-on': '#34d399',
+                    '--lg-foreground': '#f4f4f5',
+                  }}
+                >
                   <div>
                     <div className="flex items-center justify-between text-sm mb-2">
                       <span className="text-[#c4c6d0]">Capacidad de tu depósito</span>
                       <span className="font-display text-lg font-medium text-white tabular-nums">{liters} L</span>
                     </div>
-                    <Slider
-                      min={20}
-                      max={100}
-                      step={5}
-                      value={liters}
-                      onValueChange={(v) => setLiters(Math.round(v))}
-                      aria-label="Capacidad del depósito en litros"
-                    />
+                    <div className="py-1.5 px-1">
+                      <Slider
+                        min={20}
+                        max={100}
+                        step={5}
+                        value={liters}
+                        onValueChange={(v) => setLiters(Math.round(v))}
+                        aria-label="Capacidad del depósito en litros"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -372,14 +383,16 @@ export default function LandingPage({ onEnterApp }) {
                       <span className="text-[#c4c6d0]">Repostajes al mes</span>
                       <span className="font-display text-lg font-medium text-white tabular-nums">{fillsPerMonth}×</span>
                     </div>
-                    <Slider
-                      min={1}
-                      max={8}
-                      step={1}
-                      value={fillsPerMonth}
-                      onValueChange={(v) => setFillsPerMonth(Math.round(v))}
-                      aria-label="Número de repostajes al mes"
-                    />
+                    <div className="py-1.5 px-1">
+                      <Slider
+                        min={1}
+                        max={8}
+                        step={1}
+                        value={fillsPerMonth}
+                        onValueChange={(v) => setFillsPerMonth(Math.round(v))}
+                        aria-label="Número de repostajes al mes"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
