@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { Button } from 'glisse';
 
@@ -706,11 +707,14 @@ export default React.memo(function StationList({
 
   const listRootRef = useRef(null);
   const scrollHostRef = useRef(null);
+  const [panelEl, setPanelEl] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     const el = listRootRef.current;
     if (!el) return undefined;
+
+    setPanelEl(el.closest('.dimension-panel') || null);
 
     let node = el.parentElement;
     let host = window;
@@ -884,7 +888,7 @@ export default React.memo(function StationList({
   }
 
   return (
-    <div ref={listRootRef} className="relative flex flex-col gap-2.5 pb-4">
+    <div ref={listRootRef} className="relative flex flex-col gap-2.5 pb-14 lg:pb-12">
       <div className="flex items-center justify-between px-2 -mb-1">
         {lastUpdate ? (
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
@@ -974,28 +978,31 @@ export default React.memo(function StationList({
         </button>
       )}
 
-      {/* Botón flotante volver arriba (compositor-only, sticky dentro del panel de lista) */}
-      <div
-        className={`sticky bottom-[78px] lg:bottom-3 z-20 -mt-8 flex justify-end pr-0.5 pointer-events-none transition-[opacity,transform] duration-200 will-change-transform ${
-          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-        }`}
-      >
-        <Button
-          type="button"
-          variant="glass"
-          size="sm"
-          onClick={handleScrollToTop}
-          tabIndex={showScrollTop ? 0 : -1}
-          aria-hidden={!showScrollTop}
-          aria-label="Volver arriba"
-          className={`!h-8 !px-3.5 !text-[12px] !font-medium !gap-1.5 shadow-lg ${
-            showScrollTop ? 'pointer-events-auto' : 'pointer-events-none'
+      {/* Botón flotante volver arriba (anclado al panel de lista sin solapar nunca "Mostrar más") */}
+      {panelEl && createPortal(
+        <div
+          className={`absolute right-4 bottom-[86px] lg:bottom-4 z-40 pointer-events-none transition-[opacity,transform] duration-200 will-change-transform ${
+            showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
-          <i className="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
-          <span>Arriba</span>
-        </Button>
-      </div>
+          <Button
+            type="button"
+            variant="glass"
+            size="sm"
+            onClick={handleScrollToTop}
+            tabIndex={showScrollTop ? 0 : -1}
+            aria-hidden={!showScrollTop}
+            aria-label="Volver arriba"
+            className={`!h-8 !px-3.5 !text-[12px] !font-medium !gap-1.5 shadow-lg ${
+              showScrollTop ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+          >
+            <i className="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
+            <span>Arriba</span>
+          </Button>
+        </div>,
+        panelEl
+      )}
     </div>
   );
 });
