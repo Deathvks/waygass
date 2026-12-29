@@ -332,6 +332,7 @@ function App({ initialAuth = false }) {
  const [isProfileOpen, setProfileOpen] = useState(false);
  
  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('waygas_activeTab') || 'list');
+ const [previewDismissed, setPreviewDismissed] = useState(false);
   
   useEffect(() => {
     localStorage.setItem('waygas_activeTab', activeTab);
@@ -980,6 +981,21 @@ function App({ initialAuth = false }) {
  maxSavings: prices.length ? ((avgPrice - minPrice) * (settings.tankSize || 50)) : 0
  };
  const activeFuelLabel = FUELS.find(f => f.id === filters.fuelType)?.label || 'Carburante';
+ const bestStation = useMemo(() => {
+   if (!processedStations.length) return null;
+   return [...processedStations].sort((a, b) => (a.realCost ?? Infinity) - (b.realCost ?? Infinity))[0];
+ }, [processedStations]);
+ const mobilePreviewStation = useMemo(() => {
+   if (activeTab !== 'map') return null;
+   if (selectedStationId) {
+     const found = processedStations.find(s => s.id === selectedStationId);
+     if (found) return { station: found, isBest: found.id === bestStation?.id };
+   }
+   if (!previewDismissed && bestStation) {
+     return { station: bestStation, isBest: true };
+   }
+   return null;
+ }, [activeTab, selectedStationId, processedStations, bestStation, previewDismissed]);
 
  const handleLoginSuccess = (token, user, rememberMe) => {
  if (rememberMe) {
@@ -1184,7 +1200,7 @@ function App({ initialAuth = false }) {
  selectedStationId={selectedStationId}
  onSelectStation={(id) => {
    setSelectedStationId(id);
-   if (id && window.innerWidth < 1024) setActiveTab('list');
+   setPreviewDismissed(false);
    }}
    onSearchArea={async (center) => {
      setIsUsingGps(false);
@@ -1196,6 +1212,96 @@ function App({ initialAuth = false }) {
  />
  </Suspense>
  </div>
+
+ {/* MOBILE MAP PREVIEW CARD (punto medio mapa + info sin tapar el mapa) */}
+ {mobilePreviewStation && (() => {
+   const st = mobilePreviewStation.station;
+   const diff = st.price - minPrice;
+   const dotClass = diff <= 0.03 ? 'bg-emerald-400' : diff > 0.08 ? 'bg-rose-400' : 'bg-amber-400';
+   return (
+     <div className="lg:hidden fixed left-3 right-3 bottom-[86px] z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
+       <div className="relative dimension-panel rounded-[22px] p-3.5 overflow-hidden">
+         <div className="dimension-violet-line absolute top-0 inset-x-0" />
+         <div className="flex items-start justify-between gap-2.5">
+           <div className="min-w-0 flex-1">
+             <div className="flex items-center gap-1.5">
+               {mobilePreviewStation.isBest && (
+                 <span className="text-[9px] font-medium uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-[#161616] shrink-0">
+                   Top ahorro
+                 </span>
+               )}
+               <h3 className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] truncate tracking-[-0.01em]">{st.brand}</h3>
+             </div>
+             <p className="text-[11px] text-slate-500 dark:text-[#c2c2c2]/80 truncate mt-0.5">{st.address} &middot; {st.distance.toFixed(1)} km</p>
+           </div>
+
+           <div className="flex items-center gap-2 shrink-0">
+             <div className="inline-flex items-center gap-1">
+               <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`}></span>
+               <span className="font-display text-[18px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
+                 {st.price.toFixed(3)}
+               </span>
+               <span className="text-[10px] text-slate-400 dark:text-[#686868]">€</span>
+             </div>
+             <button
+               type="button"
+               onClick={() => {
+                 setSelectedStationId(null);
+                 setPreviewDismissed(true);
+               }}
+               className="w-6 h-6 rounded-full bg-black/5 dark:bg-white/10 text-slate-500 dark:text-[#c2c2c2] flex items-center justify-center shrink-0"
+               title="Ocultar tarjeta"
+             >
+               <i className="fa-solid fa-xmark text-[10px]"></i>
+             </button>
+           </div>
+         </div>
+
+         <div className="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-black/[0.06] dark:border-[rgba(229,229,229,0.1)]">
+           <div className="flex items-center gap-1.5 min-w-0">
+             <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
+               st.isOpen === true
+                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                 : st.isOpen === false
+                   ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                   : 'bg-black/[0.04] dark:bg-white/[0.06] text-slate-500 dark:text-[#b2b2b2]'
+             }`}>
+               <span className={`w-1.5 h-1.5 rounded-full ${st.isOpen === true ? 'bg-emerald-500' : st.isOpen === false ? 'bg-rose-500' : 'bg-slate-400'}`}></span>
+               {st.isOpen === null ? 'Sin horario' : st.isOpen ? 'Abierto' : 'Cerrado'}
+             </span>
+             {typeof st.netSavingsVsNearest === 'number' && st.netSavingsVsNearest >= 0.10 && !st.isNearest && (
+               <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap tabular-nums">
+                 −{st.netSavingsVsNearest.toFixed(2).replace('.', ',')} €
+               </span>
+             )}
+           </div>
+
+           <div className="flex items-center gap-1.5 shrink-0">
+             <button
+               type="button"
+               onClick={() => {
+                 setSelectedStationId(st.id);
+                 setActiveTab('list');
+               }}
+               className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10"
+             >
+               Detalles
+             </button>
+             <a
+               href={getGpsUrl(st.lat, st.lng)}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="px-3 py-1 rounded-full text-[11px] font-medium bg-slate-900 dark:bg-white text-white dark:text-[#161616] inline-flex items-center gap-1"
+             >
+               <span>GPS</span>
+               <i className="fa-solid fa-location-arrow text-[9px]"></i>
+             </a>
+           </div>
+         </div>
+       </div>
+     </div>
+   );
+ })()}
 
  {/* MOBILE BOTTOM TAB BAR */}
  <div className="lg:hidden fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
