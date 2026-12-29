@@ -306,123 +306,104 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </button>
  </div>
  )}
- {/* Cabecera de la Tarjeta — Dimension numbered row */}
- <div className={`p-5 flex flex-col gap-3.5 ${isRecommended && !isSelected ? 'pt-8' : ''}`}>
- <div className="flex items-start justify-between gap-3">
+ {/* Cabecera compacta — Dimension numbered row */}
+ <div className={`px-4 py-3.5 flex flex-col gap-2.5 ${isRecommended && !isSelected ? 'pt-7' : ''}`}>
+ <div className="flex items-start justify-between gap-2.5">
  <div className="flex-1 min-w-0">
  <div className="flex items-center gap-2 min-w-0">
  <span className="font-mono text-[11px] leading-none text-slate-400 dark:text-[#686868] tabular-nums shrink-0 w-4 text-left">{rowNum}</span>
- <div className="flex items-center gap-1.5 min-w-0 flex-1">
- <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
+ <div className="flex items-center gap-1 min-w-0 flex-1">
+ <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[14px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
  <button 
  onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
  className="shrink-0 w-6 h-6 inline-flex items-center justify-center rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
  >
- <i className={`text-xs leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
+ <i className={`text-[11px] leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
  </button>
  </div>
  </div>
- <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2]/80 mt-1 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
+ <p className="text-[11px] text-slate-500 dark:text-[#c2c2c2]/80 mt-0.5 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
  </div>
 
  <div className="text-right shrink-0 min-w-0">
- <div className="inline-flex items-center gap-1.5 justify-end h-6">
+ <div className="inline-flex items-center gap-1.5 justify-end h-5">
  <span className={`w-1.5 h-1.5 rounded-full ${dotColor} shrink-0`}></span>
- <span className="font-display text-[20px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
+ <span className="font-display text-[19px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
  {s.price.toFixed(3)}
  </span>
- <span className="text-[11px] leading-none text-slate-400 dark:text-[#686868] font-normal">€</span>
+ <span className="text-[10px] leading-none text-slate-400 dark:text-[#686868] font-normal">€</span>
  </div>
- <p className="text-[11px] text-slate-400 dark:text-[#686868] mt-1 font-normal whitespace-nowrap tabular-nums">{activeFuelLabel} &middot; {s.distance.toFixed(1)} km</p>
+ <p className="text-[10px] text-slate-400 dark:text-[#686868] mt-1 font-normal whitespace-nowrap tabular-nums">{s.distance.toFixed(1)} km</p>
  </div>
  </div>
 
- <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)] text-[12px] text-slate-500 dark:text-[#c2c2c2]">
- <span className="truncate">Con {refuelAmount}€ repostas <span className="font-medium text-slate-900 dark:text-[#ededed] tabular-nums">{stationLiters.toFixed(2)} L</span></span>
- {diffLiters > 0 && (
- <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">+{diffLiters.toFixed(2)} L vs media</span>
+ {(globalValidations[s.id]?.CLOSED > 0 || globalValidations[s.id]?.WRONG_PRICE > 0) && !isExpanded && (
+ <div className="flex flex-wrap gap-1.5 pl-6">
+ {globalValidations[s.id]?.CLOSED > 0 && (
+ <span className="text-[10px] font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+ <i className="fa-solid fa-ban text-[9px]"></i>
+ Posiblemente cerrada ({globalValidations[s.id].CLOSED})
+ </span>
  )}
- {diffLiters < 0 && (
- <span className="text-[11px] font-medium text-rose-500 dark:text-rose-400 shrink-0 tabular-nums">{diffLiters.toFixed(2)} L vs media</span>
+ {globalValidations[s.id]?.WRONG_PRICE > 0 && (
+ <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+ <i className="fa-solid fa-triangle-exclamation text-[9px]"></i>
+ Precio reportado ({globalValidations[s.id].WRONG_PRICE})
+ </span>
+ )}
+ </div>
+ )}
+
+ <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)]">
+ <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+ <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full shrink-0 ${
+ s.isOpen === true
+   ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+   : s.isOpen === false
+     ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+     : 'bg-black/[0.04] dark:bg-white/[0.06] text-slate-500 dark:text-[#b2b2b2]'
+ }`}>
+ <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+ s.isOpen === true ? 'bg-emerald-500' : s.isOpen === false ? 'bg-rose-500' : 'bg-slate-400'
+ }`}></span>
+ <span className="truncate max-w-[110px]">
+ {s.isOpen === null ? 'Sin horario' : s.isOpen ? 'Abierto' : 'Cerrado'}
+ </span>
+ </span>
+
+ {(isRecommended || (sortBy === 'realCost' && s.netSavingsVsNearest >= 0.15)) &&
+ typeof s.netSavingsVsNearest === 'number' &&
+ s.netSavingsVsNearest >= 0.10 &&
+ !s.isNearest && (
+ <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full whitespace-nowrap">
+ <i className="fa-solid fa-route text-[9px]"></i>
+ −{s.netSavingsVsNearest.toFixed(2).replace('.', ',')} €
+ </span>
  )}
  </div>
 
-        {(isRecommended || (sortBy === 'realCost' && s.netSavingsVsNearest >= 0.15)) &&
-          typeof s.netSavingsVsNearest === 'number' &&
-          typeof s.extraKmVsNearest === 'number' &&
-          s.netSavingsVsNearest >= 0.10 &&
-          !s.isNearest && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-2 flex items-start gap-2 text-[11px] text-emerald-700 dark:text-emerald-300 leading-snug">
-            <i className="fa-solid fa-route text-[11px] mt-[2px] shrink-0 text-emerald-600 dark:text-emerald-400"></i>
-            <div>
-              <span className="font-bold">
-                {s.extraKmVsNearest > 0.2
-                  ? `Aunque está ${s.extraKmVsNearest.toFixed(1).replace('.', ',')} km más lejos, te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} €`
-                  : `Te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} € frente a la más cercana`}
-              </span>
-              <span className="block text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
-                Llenado de {tankSize || 50} L + ida y vuelta (~6,5 L/100 km)
-              </span>
-            </div>
-          </div>
-        )}
-
- {/* Botón de Histórico y Servicios */}
+ <div className="flex items-center gap-1.5 shrink-0">
  <button 
  onClick={(e) => { e.stopPropagation(); toggleExpand(s); }}
- className={`w-full flex items-center justify-center gap-2 py-2 mt-1 transition-colors rounded-full text-[12px] font-medium border ${
+ className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors ${
  isExpanded
    ? 'bg-black/[0.06] text-slate-900 border-black/15 dark:bg-white/10 dark:text-[#ededed] dark:border-[rgba(229,229,229,0.28)]'
    : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.16)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-slate-600 dark:text-[#c2c2c2]'
  }`}
+ title="Ver servicios, ahorro, histórico y comunidad"
  >
- <i className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
- {isExpanded ? 'Ocultar Detalles' : 'Ver Servicios e Histórico (30d)'}
+ <span>{isExpanded ? 'Menos' : 'Detalles'}</span>
+ <i className={`fa-solid fa-chevron-down text-[9px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
  </button>
-
- <div className="flex items-center justify-between text-xs text-slate-400 dark:text-[#686868] pt-3 border-t border-black/[0.06] dark:border-[rgba(229,229,229,0.1)]">
- <div className={`flex items-start sm:items-center gap-1.5 text-[11px] font-medium px-2 py-1.5 rounded-md mr-3 ${
- s.isOpen === true
-   ? 'bg-emerald-50 dark:bg-emerald-500/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400'
-   : s.isOpen === false
-     ? 'bg-red-50 dark:bg-red-500/10 backdrop-blur-md text-red-600 dark:text-red-400'
-     : 'bg-slate-100 dark:bg-white/5 backdrop-blur-md text-slate-500 dark:text-slate-400'
- }`}>
- <i className={`fa-regular fa-clock text-xs shrink-0 mt-[1px] ${
- s.isOpen === true ? 'text-emerald-500' : s.isOpen === false ? 'text-red-500' : 'text-slate-400'
- }`}></i>
- <span className="leading-relaxed">
-    {s.isOpen === null ? (
-      <span>{s.schedule || 'Horario no disponible'}</span>
-    ) : (
-      <>
-        <span className="font-bold">
-          {s.isOpen ? 'Abierto' : 'Cerrado'}
-        </span> &bull; {s.schedule}
-      </>
-    )}
-  </span>
- </div>
- <div className="flex items-center gap-1.5 shrink-0">
-   <a 
-     href={"https://api.whatsapp.com/send?text=" + encodeURIComponent(`¡Mira esta gasolinera barata en WayGass! ${s.brand} a ${s.priceFormatted || (s.price !== undefined ? Number(s.price).toFixed(3) : '')} €/L en ${s.address}${(s.town || s.city) ? ` (${s.town || s.city})` : ''}. Consulta más en https://waygass.es`)}
-     target="_blank" 
-     rel="noopener noreferrer" 
-     className="bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-full transition text-[11px] flex items-center gap-1 font-medium cursor-pointer"
-     title="Compartir por WhatsApp"
-   >
-     <i className="fa-brands fa-whatsapp text-xs"></i>
-     <span className="hidden sm:inline">Compartir</span>
-   </a>
-   <a 
-     href={getGpsUrl(s.lat, s.lng)} 
-     target="_blank" 
-     rel="noopener noreferrer" 
-     className="bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium px-3.5 py-1.5 rounded-full transition text-[12px] flex items-center gap-1.5 hover:opacity-90"
-   >
-     <span>Ir al GPS</span>
-     <i className="fa-solid fa-location-arrow text-[10px]"></i>
-   </a>
+ <a 
+ href={getGpsUrl(s.lat, s.lng)} 
+ target="_blank" 
+ rel="noopener noreferrer" 
+ className="bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium px-3 py-1.5 rounded-full transition text-[11px] inline-flex items-center gap-1 hover:opacity-90"
+ >
+ <span>GPS</span>
+ <i className="fa-solid fa-location-arrow text-[9px]"></i>
+ </a>
  </div>
  </div>
  </div>
@@ -450,7 +431,52 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
        .reverse()
    : [];
  return (
- <div className="bg-transparent dark:bg-transparent dark:border-white/10 border-t border-slate-100 dark:border-slate-800 p-4 animate-in slide-in-from-top-2 fade-in duration-200">
+ <div className="bg-transparent dark:bg-transparent border-t border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] px-4 pb-4 pt-3 flex flex-col gap-3 animate-in slide-in-from-top-2 fade-in duration-200">
+ {/* Resumen completo de litros, horario y compartir */}
+ <div className="flex flex-col gap-2 pb-3 border-b border-black/[0.05] dark:border-[rgba(229,229,229,0.09)]">
+ <div className="flex items-center justify-between gap-2 text-[12px] text-slate-600 dark:text-[#c2c2c2]">
+ <span>Con {refuelAmount}€ repostas <span className="font-medium text-slate-900 dark:text-[#ededed] tabular-nums">{stationLiters.toFixed(2)} L</span> ({activeFuelLabel})</span>
+ {diffLiters > 0 && <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">+{diffLiters.toFixed(2)} L vs media</span>}
+ {diffLiters < 0 && <span className="text-[11px] font-medium text-rose-500 dark:text-rose-400 shrink-0 tabular-nums">{diffLiters.toFixed(2)} L vs media</span>}
+ </div>
+
+ {(isRecommended || (sortBy === 'realCost' && s.netSavingsVsNearest >= 0.15)) &&
+ typeof s.netSavingsVsNearest === 'number' &&
+ typeof s.extraKmVsNearest === 'number' &&
+ s.netSavingsVsNearest >= 0.10 &&
+ !s.isNearest && (
+ <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 flex items-start gap-2 text-[11px] text-emerald-700 dark:text-emerald-300 leading-snug">
+ <i className="fa-solid fa-route text-[10px] mt-[2px] shrink-0 text-emerald-600 dark:text-emerald-400"></i>
+ <div>
+ <span className="font-medium">
+ {s.extraKmVsNearest > 0.2
+ ? `Aunque está ${s.extraKmVsNearest.toFixed(1).replace('.', ',')} km más lejos, te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} €`
+ : `Te ahorras ${s.netSavingsVsNearest.toFixed(2).replace('.', ',')} € frente a la más cercana`}
+ </span>
+ <span className="block text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
+ Llenado de {tankSize || 50} L + ida y vuelta (~6,5 L/100 km)
+ </span>
+ </div>
+ </div>
+ )}
+
+ <div className="flex items-center justify-between gap-2 pt-0.5">
+ <span className="text-[11px] text-slate-500 dark:text-[#b2b2b2] flex items-center gap-1.5 min-w-0 truncate">
+ <i className="fa-regular fa-clock text-[10px] shrink-0"></i>
+ <span className="truncate">{s.schedule || 'Horario no disponible'}</span>
+ </span>
+ <a 
+ href={"https://api.whatsapp.com/send?text=" + encodeURIComponent(`¡Mira esta gasolinera barata en WayGass! ${s.brand} a ${s.priceFormatted || (s.price !== undefined ? Number(s.price).toFixed(3) : '')} €/L en ${s.address}${(s.town || s.city) ? ` (${s.town || s.city})` : ''}. Consulta más en https://waygass.es`)}
+ target="_blank" 
+ rel="noopener noreferrer" 
+ onClick={(e) => e.stopPropagation()}
+ className="shrink-0 bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-300 px-2.5 py-1 rounded-full transition text-[11px] inline-flex items-center gap-1 font-medium cursor-pointer"
+ >
+ <i className="fa-brands fa-whatsapp text-xs"></i>
+ <span>Compartir</span>
+ </a>
+ </div>
+ </div>
  {loadingDetailsId === s.id && (
    <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-400">
      <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -566,12 +592,8 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </div>
  )}
  </div>
- </div>
- );
- })()}
- 
- {/* Botones de Validación (Comunidad) - Siempre visibles */}
- <div className="px-5 pb-5 pt-3 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)] bg-transparent">
+ {/* Botones de Validación (Comunidad) dentro del desplegable */}
+ <div className="pt-3 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)] bg-transparent">
  <div className="flex items-center justify-between mb-2.5">
  <span className="text-[10px] font-medium text-slate-400 dark:text-[#686868] uppercase tracking-[0.08em]">Comunidad</span>
  {globalValidations[s.id]?.PRICE_CORRECT > 0 && (
@@ -591,7 +613,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  title={userVotes[s.id] === 'PRICE_CORRECT' ? "Cancelar validación" : "El precio es correcto"}
  >
  <i className="fa-solid fa-thumbs-up text-[10px]"></i>
- <span className="hidden sm:inline">Correcto</span>
+ <span>Correcto</span>
  </button>
 
  <button 
@@ -604,7 +626,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  title={userVotes[s.id] === 'WRONG_PRICE' ? "Cancelar reporte" : "El precio está mal"}
  >
  <i className="fa-solid fa-triangle-exclamation text-[10px]"></i>
- <span className="hidden sm:inline">Mal precio</span>
+ <span>Mal precio</span>
  </button>
  
  <button 
@@ -617,20 +639,20 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  title={userVotes[s.id] === 'CLOSED' ? "Cancelar reporte" : "La gasolinera está cerrada"}
  >
  <i className="fa-solid fa-ban text-[10px]"></i>
- <span className="hidden sm:inline">Cerrada</span>
+ <span>Cerrada</span>
  </button>
  </div>
  
  {(globalValidations[s.id]?.CLOSED > 0 || globalValidations[s.id]?.WRONG_PRICE > 0) && (
  <div className="mt-3 flex flex-col gap-1.5">
  {globalValidations[s.id]?.WRONG_PRICE > 0 && (
- <div className="text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 bg-amber-50 dark:bg-primary/10 backdrop-blur-md text-primary border-primary/30 px-2.5 py-1.5 rounded-lg border border-amber-100 dark:border-amber-500/20">
+ <div className="text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
  <i className="fa-solid fa-triangle-exclamation text-xs shrink-0"></i>
  {globalValidations[s.id].WRONG_PRICE} usuario(s) indican que el precio no es correcto.
  </div>
  )}
  {globalValidations[s.id]?.CLOSED > 0 && (
- <div className="text-[10px] sm:text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 bg-rose-50 dark:bg-rose-500/10 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-rose-100 dark:border-rose-500/20">
+ <div className="text-[10px] sm:text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 bg-rose-500/10 px-2.5 py-1.5 rounded-lg border border-rose-500/20">
  <i className="fa-solid fa-ban text-xs shrink-0"></i>
  {globalValidations[s.id].CLOSED} usuario(s) indican que está cerrada.
  </div>
@@ -638,6 +660,9 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </div>
  )}
  </div>
+ </div>
+ );
+ })()}
  
  </div>
  );
