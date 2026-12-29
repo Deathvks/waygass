@@ -275,6 +275,13 @@ const validateGarage = (rawGarage) => {
       }
       cleanItem.originalTankSize = originalTankSize;
     }
+    if (item.consumption !== undefined && item.consumption !== null && item.consumption !== '') {
+      const cons = Number(item.consumption);
+      if (!Number.isFinite(cons) || cons < 2 || cons > 30) {
+        return { error: 'consumption de vehículo debe estar entre 2 y 30 L/100 km.' };
+      }
+      cleanItem.consumption = Number(cons.toFixed(1));
+    }
     sanitized.push(cleanItem);
   }
 

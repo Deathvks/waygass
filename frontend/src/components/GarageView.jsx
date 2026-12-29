@@ -134,6 +134,15 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
     }));
   };
 
+  const handleEditConsumption = (id, consumption) => {
+    setSettings(prev => ({
+      ...prev,
+      garage: (prev.garage || []).map(c =>
+        c.id === id ? { ...c, consumption } : c
+      )
+    }));
+  };
+
   const handleDelete = (id) => {
     setSettings(prev => {
       const newGarage = (prev.garage || []).filter(c => c.id !== id);
@@ -349,9 +358,52 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
                   aria-label="Capacidad real del depósito en litros"
                 />
               </div>
-              <div className="flex justify-between text-xs font-normal text-slate-400 dark:text-[#686868] mt-2 mb-4">
+              <div className="flex justify-between text-xs font-normal text-slate-400 dark:text-[#686868] mt-2 mb-5">
                 <span>20L</span>
                 <span>120L</span>
+              </div>
+
+              <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] mb-4">
+                <div className="flex justify-between items-end mb-3">
+                  <label className="text-sm font-medium text-slate-700 dark:text-[#c2c2c2] flex items-center gap-2">
+                    <span>Consumo real</span>
+                    {planTier === 'free' && (
+                      <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1">
+                        <i className="fa-solid fa-lock text-[7px]"></i>
+                        PRO
+                      </span>
+                    )}
+                  </label>
+                  <span className="font-display text-xl font-medium text-slate-900 dark:text-[#ededed] tabular-nums">
+                    {(Number(activeCar.consumption) > 0 ? Number(activeCar.consumption) : 6.5).toFixed(1).replace('.', ',')} <span className="text-xs font-normal text-slate-400">L/100</span>
+                  </span>
+                </div>
+                {planTier === 'free' ? (
+                  <button
+                    type="button"
+                    onClick={() => openSub && openSub('pro')}
+                    className="w-full py-2.5 rounded-full border border-dashed border-indigo-400/40 bg-indigo-500/[0.05] text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 transition-colors cursor-pointer"
+                  >
+                    Desbloquear consumo real con Pro / Flota
+                  </button>
+                ) : (
+                  <>
+                    <div className="py-2">
+                      <Slider
+                        min={3}
+                        max={20}
+                        step={0.1}
+                        value={Number(activeCar.consumption) > 0 ? Number(activeCar.consumption) : 6.5}
+                        onValueChange={(val) => handleEditConsumption(activeCar.id, Number(Number(val).toFixed(1)))}
+                        aria-label="Consumo real en litros por 100 km"
+                      />
+                    </div>
+                    <div className="flex justify-between text-[11px] text-slate-400 dark:text-[#8e8f98]">
+                      <span>3,0 L (Híbrido)</span>
+                      <span>20,0 L (Furgón)</span>
+                    </div>
+                  </>
+                )}
               </div>
               
               {activeCar.originalTankSize && activeCar.tankSize !== activeCar.originalTankSize && (

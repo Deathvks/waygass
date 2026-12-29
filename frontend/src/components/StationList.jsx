@@ -31,7 +31,9 @@ const StationCard = React.memo(function StationCard({
   isFav,
   isSelected,
   isPro,
+  planTier,
   openSub,
+  onLogExpense,
   validation,
   userVote,
   details,
@@ -262,16 +264,29 @@ const StationCard = React.memo(function StationCard({
                 <i className="fa-regular fa-clock text-[10px] shrink-0"></i>
                 <span className="truncate">{s.schedule || 'Horario no disponible'}</span>
               </span>
-              <a
-                href={"https://api.whatsapp.com/send?text=" + encodeURIComponent(`¡Mira esta gasolinera barata en WayGass! ${s.brand} a ${s.priceFormatted || (s.price !== undefined ? Number(s.price).toFixed(3) : '')} €/L en ${s.address}${(s.town || s.city) ? ` (${s.town || s.city})` : ''}. Consulta más en https://waygass.es`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="shrink-0 bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-300 px-2.5 py-1 rounded-full transition text-[11px] inline-flex items-center gap-1 font-medium cursor-pointer"
-              >
-                <i className="fa-brands fa-whatsapp text-xs"></i>
-                <span>Compartir</span>
-              </a>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {onLogExpense && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onLogExpense(s); }}
+                    className="shrink-0 bg-transparent border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 px-2.5 py-1 rounded-full transition text-[11px] inline-flex items-center gap-1 font-medium cursor-pointer"
+                    title={planTier === 'fleet' ? 'Guardar repostaje en gastos Flota' : 'Exclusivo del plan Flota'}
+                  >
+                    <i className={`fa-solid ${planTier === 'fleet' ? 'fa-receipt' : 'fa-lock'} text-[9px]`}></i>
+                    <span>Ticket</span>
+                  </button>
+                )}
+                <a
+                  href={"https://api.whatsapp.com/send?text=" + encodeURIComponent(`¡Mira esta gasolinera barata en WayGass! ${s.brand} a ${s.priceFormatted || (s.price !== undefined ? Number(s.price).toFixed(3) : '')} €/L en ${s.address}${(s.town || s.city) ? ` (${s.town || s.city})` : ''}. Consulta más en https://waygass.es`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="shrink-0 bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-300 px-2.5 py-1 rounded-full transition text-[11px] inline-flex items-center gap-1 font-medium cursor-pointer"
+                >
+                  <i className="fa-brands fa-whatsapp text-xs"></i>
+                  <span>Compartir</span>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -537,7 +552,9 @@ export default React.memo(function StationList({
   selectedStationId,
   onSelectStation,
   isPro = false,
+  planTier = 'free',
   openSub,
+  onLogExpense,
   lastUpdate,
   dataSource,
   refuelAmount = 20,
@@ -799,7 +816,9 @@ export default React.memo(function StationList({
           isFav={favoriteSet.has(s.id)}
           isSelected={s.id === selectedStationId}
           isPro={isPro}
+          planTier={planTier}
           openSub={openSub}
+          onLogExpense={onLogExpense}
           validation={globalValidations[s.id]}
           userVote={userVotes[s.id]}
           details={detailsMap[s.id]}

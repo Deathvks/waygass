@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from 'glisse';
 
-export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings, openGarage }) {
+export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings, openGarage, openFleet }) {
  if (!isOpen || !user) return null;
 
  const resolvedTier = planTier || (user.subscription === 'fleet' ? 'fleet' : (user.subscription === 'pro' || user.subscription === 'premium' || user.isPro) ? 'pro' : 'free');
@@ -81,6 +81,24 @@ export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout
           >
             <i className="fa-solid fa-car text-base text-slate-500 dark:text-slate-400"></i>
             Mi Garaje
+          </button>
+        )}
+
+        {/* Flota & En ruta */}
+        {openFleet && (
+          <button
+            type="button"
+            onClick={() => { onClose(); openFleet(); }}
+            className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
+          >
+            <i className="fa-solid fa-route text-base text-amber-500"></i>
+            <span>Flota & En ruta</span>
+            {resolvedTier !== 'fleet' && (
+              <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 inline-flex items-center gap-1">
+                <i className="fa-solid fa-lock text-[7px]"></i>
+                FLOTA
+              </span>
+            )}
           </button>
         )}
 

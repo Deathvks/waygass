@@ -13,6 +13,7 @@ import { Toaster, toast } from 'sonner';
 const MapView = lazy(() => import('./components/MapView'));
 const SettingsModal = lazy(() => import('./components/SettingsModal'));
 const GarageView = lazy(() => import('./components/GarageView'));
+const FleetView = lazy(() => import('./components/FleetView'));
 const SecurityPanel = lazy(() => import('./components/SecurityPanel'));
 const SubscriptionModal = lazy(() => import('./components/SubscriptionModal'));
 const SavingsProModal = lazy(() => import('./components/SavingsProModal'));
@@ -332,6 +333,7 @@ function App({ initialAuth = false }) {
  const [isSettingsOpen, setSettingsOpen] = useState(false);
  const [isSubOpen, setSubOpen] = useState(false);
  const [subInitialPlan, setSubInitialPlan] = useState('pro');
+ const [fleetPrefill, setFleetPrefill] = useState(null);
  const [isSavingsProOpen, setSavingsProOpen] = useState(false);
  const [isLogoutOpen, setLogoutOpen] = useState(false);
  const [isProfileOpen, setProfileOpen] = useState(false);
@@ -996,7 +998,13 @@ function App({ initialAuth = false }) {
    }
  }
 
- const CONSUMPTION_L_PER_KM = 0.065; // 6,5 L / 100 km aprox.
+ const activeVehicle = Array.isArray(settings.garage)
+   ? (settings.garage.find(c => c.id === settings.activeGarageId) || settings.garage[0])
+   : null;
+ const activeConsumptionL100 = isProUser && Number(activeVehicle?.consumption) > 0
+   ? Number(activeVehicle.consumption)
+   : 6.5;
+ const CONSUMPTION_L_PER_KM = activeConsumptionL100 / 100;
  const tankLiters = settings.tankSize || 50;
  let nearestStation = null;
  for (let i = 0; i < processed.length; i++) {
@@ -1023,7 +1031,7 @@ function App({ initialAuth = false }) {
  else if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
  return processed;
- }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
+ }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, settings.garage, settings.activeGarageId, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
 
  const deferredMapStations = useDeferredValue(processedStations);
 
@@ -1069,6 +1077,14 @@ function App({ initialAuth = false }) {
  }, []);
  const openSecurity = useCallback(() => setActiveTab('security'), []);
  const openGarage = useCallback(() => setActiveTab('garage'), []);
+ const openFleet = useCallback((prefill = null) => {
+   if (planTier !== 'fleet') {
+     openSub('fleet');
+     return;
+   }
+   setFleetPrefill(prefill);
+   setActiveTab('fleet');
+ }, [planTier, openSub]);
  const openSettings = useCallback(() => setSettingsOpen(true), []);
  const openProfile = useCallback(() => setProfileOpen(true), []);
  const openSavingsPro = useCallback(() => setSavingsProOpen(true), []);
@@ -1230,6 +1246,7 @@ function App({ initialAuth = false }) {
           openSub={openSub}
           openSettings={openSettings}
           openGarage={openGarage}
+          openFleet={openFleet}
         />
  </Suspense>
  )}
@@ -1247,6 +1264,30 @@ function App({ initialAuth = false }) {
           <div className="dimension-violet-line" />
           <Suspense fallback={<PanelLoader />}>
             <SecurityPanel onClose={() => setActiveTab("list")} />
+          </Suspense>
+        </div>
+      )}
+
+      {/* FLEET PANEL (Flota) */}
+      {planTier === 'fleet' && activeTab === 'fleet' && (
+        <div className="fixed inset-x-0 bottom-0 top-0 z-40 dimension-panel lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[440px] xl:w-[480px] lg:rounded-[24px] overflow-hidden">
+          <div className="dimension-violet-line" />
+          <Suspense fallback={<PanelLoader />}>
+            <FleetView
+              stations={processedStations}
+              userLocation={userLocation}
+              settings={settings}
+              activeFuelLabel={activeFuelLabel}
+              getGpsUrl={getGpsUrl}
+              authToken={authToken}
+              prefillExpense={fleetPrefill}
+              onClearPrefill={() => setFleetPrefill(null)}
+              onClose={() => setActiveTab('list')}
+              onRouteSelectStation={(id) => {
+                setSelectedStationId(id);
+                setActiveTab('list');
+              }}
+            />
           </Suspense>
         </div>
       )}
@@ -1280,6 +1321,7 @@ function App({ initialAuth = false }) {
        openSettings={openSettings} 
        openSub={openSub}
        openGarage={openGarage}
+       openFleet={openFleet}
        user={authUser}
        openProfile={openProfile}
      />
@@ -1333,7 +1375,13 @@ function App({ initialAuth = false }) {
  selectedStationId={selectedStationId}
  onSelectStation={handleListSelectStation}
  isPro={isProUser}
+ planTier={planTier}
  openSub={openSub}
+ onLogExpense={(station) => openFleet({
+   stationName: station.brand,
+   fuelType: activeFuelLabel,
+   pricePerLiter: station.price
+ })}
  lastUpdate={lastUpdate}
  dataSource={dataSource}
  />

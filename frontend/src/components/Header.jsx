@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
 
-export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, openGarage, user, openProfile, openSecurity }) {
+export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, openGarage, openFleet, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -133,6 +133,33 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
                   <div>
                     <div className="leading-tight">Mi Garaje</div>
                     <div className="text-[10px] text-slate-400 font-normal">Vehículos y tamaño de depósito</div>
+                  </div>
+                </button>
+              )}
+
+              {openFleet && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openFleet();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition text-xs font-bold text-slate-700 dark:text-slate-200 text-left group cursor-pointer"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <i className="fa-solid fa-route text-xs"></i>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="leading-tight flex items-center gap-1.5">
+                      <span>Flota & En ruta</span>
+                      {planTier !== 'fleet' && (
+                        <span className="text-[8px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 inline-flex items-center gap-0.5">
+                          <i className="fa-solid fa-lock text-[7px]"></i>
+                          FLOTA
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-slate-400 font-normal">Ruta, tickets CSV/PDF y soporte</div>
                   </div>
                 </button>
               )}
