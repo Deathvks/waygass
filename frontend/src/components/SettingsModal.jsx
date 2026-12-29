@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button, SegmentedControl } from 'glisse';
 import LoyaltyCard3D from './LoyaltyCard3D';
 import SettingsPreview3D from './SettingsPreview3D';
+import { GoogleMapsLogo, AppleMapsLogo, WazeLogo } from './BrandLogos';
 
 const SniffingPanel = lazy(() => import('./SniffingPanel'));
 
@@ -330,13 +331,37 @@ export default React.memo(function SettingsModal({
                 <div className="flex justify-center">
                   <SegmentedControl
                     size="md"
-                    style={{ '--lg-tab-width': '98px' }}
+                    style={{ '--lg-tab-width': '102px' }}
                     value={draft.gpsApp || 'gmaps'}
                     onValueChange={(val) => updateSetting({ gpsApp: val })}
                     items={[
-                      { value: 'gmaps', label: 'G. Maps' },
-                      { value: 'waze', label: 'Waze' },
-                      { value: 'apple', label: 'Apple' }
+                      {
+                        value: 'gmaps',
+                        label: (
+                          <span className="inline-flex items-center gap-1.5" title="Google Maps">
+                            <GoogleMapsLogo className="w-[12px] h-[16px] shrink-0" />
+                            <span>Maps</span>
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'waze',
+                        label: (
+                          <span className="inline-flex items-center gap-1.5" title="Waze">
+                            <WazeLogo className="w-[16px] h-[16px] shrink-0 rounded-[4px]" />
+                            <span>Waze</span>
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'apple',
+                        label: (
+                          <span className="inline-flex items-center gap-1.5" title="Apple Maps">
+                            <AppleMapsLogo className="w-[16px] h-[16px] shrink-0 rounded-[4px]" />
+                            <span>Apple</span>
+                          </span>
+                        ),
+                      },
                     ]}
                   />
                 </div>
