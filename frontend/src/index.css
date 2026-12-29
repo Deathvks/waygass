@@ -119,15 +119,29 @@
 
 @layer utilities {
   .dimension-panel {
-    background: rgba(248, 248, 250, 0.97);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+    background: #f5f5f7;
+    border: none;
+    box-shadow: none;
   }
 
   html.dark .dimension-panel {
-    background: rgba(15, 16, 20, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: #0f1014;
+    border: none;
+    box-shadow: none;
+  }
+
+  @media (min-width: 1024px) {
+    .dimension-panel {
+      background: rgba(248, 248, 250, 0.97);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    html.dark .dimension-panel {
+      background: rgba(15, 16, 20, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
   }
 
   .dimension-violet-line {
@@ -287,12 +301,23 @@ html.dark.theme-mono .lg-switch[aria-checked="true"] .lg-switch-thumb {
   backdrop-filter: none;
 }
 
-/* En superficies de scroll con fondo uniforme (lista, Ajustes, Planes), evita recalcular SVG backdrop-filter en cada tick de scroll: conserva el tinte cristal, el borde especular y TODA la refracción real de las gotas al pulsar/deslizar (120 FPS reales) */
+/* En paneles de fondo sólido (panel lateral, lista, Ajustes, Planes), los botones y pistas conservan su borde especular, tinte cristal y TODA la refracción real de las gotas al pulsar/deslizar, sin recalcular filtros SVG feDisplacementMap en cada frame de scroll (120 FPS reales) */
+.dimension-panel .lg-button.lg-glass,
+.dimension-panel .lg-segmented > .lg-tab-bar-glass.lg-glass,
 .fast-scroll-surface .lg-segmented > .lg-tab-bar-glass.lg-glass,
 .fast-scroll-surface .native-card .lg-button.lg-glass,
 .fast-scroll-surface .plan-card-3d .lg-button.lg-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* En móvil (<1024px), el cristal flotante de TabBar y tarjeta preview usa blur nativo GPU + borde especular glisse (en lugar de feDisplacementMap SVG por cada frame sobre scroll/WebGL), manteniendo la gota cristalina real al deslizar */
+@media (max-width: 1023px) {
+  .mobile-dock-wrap .lg-tab-bar > .lg-tab-bar-glass.lg-glass,
+  .mobile-preview-glass.lg-glass {
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
 }
 
 :is(.lg-tab-bar, .lg-segmented):is([data-lifted], [data-lensing]),

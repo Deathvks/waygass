@@ -1120,12 +1120,14 @@ function App({ initialAuth = false }) {
  <div className="liquid-bg"></div>
 
       {/* MOBILE FLOATING SEARCH BAR (Only on Map) */}
-      <div 
-        className={"lg:hidden fixed left-3 right-3 z-30 transition-opacity duration-200 " + (activeTab === 'map' ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none')}
-        style={{ top: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
-      >
-        <SearchBar onSearch={handleSearch} onGps={() => getUserGPS(true)} loadingSearch={loading} isUsingGps={isUsingGps} />
-      </div>
+      {activeTab === 'map' && (
+        <div 
+          className="lg:hidden fixed left-3 right-3 z-30"
+          style={{ top: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
+        >
+          <SearchBar onSearch={handleSearch} onGps={() => getUserGPS(true)} loadingSearch={loading} isUsingGps={isUsingGps} />
+        </div>
+      )}
 
       
 
@@ -1209,13 +1211,13 @@ function App({ initialAuth = false }) {
         </div>
       )}
 
-      {/* DESKTOP LIST PANEL / MOBILE BOTTOM SHEET */}
+      {/* DESKTOP LIST PANEL / MOBILE LIST VIEW — en móvil usa display:none fuera de Lista para liberar el 100% de la GPU */}
  <div className={`
- flex-col z-30 transition-transform duration-200 ease-out dimension-panel
+ flex-col z-30 dimension-panel
  lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:flex lg:rounded-[24px] overflow-hidden
  ${activeTab === 'list' 
- ? 'fixed inset-x-0 bottom-0 top-0 flex translate-y-0 visible pointer-events-auto' 
- : 'fixed inset-x-0 bottom-0 top-0 flex translate-y-[110%] invisible pointer-events-none lg:visible lg:pointer-events-auto lg:translate-y-0'
+ ? 'fixed inset-x-0 bottom-0 top-0 flex' 
+ : 'hidden'
  }
  `}>
  <div className="dimension-violet-line shrink-0" />
@@ -1286,8 +1288,8 @@ function App({ initialAuth = false }) {
  )}
  </div>
  </div>
- {/* MAP AREA — oculta en móvil cuando no estás en Mapa para evitar componer WebGL + 80 pines bajo la lista */}
- <div className={`absolute inset-0 z-0 ${activeTab === 'map' ? 'visible pointer-events-auto' : 'invisible pointer-events-none lg:visible lg:pointer-events-auto'}`}>
+ {/* MAP AREA — display:none en móvil cuando no estás en Mapa para frenar al 100% WebGL + GPS pulse */}
+ <div className={`absolute inset-0 z-0 ${activeTab === 'map' ? 'block' : 'hidden lg:block'}`}>
  <Suspense fallback={<PanelLoader />}>
  <MapView mapStyle={settings.mapStyle || 'light'} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
  stations={deferredMapStations} 
@@ -1306,7 +1308,7 @@ function App({ initialAuth = false }) {
    const dotClass = diff <= 0.03 ? 'bg-emerald-400' : diff > 0.08 ? 'bg-rose-400' : 'bg-amber-400';
    return (
      <div className="lg:hidden fixed left-3 right-3 bottom-[88px] z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
-       <Glass variant="regular" className="rounded-[24px] p-3.5 overflow-hidden">
+       <Glass variant="regular" className="mobile-preview-glass rounded-[24px] p-3.5 overflow-hidden">
          <div className="flex items-start justify-between gap-2.5">
            <div className="min-w-0 flex-1">
              <div className="flex items-center gap-1.5">
@@ -1394,7 +1396,7 @@ function App({ initialAuth = false }) {
  })()}
 
  {/* MOBILE BOTTOM TAB BAR — se oculta mientras haya un modal abierto para no componer filtros SVG detrás */}
- <div className={`lg:hidden fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none ${isSettingsOpen || isSubOpen || isSavingsProOpen || isProfileOpen || isLogoutOpen ? 'invisible' : 'visible'}`}>
+ <div className={`mobile-dock-wrap lg:hidden fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none ${isSettingsOpen || isSubOpen || isSavingsProOpen || isProfileOpen || isLogoutOpen ? 'hidden' : 'flex'}`}>
  <div className="pointer-events-auto w-full flex justify-center">
  <NavigationDock activeTab={activeTab} setActiveTab={setActiveTab} isAdmin={authUser?.role === 'admin'} />
  </div>
