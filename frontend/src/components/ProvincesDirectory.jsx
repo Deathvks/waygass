@@ -1,21 +1,42 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, startTransition } from 'react';
+import { Button, SegmentedControl } from 'glisse';
 import SEOHead from './SEOHead.jsx';
 import WayGassLogo from './WayGassLogo';
 import SpainAtlas3D from './SpainAtlas3D';
 import { PROVINCES_DATA } from '../data/provincesData.js';
 
+const ZONE_ITEMS = [
+  { value: 'all', label: 'Todas' },
+  { value: 'peninsula', label: 'Península' },
+  { value: 'canarias', label: 'Canarias' },
+  { value: 'baleares', label: 'Baleares' },
+  { value: 'ceuta_melilla', label: 'Ceuta/Melilla' }
+];
+
+const matchesZone = (p, zone) => {
+  if (zone === 'all') return true;
+  if (zone === 'canarias') return p.id === '35' || p.id === '38';
+  if (zone === 'baleares') return p.id === '07';
+  if (zone === 'ceuta_melilla') return p.id === '51' || p.id === '52';
+  return p.id !== '35' && p.id !== '38' && p.id !== '07' && p.id !== '51' && p.id !== '52';
+};
+
 export default function ProvincesDirectory() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [zone, setZone] = useState('all');
 
   const filteredProvinces = useMemo(() => {
-    if (!searchTerm.trim()) return PROVINCES_DATA;
     const term = searchTerm.toLowerCase().trim();
-    return PROVINCES_DATA.filter(p => 
-      p.name.toLowerCase().includes(term) ||
-      p.region.toLowerCase().includes(term) ||
-      p.capital.toLowerCase().includes(term)
-    );
-  }, [searchTerm]);
+    return PROVINCES_DATA.filter(p => {
+      if (!matchesZone(p, zone)) return false;
+      if (!term) return true;
+      return (
+        p.name.toLowerCase().includes(term) ||
+        p.region.toLowerCase().includes(term) ||
+        p.capital.toLowerCase().includes(term)
+      );
+    });
+  }, [searchTerm, zone]);
 
   // Agrupar por Comunidad Autónoma
   const groupedByRegion = useMemo(() => {
@@ -54,13 +75,19 @@ export default function ProvincesDirectory() {
           <WayGassLogo className="w-8 h-8 rounded-[9px] shrink-0" />
           <span className="text-xl font-black tracking-tight">Way<span className="text-primary">Gass</span></span>
         </a>
-        <a 
-          href="/" 
-          className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black font-bold rounded-xl text-xs sm:text-sm transition-transform hover:scale-105 shadow-sm flex items-center gap-1.5"
+        <Button
+          type="button"
+          variant="filled"
+          size="sm"
+          onClick={() => {
+            if (window.spaNavigate) window.spaNavigate('/');
+            else window.location.href = '/';
+          }}
+          className="!h-9 !px-4 !text-xs sm:!text-sm !font-medium !gap-1.5 shrink-0"
         >
           <i className="fa-solid fa-map-location-dot text-xs"></i>
           <span>Ir al mapa</span>
-        </a>
+        </Button>
       </header>
 
       {/* HERO SECTION */}
@@ -96,12 +123,17 @@ export default function ProvincesDirectory() {
                   className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#1b1c22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
                 />
                 {searchTerm && (
-                  <button 
-                    onClick={() => setSearchTerm('')} 
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs"
-                  >
-                    <i className="fa-solid fa-xmark"></i>
-                  </button>
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                    <Button
+                      type="button"
+                      variant="glass"
+                      size="sm"
+                      onClick={() => setSearchTerm('')}
+                      className="!w-7 !h-7 !min-w-0 !p-0"
+                      aria-label="Limpiar búsqueda"
+                      icon={<i className="fa-solid fa-xmark text-[10px]"></i>}
+                    />
+                  </div>
                 )}
               </div>
             </div>
@@ -110,9 +142,25 @@ export default function ProvincesDirectory() {
           <div className="lg:col-span-5">
             <SpainAtlas3D
               matchedSlugs={filteredProvinces.map((p) => p.slug)}
-              hasSearch={Boolean(searchTerm.trim())}
+              hasSearch={Boolean(searchTerm.trim()) || zone !== 'all'}
             />
           </div>
+        </div>
+
+        {/* FILTRO POR ZONA (Glisse liquid glass + startTransition 120 FPS) */}
+        <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 mb-8 overflow-x-auto sm:overflow-visible no-scrollbar -mx-2 px-2 py-4 -my-3 flex">
+          <SegmentedControl
+            size="md"
+            className="shrink-0"
+            style={{ '--lg-tab-width': '104px' }}
+            value={zone}
+            onValueChange={(val) => {
+              startTransition(() => {
+                setZone(val);
+              });
+            }}
+            items={ZONE_ITEMS}
+          />
         </div>
 
         {/* LISTADO POR COMUNIDADES */}
