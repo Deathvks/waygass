@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useDeferredValue, startTransition } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Button, SegmentedControl, Switch } from 'glisse';
+import { Button, SegmentedControl } from 'glisse';
+import LoyaltyCard3D from './LoyaltyCard3D';
 
 const SniffingPanel = lazy(() => import('./SniffingPanel'));
 
@@ -398,49 +399,33 @@ export default React.memo(function SettingsModal({
                   Aplica automáticamente tus descuentos (−0,05 €/L) en Repsol y Cepsa/Moeve.
                 </p>
 
-                <div className={`flex flex-col gap-2.5 mt-0.5 ${!isProPlan ? 'opacity-80' : ''}`}>
-                  <div
-                    onClick={!isProPlan ? () => { handleClose(); if (openSub) openSub('pro'); } : undefined}
-                    className={`flex items-center justify-between ${!isProPlan ? 'cursor-pointer' : ''}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${isProPlan && draft.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
-                      <span className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-[#d4d4d8]">Waylet (Repsol)</span>
-                    </div>
-                    <Switch
-                      checked={Boolean(isProPlan && draft.cardWaylet)}
-                      onCheckedChange={(checked) => {
-                        if (!isProPlan) {
-                          handleClose();
-                          if (openSub) openSub('pro');
-                          return;
-                        }
-                        updateSetting({ cardWaylet: checked });
-                      }}
-                      aria-label="Activar Waylet"
-                    />
-                  </div>
-                  <div
-                    onClick={!isProPlan ? () => { handleClose(); if (openSub) openSub('pro'); } : undefined}
-                    className={`flex items-center justify-between ${!isProPlan ? 'cursor-pointer' : ''}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${isProPlan && draft.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
-                      <span className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-[#d4d4d8]">Moeve / Cepsa Gow</span>
-                    </div>
-                    <Switch
-                      checked={Boolean(isProPlan && draft.cardCepsa)}
-                      onCheckedChange={(checked) => {
-                        if (!isProPlan) {
-                          handleClose();
-                          if (openSub) openSub('pro');
-                          return;
-                        }
-                        updateSetting({ cardCepsa: checked });
-                      }}
-                      aria-label="Activar Cepsa Gow"
-                    />
-                  </div>
+                <div className="grid grid-cols-2 gap-2.5 mt-1">
+                  <LoyaltyCard3D
+                    brand="waylet"
+                    active={Boolean(draft.cardWaylet)}
+                    locked={!isProPlan}
+                    onToggle={() => {
+                      if (!isProPlan) {
+                        handleClose();
+                        if (openSub) openSub('pro');
+                        return;
+                      }
+                      updateSetting({ cardWaylet: !draft.cardWaylet });
+                    }}
+                  />
+                  <LoyaltyCard3D
+                    brand="cepsa"
+                    active={Boolean(draft.cardCepsa)}
+                    locked={!isProPlan}
+                    onToggle={() => {
+                      if (!isProPlan) {
+                        handleClose();
+                        if (openSub) openSub('pro');
+                        return;
+                      }
+                      updateSetting({ cardCepsa: !draft.cardCepsa });
+                    }}
+                  />
                 </div>
               </div>
 
