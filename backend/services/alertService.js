@@ -1,6 +1,30 @@
+const axios = require('axios');
 const nodemailer = require('nodemailer');
 const db = require('../models');
 const { getAllStations } = require('./fuelDataService');
+
+const sendTelegramAlert = async (message) => {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!botToken || !chatId) {
+    console.log('[AlertService] Notificación omitida porque TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID no están configurados. Mensaje:', message);
+    return false;
+  }
+
+  try {
+    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+    await axios.post(url, {
+      chat_id: chatId,
+      text: message,
+      parse_mode: 'HTML'
+    });
+    return true;
+  } catch (error) {
+    console.error('[AlertService] Error enviando alerta de Telegram:', error.message);
+    return false;
+  }
+};
 
 const { PriceAlert } = db;
 const User = db.users;
@@ -145,6 +169,7 @@ async function evaluatePriceAlerts(allStationsData = null) {
 }
 
 module.exports = {
+  sendTelegramAlert,
   FUEL_LABELS,
   getFuelPriceFromStation,
   evaluatePriceAlerts
