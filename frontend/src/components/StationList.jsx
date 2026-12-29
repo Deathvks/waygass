@@ -62,7 +62,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
 
  fetchValidations();
  fetchMyVotes();
- }, [stations]); // Recargar si cambian las estaciones
+ }, []); // Cargar una sola vez al montar
 
  const fetchHistoryForStation = async (stationId) => {
  setLoadingHistory(true);

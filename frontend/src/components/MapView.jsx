@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -88,8 +88,15 @@ function FlyToUser({ center, trigger }) {
   return null;
 }
 
+const USER_ICON = L.divIcon({ className: 'user-marker', iconSize: [16, 16], iconAnchor: [8, 8] });
+
 function MapUpdater({ center, zoom, bounds, activeTab }) {
  const map = useMap();
+ const boundsRef = useRef(bounds);
+ const activeTabRef = useRef(activeTab);
+ boundsRef.current = bounds;
+ activeTabRef.current = activeTab;
+
  useEffect(() => {
  if (bounds && bounds.length > 0) {
  map.fitBounds(bounds, getFitBoundsOptions());
@@ -102,18 +109,17 @@ function MapUpdater({ center, zoom, bounds, activeTab }) {
  const container = map.getContainer();
  if (!container) return;
  
- // ResizeObserver detecta cualquier cambio de tamaño (incluyendo display: none a block)
  const resizeObserver = new ResizeObserver(() => {
  map.invalidateSize();
- if (bounds && bounds.length > 0 && activeTab === 'map') {
- map.fitBounds(bounds, getFitBoundsOptions());
+ if (boundsRef.current && boundsRef.current.length > 0 && activeTabRef.current === 'map') {
+ map.fitBounds(boundsRef.current, getFitBoundsOptions());
  }
  });
  
  resizeObserver.observe(container);
  
  return () => resizeObserver.disconnect();
- }, [map, bounds, activeTab]);
+ }, [map]);
 
  return null;
 }
@@ -147,12 +153,12 @@ const MemoizedStationMarker = React.memo(({ s, minPrice, isSelected, activeFuelL
  if (diff <= 0.03) colorClass = 'bg-cheap';
  else if (diff > 0.08) colorClass = 'bg-expensive';
 
- const customIcon = L.divIcon({
+ const customIcon = useMemo(() => L.divIcon({
  className: '',
  html: `<div class="custom-pin ${colorClass}" style="${isSelected ? 'transform: scale(1.3); box-shadow: 0 0 0 3px var(--app-primary, #ff3b30), 0 6px 16px rgba(0,0,0,0.35); z-index: 9999;' : ''}"><span>${s.price.toFixed(3)}€</span></div>`,
  iconSize: isSelected ? [58, 24] : [48, 20],
  iconAnchor: isSelected ? [29, 12] : [24, 10]
- });
+ }), [colorClass, isSelected, s.price]);
 
  return (
  <Marker 
@@ -258,9 +264,14 @@ const handleMapMove = (isUserAction) => {
  return null;
  }, [stations, userLocation]);
 
- const userIcon = L.divIcon({ className: 'user-marker', iconSize: [16, 16], iconAnchor: [8, 8] });
+ const selectedStation = useMemo(
+   () => (selectedStationId ? stations.find(s => s.id === selectedStationId) : null),
+   [stations, selectedStationId]
+ );
 
- const selectedStation = stations.find(s => s.id === selectedStationId);
+ const handleMapClick = useCallback(() => {
+   if (onSelectStation) onSelectStation(null);
+ }, [onSelectStation]);
 
  const mapTilerKey = import.meta.env.VITE_MAPTILER_KEY;
  const isSatellite = mapStyle === 'satellite';
@@ -320,12 +331,12 @@ const handleMapMove = (isUserAction) => {
      attribution={tileConfig.attribution}
    />
  )}
- <CustomMapEvents onMapMoveEnd={handleMapMove} onMapClick={() => onSelectStation && onSelectStation(null)} onBoundsChange={setMapBounds} />
+ <CustomMapEvents onMapMoveEnd={handleMapMove} onMapClick={handleMapClick} onBoundsChange={setMapBounds} />
  <FlyToUser center={[userLocation.lat, userLocation.lng]} trigger={recenterTrigger} />
         <MapUpdater center={[userLocation.lat, userLocation.lng]} zoom={13} bounds={bounds} activeTab={activeTab} />
  <FlyToSelected selectedStation={selectedStation} activeTab={activeTab} />
  
- <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon} />
+ <Marker position={[userLocation.lat, userLocation.lng]} icon={USER_ICON} />
 
  <MarkerClusterGroup chunkedLoading maxClusterRadius={40}>
  {visibleStations.map(s => (

@@ -4,7 +4,7 @@ export default function SummaryCards({ stats, tankSize, isPro, onSavingsClick })
   const { min, avg, maxSavings } = stats;
 
   return (
-    <section className="flex items-center justify-between gap-2 bg-white dark:bg-[rgba(212,212,212,0.06)] dark:backdrop-blur-sm rounded-full px-3.5 py-2 border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] text-[11px] sm:text-[12px]">
+    <section className="flex items-center justify-between gap-2 bg-white dark:bg-[rgba(212,212,212,0.06)] rounded-full px-3.5 py-2 border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] text-[11px] sm:text-[12px]">
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="text-slate-400 dark:text-[#686868] font-normal">Mín</span>
         <span className="font-display font-medium text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">

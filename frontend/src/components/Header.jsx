@@ -101,7 +101,7 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
 
           {/* Popover desplegable con estilo limpio */}
           {menuOpen && (
-            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#161616]/95 dark:backdrop-blur-xl border border-black/10 dark:border-[rgba(229,229,229,0.18)] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#161616] border border-black/10 dark:border-[rgba(229,229,229,0.18)] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
                 Navegación WayGass
               </div>

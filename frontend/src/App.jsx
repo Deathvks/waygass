@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import axios from 'axios';
 import Header from './components/Header';
 
@@ -975,15 +975,46 @@ function App({ initialAuth = false }) {
  return processed;
  }, [stationsData, filters, userLocation, settings, viewMode, favoriteIds]);
 
- const prices = processedStations.map(s => s.price);
- const minPrice = prices.length ? Math.min(...prices) : 0;
- const avgPrice = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : 0;
- 
- const stats = {
- min: minPrice,
- avg: avgPrice,
- maxSavings: prices.length ? ((avgPrice - minPrice) * (settings.tankSize || 50)) : 0
- };
+ const { minPrice, avgPrice, stats } = useMemo(() => {
+   if (!processedStations.length) {
+     return { minPrice: 0, avgPrice: 0, stats: { min: 0, avg: 0, maxSavings: 0 } };
+   }
+   let min = Infinity;
+   let sum = 0;
+   for (let i = 0; i < processedStations.length; i++) {
+     const p = processedStations[i].price;
+     if (p < min) min = p;
+     sum += p;
+   }
+   const avg = sum / processedStations.length;
+   return {
+     minPrice: min,
+     avgPrice: avg,
+     stats: {
+       min,
+       avg,
+       maxSavings: (avg - min) * (settings.tankSize || 50)
+     }
+   };
+ }, [processedStations, settings.tankSize]);
+
+ const handleListSelectStation = useCallback((id) => {
+   setSelectedStationId(id);
+   if (id && window.innerWidth < 1024) setActiveTab('list');
+ }, []);
+
+ const handleMapSelectStation = useCallback((id) => {
+   setSelectedStationId(id);
+   setPreviewDismissed(false);
+ }, []);
+
+ const handleSearchArea = useCallback(async (center) => {
+   setIsUsingGps(false);
+   setUserLocation(center);
+   prevProvinceRef.current = 'auto';
+   setFilters(prev => ({ ...prev, province: 'auto' }));
+   await detectProvince(center.lat, center.lng);
+ }, []);
  const activeFuelLabel = FUELS.find(f => f.id === filters.fuelType)?.label || 'Carburante';
  const bestStation = useMemo(() => {
    if (!processedStations.length) return null;
@@ -1043,7 +1074,7 @@ function App({ initialAuth = false }) {
  }
 
  return (
- <div className="min-h-[100dvh] lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row antialiased text-slate-900 dark:text-slate-100 relative">
+ <div data-glisse-refraction="off" className="min-h-[100dvh] lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row antialiased text-slate-900 dark:text-slate-100 relative">
  <div className="liquid-bg"></div>
 
       {/* MOBILE FLOATING SEARCH BAR (Only on Map) */}
@@ -1202,10 +1233,7 @@ function App({ initialAuth = false }) {
  favoriteIds={favoriteIds}
  onToggleFavorite={toggleFavorite}
  selectedStationId={selectedStationId}
- onSelectStation={(id) => {
-     setSelectedStationId(id);
-     if (id && window.innerWidth < 1024) setActiveTab('list');
-     }}
+ onSelectStation={handleListSelectStation}
    
  lastUpdate={lastUpdate}
  dataSource={dataSource}
@@ -1214,24 +1242,15 @@ function App({ initialAuth = false }) {
  </div>
  </div>
  {/* MAP AREA */}
- <div className="absolute inset-0 z-0" data-glisse-backdrop>
+ <div className="absolute inset-0 z-0">
  <Suspense fallback={<PanelLoader />}>
  <MapView settings={settings} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
  stations={processedStations} 
  minPrice={minPrice} 
  getGpsUrl={getGpsUrl}
  selectedStationId={selectedStationId}
- onSelectStation={(id) => {
-   setSelectedStationId(id);
-   setPreviewDismissed(false);
-   }}
-   onSearchArea={async (center) => {
-     setIsUsingGps(false);
-     setUserLocation(center);
-     prevProvinceRef.current = 'auto';
-     setFilters(prev => ({ ...prev, province: 'auto' }));
-     await detectProvince(center.lat, center.lng);
-   }}
+ onSelectStation={handleMapSelectStation}
+   onSearchArea={handleSearchArea}
  />
  </Suspense>
  </div>

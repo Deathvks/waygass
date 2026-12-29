@@ -53,7 +53,7 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white/95 dark:bg-[#161616]/90 dark:backdrop-blur-md flex items-center border border-black/10 dark:border-[rgba(229,229,229,0.16)] w-full rounded-full px-2 py-1 transition-all focus-within:border-black/30 dark:focus-within:border-[rgba(229,229,229,0.4)] relative z-20">
+    <form onSubmit={handleSubmit} className="bg-white/95 dark:bg-[#161616]/95 flex items-center border border-black/10 dark:border-[rgba(229,229,229,0.16)] w-full rounded-full px-2 py-1 transition-all focus-within:border-black/30 dark:focus-within:border-[rgba(229,229,229,0.4)] relative z-20">
       <div className="relative flex-1 flex items-center">
         <i className="fa-solid fa-magnifying-glass text-slate-400 dark:text-[#686868] absolute left-3 text-xs pointer-events-none"></i>
         
@@ -104,7 +104,7 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
       </button>
 
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#161616] dark:backdrop-blur-xl rounded-[18px] border border-black/10 dark:border-[rgba(229,229,229,0.18)] overflow-hidden z-[500]">
+        <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#161616] rounded-[18px] border border-black/10 dark:border-[rgba(229,229,229,0.18)] overflow-hidden z-[500]">
           {suggestions.map((s, i) => (
             <button 
               key={i}
