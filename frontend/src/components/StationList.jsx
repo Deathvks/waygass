@@ -704,6 +704,54 @@ export default React.memo(function StationList({
     });
   }, [isPro, fetchDetailsForStation, fetchHistoryForStation, historyFuelKey]);
 
+  const listRootRef = useRef(null);
+  const scrollHostRef = useRef(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const el = listRootRef.current;
+    if (!el) return undefined;
+
+    let node = el.parentElement;
+    let host = window;
+    while (node) {
+      const style = window.getComputedStyle(node);
+      if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+        host = node;
+        break;
+      }
+      node = node.parentElement;
+    }
+    scrollHostRef.current = host;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const top = host === window ? window.scrollY : host.scrollTop;
+      setShowScrollTop(prev => {
+        const next = top > 360;
+        return prev === next ? prev : next;
+      });
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    host.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      host.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [stations.length]);
+
+  const handleScrollToTop = useCallback((e) => {
+    e.stopPropagation();
+    const host = scrollHostRef.current || window;
+    host.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const prevSelectedRef = useRef(selectedStationId);
   useEffect(() => {
     if (selectedStationId) {
@@ -836,7 +884,7 @@ export default React.memo(function StationList({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 pb-4">
+    <div ref={listRootRef} className="relative flex flex-col gap-2.5 pb-4">
       <div className="flex items-center justify-between px-2 -mb-1">
         {lastUpdate ? (
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
@@ -925,6 +973,29 @@ export default React.memo(function StationList({
           Mostrar más gasolineras
         </button>
       )}
+
+      {/* Botón flotante volver arriba (compositor-only, sticky dentro del panel de lista) */}
+      <div
+        className={`sticky bottom-[78px] lg:bottom-3 z-20 -mt-8 flex justify-end pr-0.5 pointer-events-none transition-[opacity,transform] duration-200 will-change-transform ${
+          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+        }`}
+      >
+        <Button
+          type="button"
+          variant="glass"
+          size="sm"
+          onClick={handleScrollToTop}
+          tabIndex={showScrollTop ? 0 : -1}
+          aria-hidden={!showScrollTop}
+          aria-label="Volver arriba"
+          className={`!h-8 !px-3.5 !text-[12px] !font-medium !gap-1.5 shadow-lg ${
+            showScrollTop ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <i className="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
+          <span>Arriba</span>
+        </Button>
+      </div>
     </div>
   );
 });
