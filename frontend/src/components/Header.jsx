@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
 import WayGassLogo from './WayGassLogo';
+import UpgradePass3D from './UpgradePass3D';
 
 export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, openGarage, openFleet, openAlerts, triggeredAlertsCount = 0, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,13 +59,13 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
             type="button"
             variant="glass"
             size="sm"
-            tint="#d97706"
+            tint="#6b62f2"
             onClick={openSub}
             className="!h-8 !px-2.5 !text-[11px] !font-semibold !gap-1 shrink-0"
             title="Hazte PRO"
           >
-            <i className="fa-solid fa-crown text-[9px] text-amber-500"></i>
-            <span className="text-amber-700 dark:text-amber-400">PRO</span>
+            <i className="fa-solid fa-crown text-[9px] text-indigo-500 dark:text-indigo-300"></i>
+            <span className="text-indigo-700 dark:text-indigo-200">PRO</span>
           </Button>
         )}
 
@@ -112,7 +113,7 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
 
           {/* Popover desplegable con estilo limpio */}
           {menuOpen && (
-            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#16171c] border border-black/10 dark:border-white/[0.1] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-10 w-[256px] rounded-[20px] bg-white dark:bg-[#16171c] border border-black/10 dark:border-white/[0.1] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
                 Navegación WayGass
               </div>
@@ -259,22 +260,18 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
               )}
 
               {!isPro && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openSub();
-                  }}
-                  className="w-full mt-1 flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 to-yellow-500/10 hover:from-amber-500/20 hover:to-yellow-500/20 border border-amber-500/20 text-xs font-bold text-amber-800 dark:text-amber-300 text-left transition cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <i className="fa-solid fa-crown text-xs"></i>
-                  </div>
-                  <div>
-                    <div className="leading-tight">Hazte WayGass PRO</div>
-                    <div className="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-normal">Desbloquea todas las funciones</div>
-                  </div>
-                </button>
+                <div className="pt-2 px-1 pb-0.5">
+                  <UpgradePass3D
+                    compact
+                    target="pro"
+                    title="WayGass Pro"
+                    desc="Desbloquea todas las funciones"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      openSub();
+                    }}
+                  />
+                </div>
               )}
             </div>
           )}
