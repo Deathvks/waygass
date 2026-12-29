@@ -612,15 +612,6 @@ export default React.memo(function StationList({
     setLoadingHistory(false);
   }, []);
 
-  useEffect(() => {
-    if (isPro && expandedId && detailsMapRef.current[expandedId] === undefined) {
-      fetchDetailsForStation(expandedId);
-    }
-    if (isPro && expandedId && historyFuelKey && historyRowsMapRef.current[expandedId] === undefined) {
-      fetchHistoryForStation(expandedId);
-    }
-  }, [isPro, expandedId, historyFuelKey, fetchDetailsForStation, fetchHistoryForStation]);
-
   const fetchDetailsForStation = useCallback(async (stationId) => {
     setLoadingDetailsId(stationId);
     try {
@@ -635,6 +626,15 @@ export default React.memo(function StationList({
       setLoadingDetailsId(prev => (prev === stationId ? null : prev));
     }
   }, []);
+
+  useEffect(() => {
+    if (isPro && expandedId && detailsMapRef.current[expandedId] === undefined) {
+      fetchDetailsForStation(expandedId);
+    }
+    if (isPro && expandedId && historyFuelKey && historyRowsMapRef.current[expandedId] === undefined) {
+      fetchHistoryForStation(expandedId);
+    }
+  }, [isPro, expandedId, historyFuelKey, fetchDetailsForStation, fetchHistoryForStation]);
 
   const toggleExpand = useCallback(async (station) => {
     setExpandedId(prev => {
