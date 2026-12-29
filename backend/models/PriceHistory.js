@@ -12,7 +12,23 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.FLOAT,
       allowNull: true
     },
+    price98: {
+      type: DataTypes.FLOAT,
+      allowNull: true
+    },
     priceDiesel: {
+      type: DataTypes.FLOAT,
+      allowNull: true
+    },
+    priceDieselPremium: {
+      type: DataTypes.FLOAT,
+      allowNull: true
+    },
+    priceGlp: {
+      type: DataTypes.FLOAT,
+      allowNull: true
+    },
+    priceGnc: {
       type: DataTypes.FLOAT,
       allowNull: true
     }

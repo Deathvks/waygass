@@ -91,6 +91,20 @@ db.sequelize.sync().then(async () => {
   } catch (e) {
     console.error("Error asegurando columna refuelAmount:", e.message);
   }
+
+  // Migración segura para añadir nuevos combustibles en PriceHistories
+  try {
+    const [histCols] = await db.sequelize.query("PRAGMA table_info(PriceHistories);");
+    const extraFuelCols = ['price98', 'priceDieselPremium', 'priceGlp', 'priceGnc'];
+    for (const colName of extraFuelCols) {
+      if (!histCols.some(c => c.name === colName)) {
+        await db.sequelize.query(`ALTER TABLE PriceHistories ADD COLUMN ${colName} FLOAT;`);
+        console.log(`[INIT] Columna '${colName}' añadida a la tabla PriceHistories.`);
+      }
+    }
+  } catch (e) {
+    console.error("Error asegurando columnas en PriceHistories:", e.message);
+  }
   
   // Cargar IPs bloqueadas al inicio
   await loadBlockedIPs();

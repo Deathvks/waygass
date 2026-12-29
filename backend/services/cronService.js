@@ -5,7 +5,8 @@ let lastCronError = null;
 
 const parsePrice = (priceStr) => {
   if (!priceStr) return null;
-  return parseFloat(priceStr.replace(',', '.'));
+  const parsed = parseFloat(String(priceStr).replace(',', '.'));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
 const fetchAndStoreDailyPrices = async () => {
@@ -23,15 +24,23 @@ const fetchAndStoreDailyPrices = async () => {
       const records = [];
       for (const s of stations) {
         const id = s['IDEESS'];
-        const p95 = parsePrice(s['Precio Gasolina 95 E5']);
+        const p95 = parsePrice(s['Precio Gasolina 95 E5']) ?? parsePrice(s['Precio Gasolina 95 E10']);
+        const p98 = parsePrice(s['Precio Gasolina 98 E5']) ?? parsePrice(s['Precio Gasolina 98 E10']);
         const pdiesel = parsePrice(s['Precio Gasoleo A']);
+        const pdieselPremium = parsePrice(s['Precio Gasoleo Premium']);
+        const pglp = parsePrice(s['Precio Gases licuados del petróleo']);
+        const pgnc = parsePrice(s['Precio Gas Natural Comprimido']);
 
-        if (id && (p95 || pdiesel)) {
+        if (id && (p95 || p98 || pdiesel || pdieselPremium || pglp || pgnc)) {
           records.push({
             stationId: id.toString(),
             date: today,
             price95: p95,
-            priceDiesel: pdiesel
+            price98: p98,
+            priceDiesel: pdiesel,
+            priceDieselPremium: pdieselPremium,
+            priceGlp: pglp,
+            priceGnc: pgnc
           });
         }
       }

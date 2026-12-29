@@ -6,7 +6,11 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 const getHistoryFuelKey = (label) => {
  const normalized = String(label || '').trim().toLowerCase();
  if (normalized === 'gasolina 95') return 'price95';
+ if (normalized === 'gasolina 98') return 'price98';
  if (normalized === 'diésel a' || normalized === 'diesel a') return 'priceDiesel';
+ if (normalized === 'diésel +' || normalized === 'diesel +' || normalized === 'diésel+' || normalized === 'diesel+') return 'priceDieselPremium';
+ if (normalized === 'glp') return 'priceGlp';
+ if (normalized === 'gnc') return 'priceGnc';
  return null;
 };
 
@@ -201,12 +205,14 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
     return [...recommended, ...others];
  }, [stations, recommendedIds, sortBy]);
 
+ const priceUnit = String(activeFuelLabel || '').trim().toUpperCase() === 'GNC' ? '€/kg' : '€/L';
+
  const CustomTooltip = ({ active, payload, label }) => {
  if (active && payload && payload.length) {
  return (
  <div className="bg-slate-900 text-white text-[10px] py-1 px-2 rounded-lg font-medium">
  <p>{label}</p>
- <p className="text-amber-300">{payload[0].value.toFixed(3)} €/L</p>
+ <p className="text-amber-300">{payload[0].value.toFixed(3)} {priceUnit}</p>
  </div>
  );
  }
@@ -515,7 +521,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  Histórico aún no disponible para {activeFuelLabel}.
  </span>
  <span className="text-[10px] text-slate-400 dark:text-slate-500">
- Actualmente disponible para Gasolina 95 y Diésel A.
+ Selecciona un combustible compatible para ver su evolución.
  </span>
  </div>
  ) : loadingHistory ? (
@@ -552,8 +558,13 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </LineChart>
  </ResponsiveContainer>
  ) : (
- <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
- No hay datos históricos disponibles.
+ <div className="w-full h-full flex flex-col items-center justify-center text-center px-3 gap-1">
+ <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+ Sin registros históricos de {activeFuelLabel} todavía.
+ </span>
+ <span className="text-[10px] text-slate-400 dark:text-slate-500">
+ Se irán guardando con cada actualización diaria.
+ </span>
  </div>
  )}
  </div>
