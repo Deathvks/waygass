@@ -250,23 +250,24 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  Respaldo activo · Fuente: <a href="https://preciosgasolina.es/datos/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Gasolina hoy (preciosgasolina.es)</a>, con datos oficiales de MITECO (CC BY 4.0).
  </div>
  )}
- {sortedStations.slice(0, visibleCount).map(s => {
+ {sortedStations.slice(0, visibleCount).map((s, idx) => {
  const diff = s.price - minPrice;
  const category = diff <= 0.03 ? 'cheap' : diff > 0.08 ? 'expensive' : 'avg';
+ const rowNum = String(idx + 1).padStart(2, '0');
  
  const isRecommended = recommendedIds.includes(s.id);
  const isExpanded = expandedId === s.id;
  const isFav = favoriteIds.includes(s.id);
  const isSelected = s.id === selectedStationId;
 
- let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-400/25';
+ let dotColor = 'bg-amber-400';
  let strokeColor = '#f59e0b'; // amber
  
  if (category === 'cheap') {
- badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-400/25';
+ dotColor = 'bg-emerald-400';
  strokeColor = '#10b981'; // emerald
  } else if (category === 'expensive') {
- badgeClass = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-400/25';
+ dotColor = 'bg-rose-400';
  strokeColor = '#f43f5e'; // rose
  }
 
@@ -305,49 +306,46 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </button>
  </div>
  )}
- {/* Cabecera de la Tarjeta */}
- <div className={`p-4 flex flex-col gap-3 ${isRecommended && !isSelected ? 'pt-8' : ''}`}>
+ {/* Cabecera de la Tarjeta — Dimension numbered row */}
+ <div className={`p-5 flex flex-col gap-3.5 ${isRecommended && !isSelected ? 'pt-8' : ''}`}>
  <div className="flex items-start justify-between gap-3">
- <div className="flex-1 min-w-0">
+ <div className="flex items-start gap-2.5 flex-1 min-w-0">
+ <span className="font-mono text-[11px] text-slate-400 dark:text-[#686868] pt-0.5 tabular-nums shrink-0">{rowNum}</span>
+ <div className="min-w-0 flex-1">
  <div className="flex items-center gap-1.5">
- <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-tight truncate tracking-[-0.01em]">{s.brand}</h3>
+ <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-tight truncate tracking-[-0.015em]">{s.brand}</h3>
  <button 
  onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
  className="shrink-0 p-1 rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
  >
- <i className={`text-sm transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
+ <i className={`text-xs transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
  </button>
  </div>
- <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2] mt-0.5">{s.address}, {s.town}</p>
+ <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2]/80 mt-1 leading-snug truncate">{s.address}, {s.town}</p>
+ </div>
  </div>
 
  <div className="text-right shrink-0 min-w-0">
- <span className={`inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium border ${badgeClass} whitespace-nowrap`}>
- {s.price.toFixed(3)} €/L
+ <div className="inline-flex items-center gap-1.5 justify-end">
+ <span className={`w-1.5 h-1.5 rounded-full ${dotColor} shrink-0`}></span>
+ <span className="font-display text-[20px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
+ {s.price.toFixed(3)}
  </span>
- <p className="text-[10px] text-slate-500 dark:text-[#c2c2c2] font-normal mt-1 whitespace-nowrap truncate">{activeFuelLabel}</p>
- <p className="text-[10px] text-slate-400 dark:text-[#686868] mt-0.5 font-normal whitespace-nowrap">{s.distance.toFixed(1)} km</p>
+ <span className="text-[11px] text-slate-400 dark:text-[#686868] font-normal">€</span>
+ </div>
+ <p className="text-[11px] text-slate-400 dark:text-[#686868] mt-1 font-normal whitespace-nowrap tabular-nums">{activeFuelLabel} &middot; {s.distance.toFixed(1)} km</p>
  </div>
  </div>
 
- <div className="bg-black/[0.02] dark:bg-[rgba(22,22,22,0.55)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.12)] rounded-[14px] px-3 py-2 flex flex-col gap-0.5 text-xs text-slate-700 dark:text-[#c2c2c2]">
-          <div className="flex justify-between items-center">
-            <span className="text-[12px]">Con {refuelAmount}€ repostas:</span>
-            <span className="font-medium text-slate-900 dark:text-[#ededed]">{stationLiters.toFixed(2)} L</span>
-          </div>
-          {diffLiters > 0 && (
-            <div className="flex justify-between items-center mt-0.5">
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400">vs media zona:</span>
-              <span className="font-bold text-[10px] text-emerald-600 dark:text-emerald-400">+{diffLiters.toFixed(2)} L</span>
-            </div>
-          )}
-          {diffLiters < 0 && (
-            <div className="flex justify-between items-center mt-0.5">
-              <span className="text-[10px] text-rose-600 dark:text-rose-400">vs media zona:</span>
-              <span className="font-bold text-[10px] text-rose-600 dark:text-rose-400">{diffLiters.toFixed(2)} L</span>
-            </div>
-          )}
-        </div>
+ <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)] text-[12px] text-slate-500 dark:text-[#c2c2c2]">
+ <span className="truncate">Con {refuelAmount}€ repostas <span className="font-medium text-slate-900 dark:text-[#ededed] tabular-nums">{stationLiters.toFixed(2)} L</span></span>
+ {diffLiters > 0 && (
+ <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">+{diffLiters.toFixed(2)} L vs media</span>
+ )}
+ {diffLiters < 0 && (
+ <span className="text-[11px] font-medium text-rose-500 dark:text-rose-400 shrink-0 tabular-nums">{diffLiters.toFixed(2)} L vs media</span>
+ )}
+ </div>
 
         {(isRecommended || (sortBy === 'realCost' && s.netSavingsVsNearest >= 0.15)) &&
           typeof s.netSavingsVsNearest === 'number' &&
@@ -573,52 +571,52 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  })()}
  
  {/* Botones de Validación (Comunidad) - Siempre visibles */}
- <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-white/10 bg-transparent rounded-b-xl">
- <div className="flex items-center justify-between mb-2">
- <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Comunidad Waygass</span>
+ <div className="px-5 pb-5 pt-3 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)] bg-transparent">
+ <div className="flex items-center justify-between mb-2.5">
+ <span className="text-[10px] font-medium text-slate-400 dark:text-[#686868] uppercase tracking-[0.08em]">Comunidad</span>
  {globalValidations[s.id]?.PRICE_CORRECT > 0 && (
- <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
- {globalValidations[s.id].PRICE_CORRECT} {globalValidations[s.id].PRICE_CORRECT === 1 ? 'persona' : 'personas'} dicen que el precio es correcto
+ <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">
+ {globalValidations[s.id].PRICE_CORRECT} confirman el precio
  </span>
  )}
  </div>
  <div className="flex gap-1.5 sm:gap-2">
  <button 
  onClick={(e) => { e.stopPropagation(); handleValidate(s.id, 'PRICE_CORRECT'); }}
- className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
+ className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[11px] font-medium transition-all border ${
  userVotes[s.id] === 'PRICE_CORRECT'
- ? 'bg-emerald-500/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 ' 
- : 'bg-slate-50/50 dark:bg-white/5 backdrop-blur-lg border border-slate-200/50 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-emerald-500/10 backdrop-blur-md hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/30 '
+ ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30' 
+ : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.14)] text-slate-500 dark:text-[#b2b2b2] hover:text-emerald-600 dark:hover:text-[#ededed] hover:border-emerald-500/30'
  }`}
  title={userVotes[s.id] === 'PRICE_CORRECT' ? "Cancelar validación" : "El precio es correcto"}
  >
- <i className="fa-solid fa-thumbs-up text-xs"></i>
+ <i className="fa-solid fa-thumbs-up text-[10px]"></i>
  <span className="hidden sm:inline">Correcto</span>
  </button>
 
  <button 
  onClick={(e) => { e.stopPropagation(); handleValidate(s.id, 'WRONG_PRICE'); }}
- className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
+ className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[11px] font-medium transition-all border ${
  userVotes[s.id] === 'WRONG_PRICE'
- ? 'bg-primary/10 backdrop-blur-md text-primary border-primary/30 text-primary border border-amber-500/30 ' 
- : 'bg-slate-50/50 dark:bg-white/5 backdrop-blur-lg border border-slate-200/50 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-primary/10 backdrop-blur-md text-primary border-primary/30 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500/30 '
+ ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30' 
+ : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.14)] text-slate-500 dark:text-[#b2b2b2] hover:text-amber-600 dark:hover:text-[#ededed] hover:border-amber-500/30'
  }`}
  title={userVotes[s.id] === 'WRONG_PRICE' ? "Cancelar reporte" : "El precio está mal"}
  >
- <i className="fa-solid fa-triangle-exclamation text-xs"></i>
+ <i className="fa-solid fa-triangle-exclamation text-[10px]"></i>
  <span className="hidden sm:inline">Mal precio</span>
  </button>
  
  <button 
  onClick={(e) => { e.stopPropagation(); handleValidate(s.id, 'CLOSED'); }}
- className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
+ className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[11px] font-medium transition-all border ${
  userVotes[s.id] === 'CLOSED'
- ? 'bg-rose-500/10 backdrop-blur-md text-rose-700 dark:text-rose-400 border border-rose-500/30 ' 
- : 'bg-slate-50/50 dark:bg-white/5 backdrop-blur-lg border border-slate-200/50 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-rose-500/10 backdrop-blur-md hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 '
+ ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30' 
+ : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.14)] text-slate-500 dark:text-[#b2b2b2] hover:text-rose-600 dark:hover:text-[#ededed] hover:border-rose-500/30'
  }`}
  title={userVotes[s.id] === 'CLOSED' ? "Cancelar reporte" : "La gasolinera está cerrada"}
  >
- <i className="fa-solid fa-ban text-xs"></i>
+ <i className="fa-solid fa-ban text-[10px]"></i>
  <span className="hidden sm:inline">Cerrada</span>
  </button>
  </div>
@@ -648,7 +646,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  {visibleCount < stations.length && (
  <button 
  onClick={(e) => { e.stopPropagation(); setVisibleCount(v => v + 10); }}
- className="w-full py-3 bg-slate-50/50 dark:bg-white/5 backdrop-blur-lg border border-slate-200/50 dark:border-white/10 text-slate-700 dark:text-slate-300 font-semibold rounded-lg mt-2 hover:bg-transparent dark:hover:bg-slate-700 transition-colors"
+ className="w-full py-2.5 bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] text-[13px] font-medium rounded-full mt-2 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
  >
  Mostrar más gasolineras
  </button>

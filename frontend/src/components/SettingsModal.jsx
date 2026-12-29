@@ -160,43 +160,43 @@ export default function SettingsModal({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" onClick={handleClose}></div>
 
       {/* Contenido del modal */}
-      <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#000000] rounded-3xl sm:rounded-[32px] border border-slate-200/50 dark:border-white/10 shadow-2xl overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all duration-300`}>
-        
-        <div className="sticky top-0 z-10 bg-[#f5f5f7] dark:bg-[#000000] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-slate-200/50 dark:border-white/5">
+      <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all`}>
+        <div className="dimension-violet-line" />
+        <div className="sticky top-0 z-10 bg-[#f5f5f7] dark:bg-[#161616] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
             </h2>
-            <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center bg-slate-100/50 dark:bg-white/5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-full transition">
-              <i className="fa-solid fa-xmark text-sm"></i>
+            <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center border border-transparent dark:border-[rgba(229,229,229,0.14)] bg-black/5 dark:bg-white/[0.06] text-slate-500 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] rounded-full transition">
+              <i className="fa-solid fa-xmark text-xs"></i>
             </button>
           </div>
           
-          <div className="flex bg-slate-100/50 dark:bg-white/5 p-1 rounded-xl">
-            <button onClick={() => setActiveTab('settings')} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${activeTab === 'settings' ? 'bg-primary text-white shadow-none' : 'text-slate-500 hover:text-slate-700 dark:hover:text-white'}`}>General</button>
-            <button onClick={() => setActiveTab('ranking')} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${activeTab === 'ranking' ? 'bg-primary text-white shadow-none' : 'text-slate-500 hover:text-slate-700 dark:hover:text-white'}`}>Ranking</button>
+          <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
+            <button onClick={() => setActiveTab('settings')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${activeTab === 'settings' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>General</button>
+            <button onClick={() => setActiveTab('ranking')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${activeTab === 'ranking' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>Ranking</button>
             {user?.role === 'admin' && (
-              <button onClick={() => setActiveTab('admin')} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1 ${activeTab === 'admin' ? 'bg-primary text-white shadow-none' : 'text-slate-500 hover:text-slate-700 dark:hover:text-white'}`}>Admin</button>
+              <button onClick={() => setActiveTab('admin')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${activeTab === 'admin' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed]'}`}>Admin</button>
             )}
           </div>
         </div>
 
         <div className="p-3 sm:p-5 pt-2 pb-4">
           {activeTab === 'settings' && (
-            <div className="border border-slate-200/50 dark:border-white/5 rounded-2xl overflow-hidden flex flex-col">
+            <div className="border border-black/[0.08] dark:border-[rgba(229,229,229,0.12)] rounded-[22px] overflow-hidden flex flex-col bg-white/60 dark:bg-[rgba(212,212,212,0.04)]">
               
               {/* Refuel Amount Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <i className="fa-solid fa-euro-sign text-sm text-primary"></i>
+                  <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                    <i className="fa-solid fa-euro-sign text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                     Gasto Habitual (€)
                   </label>
-                  <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-medium text-slate-900 dark:text-[#ededed] bg-black/[0.06] dark:bg-white/10 px-2.5 py-0.5 rounded-full tabular-nums">
                     {settings.refuelAmount || 20} €
                   </span>
                 </div>
-                <p className="text-[11px] leading-tight text-slate-500 dark:text-slate-400">Calcularemos cuántos litros te caben y cuánto más echas en comparación con la media de la zona.</p>
+                <p className="text-[11px] leading-tight text-slate-500 dark:text-[#686868]">Calcularemos cuántos litros te caben y cuánto más echas frente a la media.</p>
                 <div className="flex items-center gap-3">
                   <input 
                     type="number" 
@@ -204,50 +204,50 @@ export default function SettingsModal({
                     max="500" 
                     value={settings.refuelAmount !== undefined ? settings.refuelAmount : 20} 
                     onChange={(e) => setSettings({ ...settings, refuelAmount: e.target.value === '' ? '' : Number(e.target.value) })}
-                    className="w-full bg-slate-100/50 dark:bg-black/30 border border-slate-200/50 dark:border-white/5 rounded-xl px-3.5 py-1.5 text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    className="w-full bg-white dark:bg-[#0a0a0a] border border-black/10 dark:border-[rgba(229,229,229,0.16)] rounded-[10px] px-3.5 py-2 text-sm font-medium text-slate-900 dark:text-[#ededed] focus:outline-none focus:border-slate-900 dark:focus:border-white/50 tabular-nums"
                   />
                 </div>
               </div>
 
               {/* Theme Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <i className="fa-solid fa-circle-half-stroke text-sm text-primary"></i>
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
+                <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                  <i className="fa-solid fa-circle-half-stroke text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Apariencia (Interfaz)
                 </label>
-                <div className="flex bg-slate-100/50 dark:bg-black/30 p-1 rounded-xl">
+                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
                   <button
                     type="button"
                     onClick={() => setSettings({ ...settings, theme: 'light' })}
-                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${(!settings.theme || settings.theme === 'light') ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${(!settings.theme || settings.theme === 'light') ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
                   >
-                    <i className="fa-solid fa-sun text-[11px]"></i>
+                    <i className="fa-solid fa-sun text-[10px]"></i>
                     <span>Claro</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSettings({ ...settings, theme: 'dark' })}
-                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'dark' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'dark' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
                   >
-                    <i className="fa-solid fa-moon text-[11px]"></i>
+                    <i className="fa-solid fa-moon text-[10px]"></i>
                     <span>Oscuro</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSettings({ ...settings, theme: 'system' })}
-                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'system' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                    className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${settings.theme === 'system' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}
                   >
-                    <i className="fa-solid fa-display text-[11px]"></i>
+                    <i className="fa-solid fa-display text-[10px]"></i>
                     <span>Sistema</span>
                   </button>
                 </div>
-                <p className="text-[10px] leading-tight text-slate-400 dark:text-slate-500">Se aplica a la lista, paneles y menús. El mapa conserva siempre su estilo normal o satélite.</p>
+                <p className="text-[10px] leading-tight text-slate-400 dark:text-[#686868]">Se aplica a la lista, paneles y menús. El mapa conserva siempre su estilo normal o satélite.</p>
               </div>
 
               {/* Color Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <i className="fa-solid fa-palette text-sm text-primary"></i>
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
+                <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                  <i className="fa-solid fa-palette text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Color de Acento
                 </label>
                 <div className="flex justify-between px-2 py-1">
@@ -255,17 +255,17 @@ export default function SettingsModal({
                     { id: 'red', color: '#ff3b30' },
                     { id: 'blue', color: '#007aff' },
                     { id: 'green', color: '#34c759' },
-                    { id: 'purple', color: '#af52de' },
+                    { id: 'purple', color: '#6b62f2' },
                     { id: 'orange', color: '#ff9500' }
                   ].map(c => (
                     <button 
                       key={c.id} 
                       onClick={() => setSettings({ ...settings, appColor: c.id })}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${(!settings.appColor && c.id === 'red') || settings.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-black ring-slate-400 dark:ring-slate-500 scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${(!settings.appColor && c.id === 'red') || settings.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-[#161616] ring-slate-900 dark:ring-white scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
                       style={{ backgroundColor: c.color }}
                     >
                       {((!settings.appColor && c.id === 'red') || settings.appColor === c.id) && (
-                        <i className="fa-solid fa-check text-xs text-white"></i>
+                        <i className="fa-solid fa-check text-[10px] text-white"></i>
                       )}
                     </button>
                   ))}
@@ -273,42 +273,42 @@ export default function SettingsModal({
               </div>
 
               {/* GPS App Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <i className="fa-solid fa-location-arrow text-sm text-primary"></i>
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
+                <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                  <i className="fa-solid fa-location-arrow text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Navegador Predeterminado
                 </label>
-                <div className="flex bg-slate-100/50 dark:bg-black/30 p-1 rounded-xl">
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'gmaps' })} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'gmaps' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>G. Maps</button>
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'waze' })} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'waze' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>Waze</button>
-                  <button onClick={() => setSettings({ ...settings, gpsApp: 'apple' })} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'apple' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>Apple</button>
+                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
+                  <button onClick={() => setSettings({ ...settings, gpsApp: 'gmaps' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'gmaps' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>G. Maps</button>
+                  <button onClick={() => setSettings({ ...settings, gpsApp: 'waze' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'waze' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Waze</button>
+                  <button onClick={() => setSettings({ ...settings, gpsApp: 'apple' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1 ${settings.gpsApp === 'apple' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Apple</button>
                 </div>
               </div>
 
               {/* View Mode Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <i className="fa-solid fa-table-cells-large text-sm text-primary"></i>
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
+                <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                  <i className="fa-solid fa-table-cells-large text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Vista Inicial
                 </label>
-                <div className="flex bg-slate-100/50 dark:bg-black/30 p-1 rounded-xl">
-                  <button onClick={() => setSettings({ ...settings, viewMode: 'list' })} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'list' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>Lista</button>
-                  <button onClick={() => setSettings({ ...settings, viewMode: 'map' })} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'map' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>Mapa</button>
+                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
+                  <button onClick={() => setSettings({ ...settings, viewMode: 'list' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'list' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Lista</button>
+                  <button onClick={() => setSettings({ ...settings, viewMode: 'map' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors flex items-center justify-center gap-1.5 ${settings.viewMode === 'map' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>Mapa</button>
                 </div>
               </div>
 
               
               {/* Map Style Row */}
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <i className="fa-solid fa-map text-sm text-primary"></i>
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
+                <label className="text-[13px] font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2">
+                  <i className="fa-solid fa-map text-xs text-slate-400 dark:text-[#c2c2c2]"></i>
                   Estilo de Mapa
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => setSettings({ ...settings, mapStyle: 'light' })} className={`py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-colors flex flex-col items-center justify-center gap-1 ${(!settings.mapStyle || settings.mapStyle === 'light' || settings.mapStyle === 'auto' || settings.mapStyle === 'dark') ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-slate-100/50 dark:bg-black/30 text-slate-500 hover:text-slate-700 dark:text-slate-400 border border-transparent'}`}>
+                <div className="flex bg-black/[0.04] dark:bg-[#0a0a0a] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] p-1 rounded-full">
+                  <button onClick={() => setSettings({ ...settings, mapStyle: 'light' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${(!settings.mapStyle || settings.mapStyle === 'light' || settings.mapStyle === 'auto' || settings.mapStyle === 'dark') ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>
                     Normal
                   </button>
-                  <button onClick={() => setSettings({ ...settings, mapStyle: 'satellite' })} className={`py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-colors flex flex-col items-center justify-center gap-1 ${settings.mapStyle === 'satellite' ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-slate-100/50 dark:bg-black/30 text-slate-500 hover:text-slate-700 dark:text-slate-400 border border-transparent'}`}>
+                  <button onClick={() => setSettings({ ...settings, mapStyle: 'satellite' })} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-colors ${settings.mapStyle === 'satellite' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2]'}`}>
                     Satélite
                   </button>
                 </div>

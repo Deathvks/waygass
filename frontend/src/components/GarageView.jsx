@@ -138,42 +138,42 @@ export default function GarageView({ settings, setSettings }) {
   return (
     <div className="flex flex-col h-full w-full overflow-y-auto no-scrollbar pb-24">
       <div 
-        className="p-6 pb-2 border-b border-slate-200/50 dark:border-white/10 flex items-center justify-between sticky top-0 bg-[#f5f5f7] dark:bg-[#000000] z-10"
+        className="p-6 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] flex items-center justify-between sticky top-0 bg-[#f5f5f7]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md z-10"
         style={{
           paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))'
         }}
       >
         <div>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Mi Garaje</h2>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.025em] text-slate-900 dark:text-[#ededed]">Mi Garaje</h2>
+          <p className="text-[13px] font-normal text-slate-500 dark:text-[#c2c2c2] mt-1">
             {garage.length} / 3 vehículos configurados.
           </p>
         </div>
       </div>
 
-      <div className="p-6 space-y-8 flex-1">
+      <div className="p-6 space-y-6 flex-1">
         
         {/* VIEW: LIST GARAGE */}
         {mode === 'list' && (
           <>
             {garage.length > 0 ? (
               <div className="space-y-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white px-1">Tus Vehículos</h4>
+                <h4 className="text-[12px] font-medium uppercase tracking-[0.06em] text-slate-500 dark:text-[#686868] px-1">Tus Vehículos</h4>
                 <div className="flex flex-col gap-3">
                   {garage.map(car => (
                     <div 
                       key={car.id} 
                       onClick={() => setSettings(prev => ({...prev, activeGarageId: car.id}))}
-                      className={`p-5 rounded-2xl cursor-pointer transition-all border ${
+                      className={`p-5 rounded-[24px] cursor-pointer transition-all border ${
                         activeGarageId === car.id 
-                        ? 'bg-gradient-to-br from-primary/10 to-transparent dark:from-primary/20 dark:to-transparent border-primary/40' 
-                        : 'bg-white dark:bg-black border-slate-200/50 dark:border-white/5 opacity-70 hover:opacity-100'
+                        ? 'bg-white dark:bg-[rgba(212,212,212,0.1)] border-slate-900/30 dark:border-[rgba(229,229,229,0.3)]' 
+                        : 'bg-white/70 dark:bg-[rgba(212,212,212,0.05)] border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] opacity-75 hover:opacity-100'
                       }`}
                     >
                       <div className="flex justify-between items-center mb-3">
                         <div>
-                          {activeGarageId === car.id && <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-1">Activo</p>}
-                          <h3 className={`text-lg font-bold ${activeGarageId === car.id ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                          {activeGarageId === car.id && <p className="text-[10px] font-medium text-slate-900 dark:text-white uppercase tracking-[0.08em] mb-1">Activo</p>}
+                          <h3 className={`text-base font-medium tracking-[-0.015em] ${activeGarageId === car.id ? 'text-slate-900 dark:text-[#ededed]' : 'text-slate-600 dark:text-[#c2c2c2]'}`}>
                             {car.name}
                           </h3>
                         </div>

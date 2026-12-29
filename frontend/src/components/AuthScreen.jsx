@@ -187,36 +187,36 @@ export default function AuthScreen({ onLoginSuccess }) {
  };
 
  return (
- <div className="min-h-[100dvh] bg-slate-50 dark:bg-black flex flex-col md:flex-row relative overflow-hidden">
- {/* Fondo Superior Curvo (Móvil) / Panel Izquierdo (PC) */}
- <div className="relative w-full h-[32vh] sm:h-[35vh] auth-banner-notch md:h-auto md:min-h-screen md:w-1/2 lg:w-[55%] shrink-0 bg-primary flex flex-col justify-center md:z-20">
- <img src="/auth_bg.jpg" alt="WayGass Map" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-30 md:opacity-40" />
- <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-primary-dark/90"></div>
+ <div className="min-h-[100dvh] bg-[#f5f5f7] dark:bg-[#0a0a0a] flex flex-col md:flex-row relative overflow-hidden">
+ {/* Fondo Superior Curvo (Móvil) / Panel Izquierdo (PC) — Dimension Gradient */}
+ <div className="relative w-full h-[32vh] sm:h-[35vh] auth-banner-notch md:h-auto md:min-h-screen md:w-1/2 lg:w-[55%] shrink-0 bg-[#0a0a0a] dimension-hero-gradient flex flex-col justify-center md:z-20">
+ <img src="/auth_bg.jpg" alt="WayGass Map" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-15" />
+ <div className="absolute inset-0 bg-gradient-to-br from-amber-500/25 via-indigo-600/20 to-blue-600/35"></div>
  
  {/* Curva SVG en la base (SOLO MÓVIL) */}
  <div className="absolute bottom-0 left-0 w-full leading-none translate-y-[1px] md:hidden">
- <svg viewBox="0 0 1440 320" className="w-full h-auto text-white dark:text-[#000000] fill-current" preserveAspectRatio="none">
+ <svg viewBox="0 0 1440 320" className="w-full h-auto text-[#f5f5f7] dark:text-[#0a0a0a] fill-current" preserveAspectRatio="none">
  <path d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,144C672,139,768,181,864,197.3C960,213,1056,203,1152,176C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
  </svg>
  </div>
 
  {/* Contenido Izquierdo */}
  <div className="absolute md:relative auth-notch-safe left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 flex flex-col items-center md:items-start md:px-16 lg:px-24 z-20 w-full">
- <img src="/logo.png" alt="WayGass" className="w-12 h-12 md:w-20 md:h-20 drop- rounded-2xl" />
- <span className="text-white font-black tracking-widest mt-2 md:mt-4 text-xs md:text-xl">WAYGASS</span>
+ <img src="/logo.png" alt="WayGass" className="w-12 h-12 md:w-16 md:h-16 rounded-2xl border border-white/20" />
+ <span className="text-white/90 font-display font-medium tracking-[0.14em] mt-3 text-xs md:text-sm">WAYGASS</span>
  
- <h2 className="hidden md:block text-white text-4xl lg:text-5xl font-bold leading-tight drop- mt-12">
- Tu combustible,<br/>tu ruta,<br/><span className="text-cyan-200">al mejor precio.</span>
+ <h2 className="hidden md:block font-display text-white text-4xl lg:text-5xl font-medium tracking-[-0.035em] leading-[1.08] mt-10">
+ Tu combustible,<br/>tu ruta,<br/><span className="text-white/75">al mejor precio.</span>
  </h2>
- <p className="hidden md:block text-white/80 mt-6 text-lg max-w-sm">
- Encuentra las estaciones más baratas en tiempo real y optimiza tus repostajes en España.
+ <p className="hidden md:block text-[#ededed]/80 mt-5 text-base font-normal max-w-sm leading-relaxed">
+ Encuentra las estaciones más rentables en tiempo real y optimiza cada repostaje en España.
  </p>
  </div>
  </div>
 
  {/* Contenedor del Formulario (Derecha en PC) */}
  <div className="flex-1 flex flex-col md:justify-center px-4 sm:px-12 pb-6 pt-0 -mt-16 sm:-mt-28 md:mt-0 relative z-10 w-full max-w-md md:max-w-none md:w-1/2 lg:w-[45%] mx-auto md:mx-0">
- <div className="bg-white/80 dark:bg-black/80 md:bg-transparent md:dark:bg-transparent backdrop-blur-xl md:backdrop-blur-none p-6 md:p-12 lg:p-20 md:py-8 rounded-[32px] md:rounded-none md:shadow-none border border-white/20 dark:border-slate-700/30 md:border-none w-full max-w-lg mx-auto">
+ <div className="bg-white/90 dark:bg-[#161616]/90 md:bg-transparent md:dark:bg-transparent backdrop-blur-xl md:backdrop-blur-none p-6 md:p-12 lg:p-20 md:py-8 rounded-[28px] md:rounded-none border border-black/10 dark:border-[rgba(229,229,229,0.16)] md:border-none w-full max-w-lg mx-auto">
  
  {verificationSent ? (
  <div className="text-center py-8">

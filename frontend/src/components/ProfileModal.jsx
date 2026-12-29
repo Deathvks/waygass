@@ -14,10 +14,10 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
  ></div>
 
  {/* Contenido del modal */}
- <div className="relative w-full max-w-sm bg-white/90 backdrop-blur-2xl dark:bg-[#000000]/90 dark:backdrop-blur-2xl rounded-[32px] dark:border dark:border-slate-800 p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+ <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-2xl dark:bg-[#161616]/95 rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
  
- {/* Decoración superior */}
- <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-primary-dark"></div>
+ {/* Decoración superior Dusk Violet */}
+ <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
 
  <button 
  onClick={onClose}

@@ -394,7 +394,7 @@ export default function Filters({ filters, setFilters }) {
               transformOrigin: isMobile() ? 'bottom center' : 'center',
               overscrollBehavior: 'contain'
             }}
-            className="relative bg-[#f5f5f7] dark:bg-[#000000] w-full sm:w-[520px] rounded-t-[36px] sm:rounded-[32px] p-5 pt-3 sm:pt-6 shadow-[0_-12px_48px_rgba(0,0,0,0.3)] sm:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border-t sm:border border-white/20 dark:border-white/10 flex flex-col max-h-[88vh] overflow-y-auto overscroll-contain"
+            className="relative bg-[#f5f5f7] dark:bg-[#161616] w-full sm:w-[520px] rounded-t-[32px] sm:rounded-[28px] p-5 pt-3 sm:pt-6 border-t sm:border border-black/10 dark:border-[rgba(229,229,229,0.16)] flex flex-col max-h-[88vh] overflow-y-auto overscroll-contain"
           >
             {/* TIRADOR ESTILO IPHONE (SOLO VISIBLE Y DESLIZABLE EN MÓVIL) */}
             <div 
@@ -419,10 +419,11 @@ export default function Filters({ filters, setFilters }) {
               ></div>
             </div>
             
+            <div className="dimension-violet-line mb-3 hidden sm:block" />
             {/* CABECERA DEL MODAL */}
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
-                <i className="fa-solid fa-sliders text-primary text-base"></i>
+              <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] flex items-center gap-2 tracking-[-0.02em]">
+                <i className="fa-solid fa-sliders text-slate-500 dark:text-[#c2c2c2] text-sm"></i>
                 <span>Opciones de Búsqueda</span>
               </h2>
               <button 
@@ -562,7 +563,7 @@ export default function Filters({ filters, setFilters }) {
 
             <button 
               onClick={closeModal} 
-              className="mt-6 w-full py-4 bg-primary hover:bg-primary-dark text-white rounded-2xl font-black shadow-lg shadow-primary/30 active:scale-[0.98] transition-all text-[15px] cursor-pointer flex items-center justify-center gap-2 group"
+              className="mt-6 w-full py-3.5 bg-slate-900 dark:bg-white text-white dark:text-[#161616] rounded-full font-medium active:scale-[0.98] transition-all text-[14px] cursor-pointer flex items-center justify-center gap-2 group hover:opacity-90"
             >
               <span>Ver Resultados</span>
               <i className="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
