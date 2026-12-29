@@ -338,27 +338,27 @@ export default React.memo(function SettingsModal({
                       {
                         value: 'gmaps',
                         label: (
-                          <span className="inline-flex items-center gap-1.5" title="Google Maps">
-                            <GoogleMapsLogo className="w-[12px] h-[16px] shrink-0" />
-                            <span>Maps</span>
+                          <span className="inline-flex h-full items-center justify-center gap-1.5 leading-none" title="Google Maps">
+                            <GoogleMapsLogo className="block w-[12px] h-[16px] shrink-0" />
+                            <span className="leading-none">Maps</span>
                           </span>
                         ),
                       },
                       {
                         value: 'waze',
                         label: (
-                          <span className="inline-flex items-center gap-1.5" title="Waze">
-                            <WazeLogo className="w-[16px] h-[16px] shrink-0 rounded-[4px]" />
-                            <span>Waze</span>
+                          <span className="inline-flex h-full items-center justify-center gap-1.5 leading-none" title="Waze">
+                            <WazeLogo className="block w-[16px] h-[16px] shrink-0 rounded-[4px]" />
+                            <span className="leading-none">Waze</span>
                           </span>
                         ),
                       },
                       {
                         value: 'apple',
                         label: (
-                          <span className="inline-flex items-center gap-1.5" title="Apple Maps">
-                            <AppleMapsLogo className="w-[16px] h-[16px] shrink-0 rounded-[4px]" />
-                            <span>Apple</span>
+                          <span className="inline-flex h-full items-center justify-center gap-1.5 leading-none" title="Apple Maps">
+                            <AppleMapsLogo className="block w-[16px] h-[16px] shrink-0 rounded-[4px]" />
+                            <span className="leading-none">Apple</span>
                           </span>
                         ),
                       },

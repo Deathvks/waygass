@@ -29,6 +29,7 @@ export function GoogleMapsLogo({ className = 'w-4 h-4' }) {
 }
 
 export function AppleMapsLogo({ className = 'w-[18px] h-[18px]' }) {
+  const clipId = React.useId();
   return (
     <svg
       className={className}
@@ -37,11 +38,11 @@ export function AppleMapsLogo({ className = 'w-[18px] h-[18px]' }) {
       aria-hidden="true"
     >
       <defs>
-        <clipPath id="wg-apple-maps-clip">
+        <clipPath id={clipId}>
           <rect width="64" height="64" rx="14.5" />
         </clipPath>
       </defs>
-      <g clipPath="url(#wg-apple-maps-clip)">
+      <g clipPath={`url(#${clipId})`}>
         {/* Base warm map canvas */}
         <rect width="64" height="64" fill="#EFECE6" />
         {/* Green park blocks */}

@@ -295,6 +295,16 @@ html.dark.theme-mono .lg-switch[aria-checked="true"] .lg-switch-thumb {
   z-index: 0;
 }
 
+/* Centra verticalmente etiquetas de SegmentedControl/TabBar que incluyen icono o SVG (evita el desfase de text-box: trim-both en glisse) */
+.lg-tab-text:has(> span, > svg, > i) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  line-height: 1;
+  text-box: normal;
+}
+
 /* Botones filled de glisse son 100% opacos: desactivar backdrop-filter SVG ahorra decenas de pasadas GPU sin cambiar ni 1 píxel */
 .lg-button[data-variant="filled"].lg-glass {
   -webkit-backdrop-filter: none;
