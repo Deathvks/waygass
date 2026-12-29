@@ -7,6 +7,7 @@ import SearchBar from './components/SearchBar';
 import Filters, { FUELS } from './components/Filters';
 import StationList from './components/StationList';
 import NavigationDock from './components/NavigationDock';
+import { Glass, SegmentedControl } from 'glisse';
 import { Toaster, toast } from 'sonner';
 
 const MapView = lazy(() => import('./components/MapView'));
@@ -206,6 +207,7 @@ function App({ initialAuth = false }) {
     const apply = () => {
       const shouldBeDark = theme === 'dark' || (theme === 'system' && Boolean(media?.matches));
       document.documentElement.classList.toggle('dark', shouldBeDark);
+      document.documentElement.dataset.theme = shouldBeDark ? 'dark' : 'light';
     };
     apply();
     if (theme === 'system' && media?.addEventListener) {
@@ -1150,16 +1152,16 @@ function App({ initialAuth = false }) {
    <div className="p-3.5 pb-24 lg:p-4 lg:pb-6 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-3">
  <SummaryCards stats={stats} tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} />
  <Filters filters={filters} setFilters={setFilters} />
- <div className="bg-black/[0.04] dark:bg-[rgba(22,22,22,0.9)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.14)] p-1 rounded-full flex items-center">
-   <button onClick={() => setViewMode('explore')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'explore' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
-      <i className="fa-solid fa-compass text-[10px]"></i>
-      Explorar
-   </button>
-   <button onClick={() => setViewMode('favorites')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'favorites' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
-      <i className="fa-solid fa-heart text-[10px]"></i>
-      Favoritas
-   </button>
-   </div>
+ <SegmentedControl
+   className="w-full"
+   size="md"
+   value={viewMode}
+   onValueChange={(val) => setViewMode(val)}
+   items={[
+     { value: 'explore', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-compass text-[10px]"></i>Explorar</span> },
+     { value: 'favorites', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-heart text-[10px]"></i>Favoritas</span> }
+   ]}
+ />
  
  {loading ? (
  <div className="flex flex-col gap-4">
@@ -1191,7 +1193,7 @@ function App({ initialAuth = false }) {
  </div>
  </div>
  {/* MAP AREA */}
- <div className="absolute inset-0 z-0">
+ <div className="absolute inset-0 z-0" data-glisse-backdrop>
  <Suspense fallback={<PanelLoader />}>
  <MapView settings={settings} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
  stations={processedStations} 
@@ -1219,9 +1221,8 @@ function App({ initialAuth = false }) {
    const diff = st.price - minPrice;
    const dotClass = diff <= 0.03 ? 'bg-emerald-400' : diff > 0.08 ? 'bg-rose-400' : 'bg-amber-400';
    return (
-     <div className="lg:hidden fixed left-3 right-3 bottom-[86px] z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
-       <div className="relative dimension-panel rounded-[22px] p-3.5 overflow-hidden">
-         <div className="dimension-violet-line absolute top-0 inset-x-0" />
+     <div className="lg:hidden fixed left-3 right-3 bottom-[88px] z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
+       <Glass variant="regular" className="rounded-[24px] p-3.5 overflow-hidden">
          <div className="flex items-start justify-between gap-2.5">
            <div className="min-w-0 flex-1">
              <div className="flex items-center gap-1.5">
@@ -1298,7 +1299,7 @@ function App({ initialAuth = false }) {
              </a>
            </div>
          </div>
-       </div>
+       </Glass>
      </div>
    );
  })()}

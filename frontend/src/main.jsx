@@ -4,6 +4,7 @@ import './index.css'
 import 'overlayscrollbars/styles/overlayscrollbars.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'flag-icons/css/flag-icons.min.css';
+import 'glisse/styles.css';
 
 import CookiesBanner from './components/CookiesBanner.jsx';
 
@@ -52,6 +53,7 @@ const applyThemeAndColor = () => {
   const prefersDark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
   const shouldBeDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
   document.documentElement.classList.toggle('dark', Boolean(shouldBeDark));
+  document.documentElement.dataset.theme = shouldBeDark ? 'dark' : 'light';
 
   // Apply Color (Dimension monocromo por defecto)
   const colorKey = !settings.appColor || settings.appColor === 'red' ? 'mono' : settings.appColor;

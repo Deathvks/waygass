@@ -6,6 +6,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import L from 'leaflet';
 import '@maplibre/maplibre-gl-leaflet';
+import { Glass } from 'glisse';
 
 function OpenFreeMapLayer({ styleUrl }) {
   const map = useMap();
@@ -341,12 +342,18 @@ const handleMapMove = (isUserAction) => {
  </MapContainer>
 
  {showSearchBtn && (
+ <Glass
+   variant="regular"
+   interactive
+   className="map-search-btn absolute top-24 lg:top-6 left-1/2 lg:left-[calc(50%+222px)] xl:left-[calc(50%+242px)] -translate-x-1/2 z-[500] rounded-full"
+ >
  <button 
  onClick={executeSearch}
- className="map-search-btn absolute top-24 lg:top-6 left-1/2 lg:left-[calc(50%+222px)] xl:left-[calc(50%+242px)] -translate-x-1/2 z-[500] bg-slate-900 dark:bg-[#161616]/90 backdrop-blur-md text-white border border-white/20 text-[13px] font-medium px-5 py-2.5 rounded-full shadow-lg transition hover:opacity-90 active:scale-95 whitespace-nowrap"
+ className="text-slate-900 dark:text-white text-[13px] font-medium px-5 py-2.5 rounded-full whitespace-nowrap cursor-pointer bg-transparent border-none"
  >
  Buscar en esta zona
  </button>
+ </Glass>
  )}
  </div>
  );
