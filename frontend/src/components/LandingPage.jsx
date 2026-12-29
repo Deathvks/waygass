@@ -231,7 +231,7 @@ export default function LandingPage({ onEnterApp }) {
               {BLOG_POSTS.slice(0, 4).map(post => (
                 <article 
                   key={post.slug}
-                  className="bg-white dark:bg-[#0a0a0a] rounded-3xl border border-slate-200 dark:border-white/5 overflow-hidden shadow-lg flex flex-col cursor-pointer hover:-translate-y-1 transition-all group" 
+                  className="bg-white dark:bg-[#16171c] rounded-3xl border border-slate-200 dark:border-white/[0.08] overflow-hidden shadow-sm hover:shadow-lg flex flex-col cursor-pointer hover:-translate-y-1 transition-all group" 
                   onClick={() => window.location.href = `/blog/${post.slug}`}
                 >
                   <div className="aspect-[16/9] relative overflow-hidden bg-black">
@@ -276,18 +276,42 @@ export default function LandingPage({ onEnterApp }) {
           </div>
         </section>
 
-        {/* BOTTOM CTA */}
-        <section className="px-6 py-32 bg-slate-900 dark:bg-black text-white text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-primary/10 blur-[100px] rounded-full pointer-events-none"></div>
-          <div className="relative z-10 max-w-2xl mx-auto space-y-8">
-            <h2 className="text-4xl md:text-5xl font-black">Deja de pagar de más por la gasolina.</h2>
-            <p className="text-lg text-slate-300">Únete a los conductores inteligentes que ya usan WayGass para encontrar el mejor precio de combustible en España.</p>
-            <button 
-              onClick={onEnterApp}
-              className="px-10 py-5 bg-primary hover:bg-primary-dark text-white text-xl font-bold rounded-2xl shadow-xl shadow-primary/30 transition-all hover:scale-105"
-            >
-              Comenzar a Ahorrar Ahora
-            </button>
+        {/* BOTTOM CTA — Dimension obsidian horizon section */}
+        <section className="px-6 py-24 sm:py-28 bg-[#0b0c10] text-white text-center relative overflow-hidden border-t border-white/[0.08]">
+          {/* Subtle violet-to-emerald horizon hairline */}
+          <div
+            aria-hidden="true"
+            className="absolute top-0 inset-x-0 h-[1.5px] pointer-events-none"
+            style={{ background: 'linear-gradient(90deg, transparent 10%, rgba(129,122,255,0.85) 45%, rgba(52,211,153,0.7) 70%, transparent 90%)' }}
+          />
+          {/* Static ambient radial wash (no heavy animated blur) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 -top-24 h-[340px] pointer-events-none"
+            style={{ background: 'radial-gradient(ellipse 60% 70% at 50% 0%, rgba(107,98,242,0.22) 0%, rgba(52,211,153,0.06) 46%, transparent 76%)' }}
+          />
+          <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-white">
+              Deja de pagar de más por la gasolina.
+            </h2>
+            <p className="text-base sm:text-lg text-[#b6b8c4] max-w-xl mx-auto leading-relaxed">
+              Únete a los conductores que ya usan WayGass para encontrar el mejor precio real de combustible en España.
+            </p>
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button 
+                onClick={onEnterApp}
+                className="px-7 py-3.5 bg-white text-[#111217] hover:bg-[#ededf2] active:scale-[0.98] text-[15px] font-semibold rounded-full shadow-lg transition-all inline-flex items-center gap-2 cursor-pointer"
+              >
+                <span>Comenzar a ahorrar ahora</span>
+                <i className="fa-solid fa-arrow-right text-xs text-[#111217]/75"></i>
+              </button>
+              <a
+                href="/gasolineras"
+                className="px-6 py-3.5 rounded-full text-[14px] font-medium text-white/85 border border-white/[0.18] hover:bg-white/[0.08] transition-colors inline-flex items-center gap-2"
+              >
+                <span>Explorar provincias</span>
+              </a>
+            </div>
           </div>
         </section>
       </main>
