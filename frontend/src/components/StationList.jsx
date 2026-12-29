@@ -993,7 +993,11 @@ export default React.memo(function StationList({
             tabIndex={showScrollTop ? 0 : -1}
             aria-hidden={!showScrollTop}
             aria-label="Volver arriba"
-            className={`!h-8 !px-3.5 !text-[12px] !font-medium !gap-1.5 shadow-lg ${
+            style={{
+              backdropFilter: 'blur(12px) saturate(160%)',
+              WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+            }}
+            className={`!h-8 !px-3.5 !text-[12px] !font-semibold !gap-1.5 !bg-white/92 dark:!bg-[#1c1d26]/92 !border !border-black/12 dark:!border-white/18 !text-slate-900 dark:!text-white !shadow-[0_10px_24px_-8px_rgba(0,0,0,0.28)] dark:!shadow-[0_12px_28px_-8px_rgba(0,0,0,0.7)] ${
               showScrollTop ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
