@@ -1223,10 +1223,11 @@ function App({ initialAuth = false }) {
  <Suspense fallback={null}>
  <ProfileModal isOpen={true} 
           user={authUser} 
+          planTier={planTier}
           onClose={() => setProfileOpen(false)}
           onLogout={() => { setProfileOpen(false); setLogoutOpen(true); }}
-          openSub={() => setSubOpen(true)}
-          openSettings={() => setSettingsOpen(true)}
+          openSub={openSub}
+          openSettings={openSettings}
         />
  </Suspense>
  )}
@@ -1273,7 +1274,7 @@ function App({ initialAuth = false }) {
      className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.07]"
      style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
    >
-     <Header openSecurity={openSecurity} isPro={isProUser} 
+     <Header openSecurity={openSecurity} isPro={isProUser} planTier={planTier}
        openSettings={openSettings} 
        openSub={openSub}
        user={authUser}

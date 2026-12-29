@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
 
-export default React.memo(function Header({ isPro, openSettings, openSub, user, openProfile, openSecurity }) {
+export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -40,9 +40,13 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
         </a>
 
         {isPro && (
-          <span className="text-[9px] bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1 shadow-sm shrink-0">
+          <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1 shadow-sm shrink-0 ${
+            planTier === 'fleet'
+              ? 'bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950'
+              : 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border border-indigo-500/35'
+          }`}>
             <i className="fa-solid fa-crown text-[8px]"></i>
-            PRO
+            {planTier === 'fleet' ? 'FLOTA' : 'PRO'}
           </span>
         )}
       </div>

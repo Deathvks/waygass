@@ -2,7 +2,26 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models');
 const { PriceHistory } = db;
+const User = db.users;
+const { verifyToken } = require('../middlewares/authMiddleware');
 const { getAllStations, getStationsByProvince, getStationDetails } = require('../services/fuelDataService');
+
+const requirePro = async (req, res, next) => {
+  try {
+    const user = await User.findByPk(req.user.id, { attributes: ['id', 'subscription', 'isPro'] });
+    const sub = String(user?.subscription || '').toLowerCase();
+    const isPro = sub === 'pro' || sub === 'premium' || sub === 'fleet' || user?.isPro === true;
+    if (!isPro) {
+      return res.status(403).json({
+        code: 'PRO_REQUIRED',
+        error: 'Función exclusiva de WayGass Pro.'
+      });
+    }
+    return next();
+  } catch (e) {
+    return res.status(500).json({ error: 'Error verificando suscripción.' });
+  }
+};
 
 global.cronProgress = { status: 'idle', percent: 100, message: 'Descarga finalizada' };
 
@@ -37,11 +56,11 @@ router.get(['/gas', '/gas/'], async (req, res) => {
   }
 });
 
-router.get('/stations/:id/details', async (req, res) => {
+router.get('/stations/:id/details', verifyToken, requirePro, async (req, res) => {
   try {
     const details = await getStationDetails(req.params.id);
     if (details?.available) {
-      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.set('Cache-Control', 'private, max-age=300, stale-while-revalidate=600');
     }
     return res.json(details);
   } catch (error) {
@@ -49,14 +68,14 @@ router.get('/stations/:id/details', async (req, res) => {
   }
 });
 
-router.get('/history/:stationId', async (req, res) => {
+router.get('/history/:stationId', verifyToken, requirePro, async (req, res) => {
   try {
     const history = await PriceHistory.findAll({
       where: { stationId: req.params.stationId },
       order: [['date', 'DESC']],
       limit: 30
     });
-    res.set('Cache-Control', 'public, max-age=300');
+    res.set('Cache-Control', 'private, max-age=300');
     res.json(history);
   } catch (error) {
     console.error('Error obteniendo historial de precios:', error);

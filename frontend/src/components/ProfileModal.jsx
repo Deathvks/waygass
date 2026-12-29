@@ -1,10 +1,12 @@
 import React from 'react';
 import { Button } from 'glisse';
 
-export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub, openSettings }) {
+export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings }) {
  if (!isOpen || !user) return null;
 
- const isPro = user.subscription === 'pro' || user.subscription === 'premium';
+ const resolvedTier = planTier || (user.subscription === 'fleet' ? 'fleet' : (user.subscription === 'pro' || user.subscription === 'premium' || user.isPro) ? 'pro' : 'free');
+ const isPro = resolvedTier === 'pro' || resolvedTier === 'fleet';
+ const planLabel = resolvedTier === 'fleet' ? 'Flota' : resolvedTier === 'pro' ? 'Pro' : 'Gratis';
 
  return (
  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -57,14 +59,14 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
  <div className="bg-slate-50 dark:bg-white/[0.04] rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-white/[0.08]">
  <div>
  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Plan Actual</p>
- <p className="text-sm font-bold text-slate-800 dark:text-slate-200 capitalize">{user.subscription}</p>
+ <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{planLabel}</p>
  </div>
- {!isPro && (
+ {resolvedTier !== 'fleet' && (
  <button 
- onClick={() => { onClose(); openSub(); }}
- className="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-[11px] px-3 py-1.5 rounded-full transition active:scale-95"
+ onClick={() => { onClose(); openSub(resolvedTier === 'pro' ? 'fleet' : 'pro'); }}
+ className="bg-slate-900 dark:bg-white hover:opacity-90 text-amber-300 dark:text-[#14151a] font-bold text-[11px] px-3 py-1.5 rounded-full transition active:scale-95"
  >
- <i className="fa-solid fa-crown mr-1.5 text-amber-400"></i>Mejorar a PRO
+ <i className="fa-solid fa-crown mr-1.5 text-amber-400"></i>{resolvedTier === 'pro' ? 'Mejorar a Flota' : 'Mejorar a PRO'}
  </button>
  )}
  </div>

@@ -28,7 +28,6 @@ const PLANS = [
     features: [
       { icon: 'fa-map-location-dot', title: 'Mapa y lista en tiempo real', desc: 'Precios oficiales en toda España con GPS y búsqueda.' },
       { icon: 'fa-clock', title: 'Horarios y comunidad', desc: 'Estado abierto/cerrado y avisos de otros conductores.' },
-      { icon: 'fa-soap', title: 'Servicios en cada ficha', desc: 'Consulta lavado, agua y aire, tienda o cafetería al abrir Detalles.' },
       { icon: 'fa-car', title: '1 vehículo y 3 favoritas', desc: 'Lo justo para controlar tu coche habitual.' }
     ]
   },
@@ -60,7 +59,7 @@ const PLANS = [
       { icon: 'fa-ban', title: 'Sin anuncios', desc: 'Navega limpio por la app, el blog y todas las provincias.' },
       { icon: 'fa-bell', title: 'Alertas de precio', desc: 'Aviso automático cuando una favorita baje del precio que marques.' },
       { icon: 'fa-id-card', title: 'Descuentos de fidelización', desc: 'Aplica Waylet, Moeve/Cepsa Gow y más directo al precio real.' },
-      { icon: 'fa-filter', title: 'Filtro por servicios', desc: 'Encuentra al instante gasolineras baratas con lavado, aire o tienda.' },
+      { icon: 'fa-soap', title: 'Servicios y filtro por servicios', desc: 'Lavado, agua y aire, tienda y cafetería en cada ficha y filtro rápido.' },
       { icon: 'fa-chart-line', title: 'Ahorro y tendencia (30–90 días)', desc: 'Sabe si conviene llenar hoy y cuánto llevas ahorrado este mes.' },
       { icon: 'fa-heart', title: 'Favoritas ilimitadas y 3 coches', desc: 'Con tu consumo real (L/100 km) en vez de la estimación fija.' }
     ]

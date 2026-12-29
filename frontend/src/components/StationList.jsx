@@ -275,63 +275,102 @@ const StationCard = React.memo(function StationCard({
             </div>
           </div>
 
-          {isLoadingDetails && (
-            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center gap-2 text-[11px] text-slate-400">
-              <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-              <span>Comprobando servicios disponibles...</span>
-            </div>
-          )}
-
-          {!isLoadingDetails && details && !services && (
-            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span className="flex items-center gap-1.5 min-w-0">
-                <i className="fa-solid fa-circle-info text-slate-400 shrink-0"></i>
-                <span className="truncate">Servicios no disponibles ahora mismo.</span>
-              </span>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onRetryDetails(s.id); }}
-                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer active:scale-95"
-              >
-                <i className="fa-solid fa-rotate-right text-[10px]"></i>
-                <span>Reintentar</span>
-              </button>
-            </div>
-          )}
-
-          {services && (
-            <div className="pb-3 border-b border-black/[0.05] dark:border-[rgba(229,229,229,0.09)]">
+          {!isPro ? (
+            <div
+              onClick={(e) => { e.stopPropagation(); if (openSub) openSub('pro'); }}
+              className="pb-3 border-b border-black/[0.05] dark:border-white/[0.07] cursor-pointer group"
+            >
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[10px] font-medium text-slate-400 dark:text-[#686868] uppercase tracking-[0.08em]">Servicios de la estación</span>
-                {details?.officialName && (
-                  <span className="text-[10px] text-slate-400 dark:text-[#686868] truncate max-w-[55%]" title={details.officialName}>
-                    {details.officialName}
+                <span className="text-[10px] font-medium text-slate-400 dark:text-[#8e8f98] uppercase tracking-[0.08em] flex items-center gap-1.5">
+                  <span>Servicios de la estación</span>
+                  <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1 normal-case tracking-normal">
+                    <i className="fa-solid fa-lock text-[7px]"></i>
+                    PRO
                   </span>
-                )}
+                </span>
+                <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-300 group-hover:underline">
+                  Ver planes
+                </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {serviceItems.map(item => (
-                  <div
-                    key={item.key}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium whitespace-nowrap transition-colors ${
-                      item.active
-                        ? item.activeClass
-                        : 'bg-black/[0.02] text-slate-400 border-black/[0.07] dark:bg-white/[0.04] dark:text-[#686868] dark:border-[rgba(229,229,229,0.1)] line-through opacity-65'
-                    }`}
-                    title={`${item.label}: ${item.active ? 'Disponible' : 'No disponible'}`}
+                {[
+                  { icon: 'fa-soap', label: 'Lavado' },
+                  { icon: 'fa-wind', label: 'Agua y aire' },
+                  { icon: 'fa-store', label: 'Tienda' },
+                  { icon: 'fa-mug-hot', label: 'Cafetería' }
+                ].map(item => (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium whitespace-nowrap bg-black/[0.03] text-slate-400 border-black/[0.07] dark:bg-white/[0.04] dark:text-[#8e8f98] dark:border-white/[0.08]"
                   >
-                    <i className={`fa-solid ${item.icon} text-[10px] shrink-0`}></i>
+                    <i className={`fa-solid ${item.icon} text-[10px] shrink-0 opacity-60`}></i>
                     <span>{item.label}</span>
-                  </div>
+                    <i className="fa-solid fa-lock text-[8px] opacity-55"></i>
+                  </span>
                 ))}
               </div>
-              {details?.schedule && s.schedule === 'Horario no disponible' && (
-                <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5 leading-snug">
-                  <i className="fa-regular fa-clock text-[10px] mt-[1px] shrink-0"></i>
-                  <span>Horario oficial: {details.schedule}</span>
-                </p>
-              )}
             </div>
+          ) : (
+            <>
+              {isLoadingDetails && (
+                <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center gap-2 text-[11px] text-slate-400">
+                  <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                  <span>Comprobando servicios disponibles...</span>
+                </div>
+              )}
+
+              {!isLoadingDetails && details && !services && (
+                <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <i className="fa-solid fa-circle-info text-slate-400 shrink-0"></i>
+                    <span className="truncate">Servicios no disponibles ahora mismo.</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onRetryDetails(s.id); }}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer active:scale-95"
+                  >
+                    <i className="fa-solid fa-rotate-right text-[10px]"></i>
+                    <span>Reintentar</span>
+                  </button>
+                </div>
+              )}
+
+              {services && (
+                <div className="pb-3 border-b border-black/[0.05] dark:border-white/[0.07]">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-medium text-slate-400 dark:text-[#8e8f98] uppercase tracking-[0.08em]">Servicios de la estación</span>
+                    {details?.officialName && (
+                      <span className="text-[10px] text-slate-400 dark:text-[#8e8f98] truncate max-w-[55%]" title={details.officialName}>
+                        {details.officialName}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {serviceItems.map(item => (
+                      <div
+                        key={item.key}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium whitespace-nowrap transition-colors ${
+                          item.active
+                            ? item.activeClass
+                            : 'bg-black/[0.02] text-slate-400 border-black/[0.07] dark:bg-white/[0.04] dark:text-[#686868] dark:border-[rgba(229,229,229,0.1)] line-through opacity-65'
+                        }`}
+                        title={`${item.label}: ${item.active ? 'Disponible' : 'No disponible'}`}
+                      >
+                        <i className={`fa-solid ${item.icon} text-[10px] shrink-0`}></i>
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {details?.schedule && s.schedule === 'Horario no disponible' && (
+                    <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5 leading-snug">
+                      <i className="fa-regular fa-clock text-[10px] mt-[1px] shrink-0"></i>
+                      <span>Horario oficial: {details.schedule}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
           <div className="flex items-center justify-between mb-2">
@@ -558,26 +597,37 @@ export default React.memo(function StationList({
   const fetchHistoryForStation = useCallback(async (stationId) => {
     setLoadingHistory(true);
     try {
-      const res = await axios.get(`/api/history/${stationId}`);
+      const token = (localStorage.getItem('waygas_token') || sessionStorage.getItem('waygas_token'));
+      const res = await axios.get(`/api/history/${stationId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       const rows = Array.isArray(res.data) ? res.data : [];
       setHistoryRowsMap(prev => ({ ...prev, [stationId]: rows }));
     } catch (error) {
-      console.error("Error cargando histórico", error);
+      if (error.response?.status !== 403) {
+        console.error("Error cargando histórico", error);
+      }
       setHistoryRowsMap(prev => ({ ...prev, [stationId]: [] }));
     }
     setLoadingHistory(false);
   }, []);
 
   useEffect(() => {
+    if (isPro && expandedId && detailsMapRef.current[expandedId] === undefined) {
+      fetchDetailsForStation(expandedId);
+    }
     if (isPro && expandedId && historyFuelKey && historyRowsMapRef.current[expandedId] === undefined) {
       fetchHistoryForStation(expandedId);
     }
-  }, [isPro, expandedId, historyFuelKey, fetchHistoryForStation]);
+  }, [isPro, expandedId, historyFuelKey, fetchDetailsForStation, fetchHistoryForStation]);
 
   const fetchDetailsForStation = useCallback(async (stationId) => {
     setLoadingDetailsId(stationId);
     try {
-      const res = await axios.get(`/api/stations/${stationId}/details`);
+      const token = (localStorage.getItem('waygas_token') || sessionStorage.getItem('waygas_token'));
+      const res = await axios.get(`/api/stations/${stationId}/details`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       setDetailsMap(prev => ({ ...prev, [stationId]: res.data || { available: false, services: null } }));
     } catch {
       setDetailsMap(prev => ({ ...prev, [stationId]: { available: false, services: null } }));
@@ -589,7 +639,7 @@ export default React.memo(function StationList({
   const toggleExpand = useCallback(async (station) => {
     setExpandedId(prev => {
       if (prev === station.id) return null;
-      if (detailsMapRef.current[station.id] === undefined) {
+      if (isPro && detailsMapRef.current[station.id] === undefined) {
         fetchDetailsForStation(station.id);
       }
       if (isPro && historyFuelKey && historyRowsMapRef.current[station.id] === undefined) {
