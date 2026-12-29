@@ -281,8 +281,16 @@ html.dark.theme-mono .lg-switch[aria-checked="true"] .lg-switch-thumb {
   z-index: 0;
 }
 
-/* En el scroll de Ajustes (fondo uniforme), evita recalcular SVG backdrop-filter en cada pista al scrollear: mantiene el borde especular, el tinte y TODA la refracción real de las gotas al pulsar/deslizar (120 FPS reales) */
-.settings-fast-scroll .lg-segmented > .lg-tab-bar-glass.lg-glass {
+/* Botones filled de glisse son 100% opacos: desactivar backdrop-filter SVG ahorra decenas de pasadas GPU sin cambiar ni 1 píxel */
+.lg-button[data-variant="filled"].lg-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* En superficies de scroll con fondo uniforme (lista, Ajustes, Planes), evita recalcular SVG backdrop-filter en cada tick de scroll: conserva el tinte cristal, el borde especular y TODA la refracción real de las gotas al pulsar/deslizar (120 FPS reales) */
+.fast-scroll-surface .lg-segmented > .lg-tab-bar-glass.lg-glass,
+.fast-scroll-surface .native-card .lg-button.lg-glass,
+.fast-scroll-surface .plan-card-3d .lg-button.lg-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

@@ -214,7 +214,7 @@ export default React.memo(function SettingsModal({
 
         <div
           style={{ willChange: 'scroll-position', WebkitOverflowScrolling: 'touch' }}
-          className="settings-fast-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar p-3 sm:p-5 pt-3 pb-5"
+          className="fast-scroll-surface flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar p-3 sm:p-5 pt-3 pb-5"
         >
           {deferredTab === 'settings' && (
             <div className="border border-black/[0.08] dark:border-white/[0.08] rounded-[22px] overflow-visible flex flex-col bg-white/60 dark:bg-white/[0.03]">

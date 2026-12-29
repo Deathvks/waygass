@@ -113,11 +113,16 @@ function MembershipCard3D({ plan }) {
 
   useEffect(() => {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let rafId;
+    let rafId = 0;
+    let visible = true;
     const start = performance.now();
     let prev = start;
 
     const tick = (now) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
       prev = now;
       const t = (now - start) / 1000;
@@ -172,8 +177,31 @@ function MembershipCard3D({ plan }) {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && visible) {
+        prev = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    let observer;
+    if (typeof IntersectionObserver !== 'undefined' && wrapRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) startLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(wrapRef.current);
+    }
+
+    startLoop();
+    return () => {
+      visible = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+    };
   }, []);
 
   const handleMove = (clientX, clientY) => {
@@ -216,12 +244,12 @@ function MembershipCard3D({ plan }) {
           willChange: 'transform'
         }}
       >
-        {/* Capas de canto metálico 3D real */}
-        {[1, 2, 3, 4, 5].map((z) => (
+        {/* Capas de canto metálico 3D real (2 placas ligeras = mismo grosor, 60% menos capas GPU) */}
+        {[2, 5].map((z) => (
           <div
             key={z}
             aria-hidden="true"
-            className="absolute inset-0 rounded-[20px] pointer-events-none transition-colors duration-500"
+            className="absolute inset-0 rounded-[20px] pointer-events-none transition-colors duration-300"
             style={{
               transform: `translateZ(-${z}px)`,
               background: z === 5 ? f.edgeDeep : f.edge,
@@ -382,8 +410,8 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
       onMouseEnter={handleEnter}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      style={{ transformStyle: 'preserve-3d', willChange: 'transform', contain: 'layout style' }}
-      className={`${orderClass} relative flex flex-col rounded-[24px] p-5 border text-left cursor-pointer overflow-hidden ${
+      style={{ willChange: 'transform', contain: 'layout style' }}
+      className={`${orderClass} plan-card-3d relative flex flex-col rounded-[24px] p-5 border text-left cursor-pointer overflow-hidden ${
         isFeatured
           ? `md:-translate-y-1.5 bg-white dark:bg-[#1c1d26] ${
               isSelected
@@ -571,10 +599,9 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-        className="bg-white dark:bg-[#14151a] text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-4xl rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto no-scrollbar p-5 sm:p-7 flex flex-col gap-5 border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
+        className="bg-white dark:bg-[#14151a] text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-4xl rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] flex flex-col overflow-hidden border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
       >
-        <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
-        <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto -mt-1 mb-0 sm:hidden"></div>
+        <div className="dimension-violet-line shrink-0"></div>
 
         <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20">
           <Button
@@ -588,6 +615,12 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
             icon={<i className="fa-solid fa-xmark text-xs"></i>}
           />
         </div>
+
+        <div
+          style={{ willChange: 'scroll-position', WebkitOverflowScrolling: 'touch' }}
+          className="fast-scroll-surface flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar p-5 sm:p-7 flex flex-col gap-5"
+        >
+        <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto -mt-1 mb-0 sm:hidden"></div>
 
         {/* Cabecera con tarjeta 3D que cambia de acabado según el plan elegido */}
         <div className="flex flex-col items-center text-center pt-1">
@@ -648,6 +681,7 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
             <i className="fa-solid fa-database text-[10px] text-slate-400"></i>
             Datos oficiales en tiempo real
           </span>
+        </div>
         </div>
       </div>
     </div>
