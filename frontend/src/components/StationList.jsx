@@ -259,14 +259,14 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  const isFav = favoriteIds.includes(s.id);
  const isSelected = s.id === selectedStationId;
 
- let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+ let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-400/25';
  let strokeColor = '#f59e0b'; // amber
  
  if (category === 'cheap') {
- badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+ badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-400/25';
  strokeColor = '#10b981'; // emerald
  } else if (category === 'expensive') {
- badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+ badgeClass = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-400/25';
  strokeColor = '#f43f5e'; // rose
  }
 
@@ -281,18 +281,16 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  onClick={() => onSelectStation && onSelectStation(s.id)}
  className={`native-card relative flex flex-col transition-all overflow-hidden cursor-pointer ${
  isSelected 
- ? 'border-2 !border-primary bg-transparent text-primary ' 
+ ? '!border-slate-900 dark:!border-white/70 bg-white dark:bg-[rgba(212,212,212,0.12)]' 
  : isRecommended
- ? 'border-2 !border-primary/40 dark:!border-primary/30 bg-primary/5 dark:bg-primary/5 ring-4 ring-primary/5 dark:ring-primary/5 hover:'
- : 'hover:'
+ ? '!border-slate-900/30 dark:!border-[rgba(229,229,229,0.3)]'
+ : ''
  }`}
  >
  {isRecommended && !isSelected && (
- <div className="absolute top-0 right-0 bg-gradient-to-r from-secondary to-primary text-white text-[9px] sm:text-[10px] font-medium px-3 py-1 rounded-bl-xl z-10 flex items-center gap-1.5">
- <i className="fa-solid fa-star text-[10px] text-amber-300"></i>
- <span className="flex gap-1 items-baseline">
- RECOMENDADA <span className="text-[7px] sm:text-[8px] font-medium opacity-90 normal-case">por precio y cercanía</span>
- </span>
+ <div className="absolute top-0 right-0 bg-slate-900 dark:bg-white text-white dark:text-[#161616] text-[10px] font-medium px-3 py-1 rounded-bl-[14px] z-10 flex items-center gap-1.5">
+ <i className="fa-solid fa-star text-[9px] opacity-80"></i>
+ <span className="tracking-[0.02em]">Recomendada</span>
  </div>
  )}
  {/* Barra de seleccionado con X */}
@@ -312,30 +310,30 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  <div className="flex items-start justify-between gap-3">
  <div className="flex-1 min-w-0">
  <div className="flex items-center gap-1.5">
- <h3 className="font-medium text-slate-900 dark:text-slate-100 text-sm leading-tight truncate">{s.brand}</h3>
+ <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[15px] leading-tight truncate tracking-[-0.01em]">{s.brand}</h3>
  <button 
  onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
- className="shrink-0 p-1 rounded-lg transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
+ className="shrink-0 p-1 rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
  >
- <i className={`text-sm transition-colors ${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-300 dark:text-slate-600 hover:text-rose-400'}`}></i>
+ <i className={`text-sm transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
  </button>
  </div>
- <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{s.address}, {s.town}</p>
+ <p className="text-[12px] text-slate-500 dark:text-[#c2c2c2] mt-0.5">{s.address}, {s.town}</p>
  </div>
 
  <div className="text-right shrink-0 min-w-0">
- <span className={`inline-block px-2.5 py-0.5 rounded-lg text-xs font-medium border ${badgeClass} whitespace-nowrap`}>
+ <span className={`inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium border ${badgeClass} whitespace-nowrap`}>
  {s.price.toFixed(3)} €/L
  </span>
- <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 whitespace-nowrap truncate">{activeFuelLabel}</p>
- <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium whitespace-nowrap">{s.distance.toFixed(1)} km</p>
+ <p className="text-[10px] text-slate-500 dark:text-[#c2c2c2] font-normal mt-1 whitespace-nowrap truncate">{activeFuelLabel}</p>
+ <p className="text-[10px] text-slate-400 dark:text-[#686868] mt-0.5 font-normal whitespace-nowrap">{s.distance.toFixed(1)} km</p>
  </div>
  </div>
 
- <div className="bg-transparent border border-slate-200/80 dark:bg-transparent dark:border-white/10 rounded-lg px-2.5 py-1.5 flex flex-col gap-0.5 text-xs text-slate-700 dark:text-slate-300">
+ <div className="bg-black/[0.02] dark:bg-[rgba(22,22,22,0.55)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.12)] rounded-[14px] px-3 py-2 flex flex-col gap-0.5 text-xs text-slate-700 dark:text-[#c2c2c2]">
           <div className="flex justify-between items-center">
-            <span className="text-[11px]">Con {refuelAmount}€ repostas:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-100">{stationLiters.toFixed(2)} L</span>
+            <span className="text-[12px]">Con {refuelAmount}€ repostas:</span>
+            <span className="font-medium text-slate-900 dark:text-[#ededed]">{stationLiters.toFixed(2)} L</span>
           </div>
           {diffLiters > 0 && (
             <div className="flex justify-between items-center mt-0.5">
@@ -374,15 +372,17 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  {/* Botón de Histórico y Servicios */}
  <button 
  onClick={(e) => { e.stopPropagation(); toggleExpand(s); }}
- className={`w-full flex items-center justify-center gap-2 py-2 mt-1 transition-colors rounded-lg text-xs font-medium ${
- isExpanded ? 'bg-transparent text-primary dark:bg-transparent text-primary text-primary-dark dark:text-primary' : 'bg-transparent dark:bg-transparent dark:border-white/10 hover:bg-transparent border border-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+ className={`w-full flex items-center justify-center gap-2 py-2 mt-1 transition-colors rounded-full text-[12px] font-medium border ${
+ isExpanded
+   ? 'bg-black/[0.06] text-slate-900 border-black/15 dark:bg-white/10 dark:text-[#ededed] dark:border-[rgba(229,229,229,0.28)]'
+   : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.16)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-slate-600 dark:text-[#c2c2c2]'
  }`}
  >
- <i className={`fa-solid fa-chevron-down text-xs transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
+ <i className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
  {isExpanded ? 'Ocultar Detalles' : 'Ver Servicios e Histórico (30d)'}
  </button>
 
- <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-3 border-t border-slate-100 dark:border-slate-800">
+ <div className="flex items-center justify-between text-xs text-slate-400 dark:text-[#686868] pt-3 border-t border-black/[0.06] dark:border-[rgba(229,229,229,0.1)]">
  <div className={`flex items-start sm:items-center gap-1.5 text-[11px] font-medium px-2 py-1.5 rounded-md mr-3 ${
  s.isOpen === true
    ? 'bg-emerald-50 dark:bg-emerald-500/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400'
@@ -410,7 +410,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
      href={"https://api.whatsapp.com/send?text=" + encodeURIComponent(`¡Mira esta gasolinera barata en WayGass! ${s.brand} a ${s.priceFormatted || (s.price !== undefined ? Number(s.price).toFixed(3) : '')} €/L en ${s.address}${(s.town || s.city) ? ` (${s.town || s.city})` : ''}. Consulta más en https://waygass.es`)}
      target="_blank" 
      rel="noopener noreferrer" 
-     className="bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 hover:text-white dark:bg-emerald-500/20 dark:hover:bg-emerald-500 dark:text-emerald-400 dark:hover:text-white px-2.5 py-1.5 rounded-lg transition text-[11px] flex items-center gap-1 font-medium cursor-pointer"
+     className="bg-transparent border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-full transition text-[11px] flex items-center gap-1 font-medium cursor-pointer"
      title="Compartir por WhatsApp"
    >
      <i className="fa-brands fa-whatsapp text-xs"></i>
@@ -420,7 +420,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
      href={getGpsUrl(s.lat, s.lng)} 
      target="_blank" 
      rel="noopener noreferrer" 
-     className="bg-[#001F3F] dark:bg-white text-white dark:text-[#001F3F] font-medium px-4 py-1.5 rounded-lg transition text-[11px] flex items-center gap-1.5 hover:bg-slate-800 dark:hover:bg-slate-200"
+     className="bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium px-3.5 py-1.5 rounded-full transition text-[12px] flex items-center gap-1.5 hover:opacity-90"
    >
      <span>Ir al GPS</span>
      <i className="fa-solid fa-location-arrow text-[10px]"></i>

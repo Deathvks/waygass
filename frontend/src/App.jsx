@@ -181,7 +181,7 @@ function App({ initialAuth = false }) {
  });
  
  const [settings, setSettings] = useState(() => {
-    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'light', appColor: 'red' };
+    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'dark', appColor: 'red' };
     if (localStorage.getItem('waygass_cookie_consent_v2') !== 'accepted') {
       return base;
     }
@@ -189,14 +189,14 @@ function App({ initialAuth = false }) {
     if (!saved) return base;
     try {
       const parsed = JSON.parse(saved);
-      return { ...base, ...parsed, theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'light' };
+      return { ...base, ...parsed, theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'dark' };
     } catch {
       return base;
     }
   });
 
  useEffect(() => {
-    const theme = settings.theme || 'light';
+    const theme = settings.theme || 'dark';
     const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => {
       const shouldBeDark = theme === 'dark' || (theme === 'system' && Boolean(media?.matches));
@@ -1076,7 +1076,8 @@ function App({ initialAuth = false }) {
       
       {/* SECURITY PANEL (Admin Only) */}
       {authUser?.role === 'admin' && activeTab === 'security' && (
-        <div className="fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[480px] xl:w-[540px] lg:rounded-2xl lg:shadow-2xl overflow-hidden">
+        <div className="fixed inset-x-0 bottom-0 top-0 z-40 dimension-panel lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[480px] xl:w-[540px] lg:rounded-[24px] overflow-hidden">
+          <div className="dimension-violet-line" />
           <Suspense fallback={<PanelLoader />}>
             <SecurityPanel onClose={() => setActiveTab("list")} />
           </Suspense>
@@ -1085,7 +1086,8 @@ function App({ initialAuth = false }) {
 
       {/* GARAGE PANEL */}
       {activeTab === 'garage' && (
-        <div className="fixed inset-x-0 bottom-0 top-0 z-40 bg-[#f5f5f7] dark:bg-[#000000] lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-2xl lg:border lg:shadow-2xl overflow-hidden">
+        <div className="fixed inset-x-0 bottom-0 top-0 z-40 dimension-panel lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-[24px] overflow-hidden">
+          <div className="dimension-violet-line" />
           <Suspense fallback={<PanelLoader />}>
             <GarageView settings={settings} setSettings={setSettings} />
           </Suspense>
@@ -1094,16 +1096,17 @@ function App({ initialAuth = false }) {
 
       {/* DESKTOP LIST PANEL / MOBILE BOTTOM SHEET */}
  <div className={`
- flex-col z-30 transition-transform duration-300 ease-in-out
- lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:border lg:border-slate-200/50 dark:lg:border-white/10 lg:flex lg:shadow-2xl
+ flex-col z-30 transition-transform duration-300 ease-in-out dimension-panel
+ lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:flex lg:rounded-[24px] overflow-hidden
  ${activeTab === 'list' 
- ? 'fixed inset-x-0 bottom-0 top-0 bg-[#f5f5f7] dark:bg-[#000000] flex translate-y-0 lg:absolute lg:bg-[#f5f5f7] dark:lg:bg-[#000000] lg:backdrop-blur-none lg:rounded-2xl overflow-hidden' 
- : 'fixed inset-x-0 bottom-0 top-0 flex translate-y-[150%] lg:translate-y-0 lg:absolute lg:bg-[#f5f5f7] dark:lg:bg-[#000000] lg:backdrop-blur-none lg:rounded-2xl overflow-hidden'
+ ? 'fixed inset-x-0 bottom-0 top-0 flex translate-y-0' 
+ : 'fixed inset-x-0 bottom-0 top-0 flex translate-y-[150%] lg:translate-y-0'
  }
  `}>
+ <div className="dimension-violet-line shrink-0" />
  {/* HEADER (Inside List Panel for both Mobile & Desktop) */}
    <div 
-     className="p-4 lg:p-6 pb-4 border-b border-slate-200/50 dark:border-white/5"
+     className="px-4 lg:px-6 pb-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]"
      style={{ paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))' }}
    >
      <Header openSecurity={() => setActiveTab("security")} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
@@ -1120,13 +1123,13 @@ function App({ initialAuth = false }) {
    <div className="p-4 pb-24 lg:p-6 lg:pb-6 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-5">
  <SummaryCards stats={stats} tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} />
  <Filters filters={filters} setFilters={setFilters} />
- <div className="bg-white dark:bg-black border border-slate-200/50 dark:border-white/5 p-1 rounded-2xl flex items-center mb-1">
-   <button onClick={() => setViewMode('explore')} className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${viewMode === 'explore' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>
-      <i className="fa-solid fa-compass text-sm mr-1"></i>
+ <div className="bg-black/[0.04] dark:bg-[rgba(22,22,22,0.9)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.14)] p-1 rounded-full flex items-center mb-1">
+   <button onClick={() => setViewMode('explore')} className={`flex-1 py-2 text-[13px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'explore' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
+      <i className="fa-solid fa-compass text-[11px]"></i>
       Explorar
    </button>
-   <button onClick={() => setViewMode('favorites')} className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${viewMode === 'favorites' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}>
-      <i className="fa-solid fa-heart text-sm mr-1"></i>
+   <button onClick={() => setViewMode('favorites')} className={`flex-1 py-2 text-[13px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'favorites' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
+      <i className="fa-solid fa-heart text-[11px]"></i>
       Favoritas
    </button>
    </div>

@@ -29,12 +29,12 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
     <header className="flex items-center justify-between w-full relative">
       {/* Izquierda: Logotipo y Marca */}
       <div className="flex items-center gap-2">
-        <a href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-md shadow-primary/20 shrink-0 group-hover:scale-105 transition-transform">
-            <i className="fa-solid fa-gas-pump text-white text-sm"></i>
+        <a href="/" className="flex items-center gap-2.5 group">
+          <div className="w-8 h-8 rounded-[10px] bg-slate-900 dark:bg-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <i className="fa-solid fa-gas-pump text-white dark:text-[#0a0a0a] text-xs"></i>
           </div>
-          <span className="font-display text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
-            Way<span className="text-primary">Gass</span>
+          <span className="font-display text-lg sm:text-xl font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none">
+            Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span>
           </span>
         </a>
 
@@ -65,10 +65,10 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
         <button 
           type="button"
           onClick={openProfile} 
-          className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 dark:border-white/10 hover:border-primary dark:hover:border-primary transition p-0.5 cursor-pointer shrink-0"
+          className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-[rgba(229,229,229,0.2)] hover:border-black/30 dark:hover:border-white/50 transition p-0.5 cursor-pointer shrink-0"
           title={user?.name ? `Perfil de ${user.name}` : "Mi Perfil"}
         >
-          <div className="w-full h-full rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-xs">
+          <div className="w-full h-full rounded-full bg-black/[0.06] dark:bg-[#161616] flex items-center justify-center text-slate-700 dark:text-[#ededed] font-medium text-xs">
             {user?.name ? user.name.charAt(0).toUpperCase() : <i className="fa-regular fa-user text-[11px]"></i>}
           </div>
         </button>
@@ -77,10 +77,10 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
         <button 
           type="button"
           onClick={openSettings} 
-          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent dark:border-[rgba(229,229,229,0.14)] text-slate-600 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
           title="Ajustes de la aplicación"
         >
-          <i className="fa-solid fa-gear text-sm"></i>
+          <i className="fa-solid fa-gear text-xs"></i>
         </button>
 
         {/* Menú Desplegable con Provincias, Blog y Enlaces */}
@@ -88,20 +88,20 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
           <button 
             type="button"
             onClick={() => setMenuOpen(!menuOpen)} 
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer shrink-0 ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${
               menuOpen 
-                ? 'bg-primary text-white shadow-md shadow-primary/25' 
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
+                ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#161616]' 
+                : 'border-transparent dark:border-[rgba(229,229,229,0.14)] text-slate-600 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10'
             }`}
             title="Más opciones y navegación"
             aria-expanded={menuOpen}
           >
-            <i className="fa-solid fa-ellipsis-vertical text-sm"></i>
+            <i className="fa-solid fa-ellipsis-vertical text-xs"></i>
           </button>
 
           {/* Popover desplegable con estilo limpio */}
           {menuOpen && (
-            <div className="absolute right-0 top-10 w-60 rounded-2xl bg-white dark:bg-[#0f131a] border border-slate-200 dark:border-white/10 shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#161616]/95 dark:backdrop-blur-xl border border-black/10 dark:border-[rgba(229,229,229,0.18)] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
                 Navegación WayGass
               </div>

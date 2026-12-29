@@ -13,65 +13,67 @@ export default function LandingPage({ onEnterApp }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0a0a0a] text-slate-900 dark:text-[#ededed] flex flex-col font-body selection:bg-white selection:text-[#0a0a0a]">
       
-      {/* HEADER NAVBAR */}
-      <header 
-        className="px-6 pb-5 flex items-center justify-between border-b border-slate-200 dark:border-white/5 sticky top-0 bg-[#f8fafc]/90 dark:bg-[#000000]/90 backdrop-blur-xl z-50"
+      {/* HEADER NAVBAR — Dimension floating pill */}
+      <div 
+        className="sticky top-0 z-50 px-4 sm:px-6 flex justify-center pointer-events-none"
         style={{
-          paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))'
+          paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))'
         }}
       >
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-            <i className="fa-solid fa-gas-pump text-white text-sm"></i>
+        <header className="pointer-events-auto w-full max-w-[1200px] px-4 py-2.5 rounded-[19px] bg-white/85 dark:bg-[#161616]/85 backdrop-blur-md border border-black/10 dark:border-[rgba(229,229,229,0.2)] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-[8px] bg-slate-900 dark:bg-white flex items-center justify-center">
+              <i className="fa-solid fa-gas-pump text-white dark:text-[#0a0a0a] text-xs"></i>
+            </div>
+            <span className="font-display text-lg font-medium tracking-[-0.03em]">Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span></span>
           </div>
-          <span className="text-xl font-black tracking-tight">Way<span className="text-primary">Gass</span></span>
-        </div>
-        <div className="flex items-center gap-4">
-          <a href="/blog" className="text-sm font-bold hover:text-primary transition-colors">Blog</a>
-          <button 
-          onClick={onEnterApp}
-          className="px-5 py-2 bg-slate-900 dark:bg-white text-white dark:text-black text-sm font-bold rounded-full hover:scale-105 transition-transform shadow-lg"
-        >
-          Acceder
-          </button>
-        </div>
-      </header>
+          <div className="flex items-center gap-2">
+            <a href="/blog" className="px-3.5 py-1.5 rounded-full text-[13px] font-normal text-slate-600 dark:text-white/85 border border-black/10 dark:border-[rgba(229,229,229,0.22)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Blog</a>
+            <button 
+              onClick={onEnterApp}
+              className="px-4 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-[#161616] text-[13px] font-normal rounded-full hover:opacity-90 transition-opacity"
+            >
+              Acceder
+            </button>
+          </div>
+        </header>
+      </div>
 
-      {/* HERO SECTION */}
+      {/* HERO SECTION — Dimension warm amber -> cobalt gradient */}
       <main className="flex-1 flex flex-col">
-        <section className="relative px-6 py-20 lg:py-32 flex flex-col items-center justify-center text-center overflow-hidden">
-          {/* Background Glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/20 blur-[120px] rounded-full pointer-events-none opacity-50 dark:opacity-30"></div>
-          
-          <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              Precios actualizados en tiempo real
+        <section className="relative px-6 py-20 lg:py-32 flex flex-col items-center justify-center text-center overflow-hidden dimension-hero-gradient mt-4">
+          <div className="relative z-10 max-w-3xl mx-auto space-y-7">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-[rgba(22,22,22,0.75)] border border-black/10 dark:border-[rgba(229,229,229,0.22)] text-slate-700 dark:text-[#ededed] text-[13px] font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Precios oficiales actualizados hoy</span>
+              <i className="fa-solid fa-arrow-right text-[10px] opacity-70"></i>
             </div>
             
-            <h1 className="text-5xl lg:text-7xl font-black tracking-tight leading-[1.1]">
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[72px] font-medium tracking-[-0.035em] leading-[1.02] text-slate-900 dark:text-white">
               Encuentra la gasolina <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-500">más barata</span> de España.
+              más barata de España.
             </h1>
             
-            <p className="text-lg lg:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed">
-              WayGass es la plataforma definitiva para conductores inteligentes. Compara precios, descubre estaciones cercanas y ahorra cientos de euros al año en combustible con nuestro mapa interactivo.
+            <p className="text-base sm:text-lg text-slate-600 dark:text-[#ededed]/85 font-normal max-w-xl mx-auto leading-relaxed">
+              Compara precios reales en tiempo real, calcula el ahorro teniendo en cuenta ida y vuelta y elige la estación más rentable.
             </p>
             
-            
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button 
                 onClick={onEnterApp}
-                className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary-dark text-white text-lg font-bold rounded-2xl shadow-xl shadow-primary/30 transition-all hover:scale-105 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-[#161616] text-[15px] font-normal rounded-full hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
               >
                 Abrir Mapa Interactivo
-                <i className="fa-solid fa-arrow-right text-base"></i>
+                <i className="fa-solid fa-arrow-right text-xs"></i>
               </button>
+              <a
+                href="/gasolineras"
+                className="w-full sm:w-auto px-6 py-3 bg-transparent text-slate-700 dark:text-white/90 text-[15px] font-normal rounded-full border border-black/15 dark:border-[rgba(229,229,229,0.3)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-center"
+              >
+                Ver provincias
+              </a>
             </div>
             
             {/* COMPATIBILITY BANNER */}

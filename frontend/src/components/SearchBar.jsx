@@ -53,16 +53,16 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white dark:bg-[#111] flex items-center shadow-lg border border-slate-200/50 dark:border-white/10 w-full rounded-2xl p-1.5 transition-all focus-within:border-primary/50 relative z-20">
+    <form onSubmit={handleSubmit} className="bg-white/95 dark:bg-[#161616]/90 dark:backdrop-blur-md flex items-center border border-black/10 dark:border-[rgba(229,229,229,0.16)] w-full rounded-full px-2 py-1 transition-all focus-within:border-black/30 dark:focus-within:border-[rgba(229,229,229,0.4)] relative z-20">
       <div className="relative flex-1 flex items-center">
-        <i className="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 text-sm pointer-events-none"></i>
+        <i className="fa-solid fa-magnifying-glass text-slate-400 dark:text-[#686868] absolute left-3 text-xs pointer-events-none"></i>
         
         <input 
           type="text" 
           placeholder="Dirección o municipio..." 
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full bg-transparent border-none outline-none pl-10 pr-12 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-500 font-medium" 
+          className="w-full bg-transparent border-none outline-none pl-9 pr-10 py-2 text-[13px] text-slate-900 dark:text-[#ededed] placeholder-slate-400 dark:placeholder-[#686868] font-normal tracking-[0.01em]" 
           onFocus={() => setShowSuggestions(true)} 
           onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
         />
@@ -88,23 +88,23 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
         )}
       </div>
 
-      <div className="w-[1px] h-6 bg-slate-200 dark:bg-white/10 shrink-0 mx-1"></div>
+      <div className="w-[1px] h-5 bg-black/10 dark:bg-[rgba(229,229,229,0.16)] shrink-0 mx-1"></div>
 
       <button 
         type="button" 
         onClick={onGps}
         title="Usar mi ubicación actual (GPS)"
-        className={`shrink-0 p-2.5 transition flex items-center justify-center rounded-xl ${
+        className={`shrink-0 w-8 h-8 transition flex items-center justify-center rounded-full ${
           isUsingGps 
-            ? "text-primary drop-shadow-[0_0_8px_rgba(0,219,233,0.5)]" 
-            : "text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/5"
+            ? "bg-slate-900 text-white dark:bg-white dark:text-[#161616]" 
+            : "text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10"
         }`}
       >
-        <i className="fa-solid fa-location-crosshairs text-base"></i>
+        <i className="fa-solid fa-location-crosshairs text-xs"></i>
       </button>
 
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full mt-2 left-0 w-full bg-[#f5f5f7] dark:bg-[#000000] shadow-xl rounded-xl border border-slate-200/50 dark:border-white/10 overflow-hidden z-[500]">
+        <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#161616] dark:backdrop-blur-xl rounded-[18px] border border-black/10 dark:border-[rgba(229,229,229,0.18)] overflow-hidden z-[500]">
           {suggestions.map((s, i) => (
             <button 
               key={i}

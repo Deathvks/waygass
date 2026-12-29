@@ -39,12 +39,12 @@ const rootElement = document.getElementById('root');
 
 
 const applyThemeAndColor = () => {
-  let settings = { theme: 'light', appColor: 'red' };
+  let settings = { theme: 'dark', appColor: 'red' };
   if (localStorage.getItem('waygass_cookie_consent_v2') === 'accepted') {
     const saved = localStorage.getItem('waygas_settings');
     if (saved) {
       try {
-        settings = JSON.parse(saved);
+        settings = { theme: 'dark', appColor: 'red', ...JSON.parse(saved) };
       } catch (e) {}
     }
   }

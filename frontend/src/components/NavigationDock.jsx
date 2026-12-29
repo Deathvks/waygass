@@ -10,25 +10,26 @@ export default function NavigationDock({ activeTab, setActiveTab, isAdmin }) {
 
   return (
     <div 
-      className="flex justify-around items-center h-[52px] px-2 w-[280px] max-w-[calc(100vw-32px)] mx-auto rounded-full bg-white/25 dark:bg-black/40 border border-white/30 dark:border-white/10 shadow-2xl transition-all"
+      className="flex justify-around items-center h-[52px] px-2 w-[280px] max-w-[calc(100vw-32px)] mx-auto rounded-[19px] bg-white/80 dark:bg-[#161616]/90 border border-black/10 dark:border-[rgba(229,229,229,0.2)] transition-all"
       style={{
-        backdropFilter: 'blur(28px) saturate(190%)',
-        WebkitBackdropFilter: 'blur(28px) saturate(190%)'
+        backdropFilter: 'blur(12px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(140%)',
+        boxShadow: 'rgba(255, 255, 255, 0.02) 0px 3px 4.5px, rgba(0, 0, 0, 0.08) 0px 10px 18px'
       }}
     >
       {tabs.map(tab => (
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
-          className={`flex items-center justify-center rounded-full px-3 h-9 transition-all duration-200 shrink-0 active:scale-95 ${
+          className={`flex items-center justify-center rounded-full px-3.5 h-9 transition-all duration-200 shrink-0 active:scale-95 ${
             activeTab === tab.id 
-              ? 'bg-primary/20 text-primary font-bold shadow-sm' 
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616] font-medium' 
+              : 'text-slate-600 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'
           }`}
         >
-          <i className={`${tab.icon} text-base shrink-0`}></i>
+          <i className={`${tab.icon} text-sm shrink-0`}></i>
           {activeTab === tab.id && (
-            <span className="ml-1.5 text-xs font-bold tracking-wide whitespace-nowrap">{tab.label}</span>
+            <span className="ml-1.5 text-[13px] font-medium tracking-[0.01em] whitespace-nowrap">{tab.label}</span>
           )}
         </button>
       ))}

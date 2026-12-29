@@ -196,15 +196,15 @@ export default function Filters({ filters, setFilters }) {
   const customStyles = {
     control: (base, state) => ({
       ...base,
-      backgroundColor: isDark ? '#111' : '#fff',
-      border: state.isFocused ? '2px solid var(--color-primary)' : '2px solid transparent',
-      borderRadius: '0.75rem',
+      backgroundColor: isDark ? '#161616' : '#fff',
+      border: state.isFocused ? `1px solid ${isDark ? 'rgba(229,229,229,0.5)' : '#161616'}` : `1px solid ${isDark ? 'rgba(229,229,229,0.16)' : 'rgba(0,0,0,0.1)'}`,
+      borderRadius: '10px',
       boxShadow: 'none',
       minHeight: '40px',
       fontSize: '0.875rem',
-      fontWeight: 600,
+      fontWeight: 500,
       cursor: 'pointer',
-      color: isDark ? '#fff' : '#0f172a',
+      color: isDark ? '#ededed' : '#161616',
     }),
     placeholder: (base) => ({
       ...base,
@@ -238,9 +238,9 @@ export default function Filters({ filters, setFilters }) {
     menuPortal: base => ({ ...base, zIndex: 9999999 }),
     menu: (base) => ({
       ...base,
-      backgroundColor: isDark ? '#000' : '#fff',
-      borderRadius: '0.75rem',
-      border: 'none',
+      backgroundColor: isDark ? '#161616' : '#fff',
+      borderRadius: '14px',
+      border: `1px solid ${isDark ? 'rgba(229,229,229,0.16)' : 'rgba(0,0,0,0.08)'}`,
       boxShadow: '0 10px 40px -10px rgba(0,0,0,0.3)',
       overflow: 'hidden',
       zIndex: 99999
@@ -283,16 +283,16 @@ export default function Filters({ filters, setFilters }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* SOLID FUEL CONTAINER */}
-      <div className="flex flex-wrap items-center gap-2 bg-black/5 dark:bg-white/5 p-1 rounded-2xl">
+      {/* DIMENSION FUEL PILL BAR */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-black/[0.04] dark:bg-[rgba(22,22,22,0.85)] border border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] p-1 rounded-[20px]">
         {FUELS.map(fuel => (
           <button 
             key={fuel.id}
             onClick={() => handleChange('fuelType', fuel.id)}
-            className={`flex-1 min-w-[100px] text-center px-2 py-2 rounded-xl text-xs sm:text-sm transition-all duration-200 cursor-pointer ${
+            className={`flex-1 min-w-[96px] text-center px-2.5 py-2 rounded-full text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
               fuelType === fuel.id 
-              ? 'font-bold bg-primary text-white shadow-md shadow-primary/20 scale-[1.02]' 
-              : 'font-medium text-slate-500 dark:text-slate-300 hover:bg-black/10 dark:hover:bg-white/10 active:scale-95'
+              ? 'font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616]' 
+              : 'font-normal text-slate-600 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/[0.06]'
             }`}
           >
             {fuel.label}
@@ -305,25 +305,25 @@ export default function Filters({ filters, setFilters }) {
         <button
           type="button"
           onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
-          className={`flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-medium text-[13px] transition-all duration-200 active:scale-[0.98] cursor-pointer border ${
             sortBy === 'realCost'
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-              : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 dark:hover:bg-emerald-500/20 border border-emerald-500/20'
+              ? 'bg-emerald-600 text-white border-transparent dark:bg-white dark:text-[#161616]'
+              : 'bg-transparent text-emerald-700 dark:text-[#ededed] border-emerald-500/30 dark:border-[rgba(229,229,229,0.18)] hover:bg-emerald-500/10 dark:hover:bg-white/[0.07]'
           }`}
           title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
         >
-          <i className="fa-solid fa-route text-xs"></i>
+          <i className="fa-solid fa-route text-[11px]"></i>
           <span className="truncate">Más rentable</span>
         </button>
 
         <button 
           onClick={openModal}
-          className="flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 bg-black/5 dark:bg-white/5 text-slate-800 dark:text-white hover:bg-black/10 dark:hover:bg-white/10 active:scale-[0.98] cursor-pointer"
+          className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-medium text-[13px] transition-all duration-200 bg-transparent dark:bg-transparent text-slate-700 dark:text-[#ededed] border border-black/10 dark:border-[rgba(229,229,229,0.18)] hover:bg-black/5 dark:hover:bg-white/[0.07] active:scale-[0.98] cursor-pointer"
         >
-          <i className="fa-solid fa-sliders text-xs text-slate-500 dark:text-slate-400"></i>
+          <i className="fa-solid fa-sliders text-[11px] text-slate-500 dark:text-[#c2c2c2]"></i>
           <span className="truncate">Filtros</span>
           {selectedBrands.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-primary text-white shadow-sm shadow-primary/30 shrink-0">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
               {selectedBrands.length}
             </span>
           )}
