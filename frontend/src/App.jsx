@@ -1068,6 +1068,7 @@ function App({ initialAuth = false }) {
    await detectProvince(center.lat, center.lng);
  }, []);
  const openSecurity = useCallback(() => setActiveTab('security'), []);
+ const openGarage = useCallback(() => setActiveTab('garage'), []);
  const openSettings = useCallback(() => setSettingsOpen(true), []);
  const openProfile = useCallback(() => setProfileOpen(true), []);
  const openSavingsPro = useCallback(() => setSavingsProOpen(true), []);
@@ -1228,6 +1229,7 @@ function App({ initialAuth = false }) {
           onLogout={() => { setProfileOpen(false); setLogoutOpen(true); }}
           openSub={openSub}
           openSettings={openSettings}
+          openGarage={openGarage}
         />
  </Suspense>
  )}
@@ -1254,7 +1256,7 @@ function App({ initialAuth = false }) {
         <div className="fixed inset-x-0 bottom-0 top-0 z-40 dimension-panel lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-[24px] overflow-hidden">
           <div className="dimension-violet-line" />
           <Suspense fallback={<PanelLoader />}>
-            <GarageView settings={settings} setSettings={setSettings} planTier={planTier} openSub={openSub} />
+            <GarageView settings={settings} setSettings={setSettings} planTier={planTier} openSub={openSub} onClose={() => setActiveTab('list')} />
           </Suspense>
         </div>
       )}
@@ -1277,6 +1279,7 @@ function App({ initialAuth = false }) {
      <Header openSecurity={openSecurity} isPro={isProUser} planTier={planTier}
        openSettings={openSettings} 
        openSub={openSub}
+       openGarage={openGarage}
        user={authUser}
        openProfile={openProfile}
      />

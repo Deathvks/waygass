@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Slider } from 'glisse';
+import { Button, Slider } from 'glisse';
 
 const POPULAR_BRANDS = [
   { id: 'seat', name: 'SEAT', logo: 'https://unpkg.com/simple-icons@11.12.0/icons/seat.svg', models: [{name: 'Ibiza', tank: 40}, {name: 'León', tank: 50}, {name: 'Arona', tank: 40}] },
@@ -49,7 +49,7 @@ function AddManualView({ onBack, onSave }) {
   );
 }
 
-export default function GarageView({ settings, setSettings, planTier = 'free', openSub }) {
+export default function GarageView({ settings, setSettings, planTier = 'free', openSub, onClose }) {
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [mode, setMode] = useState('list'); // 'list', 'add_catalog', 'add_manual', 'edit_manual'
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
@@ -163,6 +163,18 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
             {garage.length} / {maxVehicles} {maxVehicles === 1 ? 'vehículo configurado' : 'vehículos configurados'}.
           </p>
         </div>
+        {onClose && (
+          <Button
+            type="button"
+            variant="glass"
+            size="sm"
+            onClick={onClose}
+            className="!w-8 !h-8 !min-w-0 !p-0 shrink-0"
+            aria-label="Cerrar garaje"
+            title="Volver a la lista"
+            icon={<i className="fa-solid fa-xmark text-xs"></i>}
+          />
+        )}
       </div>
 
       <div className="p-6 space-y-6 flex-1">

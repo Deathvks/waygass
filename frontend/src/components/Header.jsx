@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
 
-export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, user, openProfile, openSecurity }) {
+export default React.memo(function Header({ isPro, planTier = 'free', openSettings, openSub, openGarage, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -117,6 +117,25 @@ export default React.memo(function Header({ isPro, planTier = 'free', openSettin
               <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
                 Navegación WayGass
               </div>
+
+              {openGarage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openGarage();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition text-xs font-bold text-slate-700 dark:text-slate-200 text-left group cursor-pointer"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <i className="fa-solid fa-car text-xs"></i>
+                  </div>
+                  <div>
+                    <div className="leading-tight">Mi Garaje</div>
+                    <div className="text-[10px] text-slate-400 font-normal">Vehículos y tamaño de depósito</div>
+                  </div>
+                </button>
+              )}
 
               <a 
                 href="/gasolineras"

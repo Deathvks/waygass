@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from 'glisse';
 
-export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings }) {
+export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings, openGarage }) {
  if (!isOpen || !user) return null;
 
  const resolvedTier = planTier || (user.subscription === 'fleet' ? 'fleet' : (user.subscription === 'pro' || user.subscription === 'premium' || user.isPro) ? 'pro' : 'free');
@@ -72,6 +72,18 @@ export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout
  </div>
 
  
+        {/* Mi Garaje */}
+        {openGarage && (
+          <button
+            type="button"
+            onClick={() => { onClose(); openGarage(); }}
+            className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
+          >
+            <i className="fa-solid fa-car text-base text-slate-500 dark:text-slate-400"></i>
+            Mi Garaje
+          </button>
+        )}
+
         {/* Ajustes */}
         <button
           onClick={() => { onClose(); openSettings(); }}
