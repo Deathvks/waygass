@@ -122,85 +122,110 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
           style={{ transform: 'translateZ(-24px)', background: '#07080a' }}
         />
 
-        {/* Barra izquierda: Media de la zona */}
+        {/* Barra izquierda: Media de la zona (más cara = más alta) */}
         <div
-          className="absolute bottom-[14px] left-[42px] w-[58px]"
+          className="absolute bottom-[14px] left-[40px] w-[62px]"
           style={{ height: `${avgHeight}px`, transformStyle: 'preserve-3d' }}
         >
+          {/* Cara frontal */}
           <div
-            className="absolute inset-0 rounded-t-[10px] border border-white/15 flex flex-col items-center justify-start pt-2.5"
+            className="absolute inset-0 rounded-t-[4px] border border-white/15 flex flex-col items-center justify-center px-1"
             style={{
               transform: 'translateZ(0px)',
               background: 'linear-gradient(180deg, #2d303b 0%, #14161c 100%)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)'
             }}
           >
-            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/55">Media</span>
+            <span className="font-mono text-[8px] uppercase tracking-[0.06em] text-white/55">Media</span>
             <span className="font-display text-[11px] font-medium text-white/90 tabular-nums mt-0.5">
               {displayAvg.toFixed(3)}€
             </span>
+            <span className="text-[8px] text-white/40 mt-1">
+              {(displayAvg * displayTank).toFixed(0)}€ / dep.
+            </span>
           </div>
+          {/* Cara derecha (grosor real hacia atrás) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 right-0 h-full w-[22px] rounded-tr-[6px]"
+            className="absolute top-0 left-full h-full w-[22px] border border-white/10"
             style={{
-              transformOrigin: 'right center',
-              transform: 'rotateY(-90deg)',
+              transformOrigin: 'left center',
+              transform: 'rotateY(90deg)',
               background: 'linear-gradient(180deg, #1b1d24 0%, #090a0d 100%)'
             }}
           />
+          {/* Tapa superior (cerrada al borde exacto) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-[22px] rounded-t-[8px] border border-white/20"
+            className="absolute bottom-full inset-x-0 h-[22px] border border-white/20"
             style={{
-              transformOrigin: 'top center',
+              transformOrigin: 'bottom center',
               transform: 'rotateX(90deg)',
               background: '#353846'
             }}
           />
         </div>
 
-        {/* Barra derecha: Mejor precio */}
+        {/* Barra derecha: Mínimo con WayGass (más barata = más baja) */}
         <div
-          className="absolute bottom-[14px] right-[42px] w-[58px]"
+          className="absolute bottom-[14px] right-[40px] w-[62px]"
           style={{ height: `${minHeight}px`, transformStyle: 'preserve-3d' }}
         >
+          {/* Cara frontal */}
           <div
-            className="absolute inset-0 rounded-t-[10px] border border-emerald-300/40 flex flex-col items-center justify-start pt-2.5"
+            className="absolute inset-0 rounded-t-[4px] border border-emerald-300/40 flex flex-col items-center justify-center px-1"
             style={{
               transform: 'translateZ(0px)',
               background: 'linear-gradient(180deg, #10b981 0%, #065f46 100%)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)'
             }}
           >
-            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-100/85">Mínimo</span>
+            <span className="font-mono text-[8px] uppercase tracking-[0.06em] text-emerald-100/90">Mínimo</span>
             <span className="font-display text-[11px] font-medium text-white tabular-nums mt-0.5">
               {displayMin.toFixed(3)}€
             </span>
+            <span className="text-[8px] text-emerald-100/80 mt-1">
+              {(displayMin * displayTank).toFixed(0)}€ / dep.
+            </span>
           </div>
+          {/* Cara derecha (grosor real hacia atrás) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 right-0 h-full w-[22px] rounded-tr-[6px]"
+            className="absolute top-0 left-full h-full w-[22px] border border-emerald-300/20"
             style={{
-              transformOrigin: 'right center',
-              transform: 'rotateY(-90deg)',
+              transformOrigin: 'left center',
+              transform: 'rotateY(90deg)',
               background: 'linear-gradient(180deg, #059669 0%, #022c22 100%)'
             }}
           />
+          {/* Tapa superior (cerrada al borde exacto) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-[22px] rounded-t-[8px] border border-emerald-200/45"
+            className="absolute bottom-full inset-x-0 h-[22px] border border-emerald-200/45"
             style={{
-              transformOrigin: 'top center',
+              transformOrigin: 'bottom center',
               transform: 'rotateX(90deg)',
               background: '#34d399'
             }}
           />
         </div>
 
-        {/* Badge 3D flotando sobre la diferencia */}
+        {/* Badge 3D de coste medio sobre barra izquierda */}
         <div
-          className="absolute right-[10px] top-[14px] px-3 py-1.5 rounded-full bg-[#161616]/90 backdrop-blur-md border border-emerald-400/40 flex items-center gap-1.5 whitespace-nowrap"
+          className="absolute left-[14px] top-[8px] px-2.5 py-1 rounded-full bg-white/95 dark:bg-[#161616]/90 border border-black/10 dark:border-white/20 whitespace-nowrap"
+          style={{
+            transform: 'translateZ(26px)',
+            boxShadow: '0 8px 20px rgba(0,0,0,0.16)'
+          }}
+        >
+          <span className="font-mono text-[10px] font-medium text-slate-600 dark:text-[#c2c2c2] tabular-nums">
+            {displayTank} L sin comparar
+          </span>
+        </div>
+
+        {/* Badge 3D de ahorro real flotando sobre la barra verde (Mínimo) */}
+        <div
+          className="absolute right-[6px] top-[12px] px-3 py-1.5 rounded-full bg-[#161616]/90 backdrop-blur-md border border-emerald-400/45 flex items-center gap-1.5 whitespace-nowrap"
           style={{
             transform: 'translateZ(34px)',
             boxShadow: '0 10px 24px rgba(0,0,0,0.35)'
@@ -208,21 +233,10 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
           <span className="font-display text-[12px] font-medium text-white tabular-nums">
-            +{perTank.toFixed(2).replace('.', ',')} €
+            Ahorras {perTank.toFixed(2).replace('.', ',')}€
           </span>
-          <span className="text-[10px] text-white/55">/ depósito</span>
-        </div>
-
-        {/* Pill anual flotante izquierda */}
-        <div
-          className="absolute left-[4px] top-[18px] px-2.5 py-1 rounded-full bg-white/95 dark:bg-[#161616]/90 border border-black/10 dark:border-white/20 whitespace-nowrap"
-          style={{
-            transform: 'translateZ(26px)',
-            boxShadow: '0 8px 20px rgba(0,0,0,0.2)'
-          }}
-        >
-          <span className="font-mono text-[10px] font-medium text-slate-900 dark:text-[#ededed] tabular-nums">
-            ~{Math.round(perYear)} €/año
+          <span className="text-[10px] text-emerald-300/90 tabular-nums">
+            · ~{Math.round(perYear)}€/año
           </span>
         </div>
       </div>
