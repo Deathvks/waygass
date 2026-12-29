@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, startTransition } from 'react';
 import axios from 'axios';
+import { SegmentedControl } from 'glisse';
 import SEOHead from './SEOHead.jsx';
 import WayGassLogo from './WayGassLogo';
 import ProvinceMapCta3D from './ProvinceMapCta3D';
@@ -11,6 +12,16 @@ const FUELS = [
   { id: 'g98', label: 'Gasolina 98', key: 'Precio Gasolina 98 E5', icon: 'fa-solid fa-gauge-high' },
   { id: 'glp', label: 'GLP', key: 'Precio Gases licuados del petróleo', icon: 'fa-solid fa-fire-flame-simple' }
 ];
+
+const FUEL_ITEMS = FUELS.map((f) => ({
+  value: f.id,
+  label: (
+    <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] whitespace-nowrap">
+      <i className={`${f.icon} text-[11px]`}></i>
+      <span>{f.label}</span>
+    </span>
+  )
+}));
 
 export default function ProvincePage({ slug }) {
   const province = useMemo(() => getProvinceBySlug(slug), [slug]);
@@ -231,22 +242,20 @@ export default function ProvincePage({ slug }) {
           </p>
         </div>
 
-        {/* FUEL SELECTOR TABS */}
-        <div className="flex flex-wrap gap-2 mb-8 bg-slate-200/60 dark:bg-white/5 p-1.5 rounded-2xl w-fit">
-          {FUELS.map(f => (
-            <button
-              key={f.id}
-              onClick={() => setFuelType(f.id)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                fuelType === f.id
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm scale-102'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <i className={`${f.icon} text-primary`}></i>
-              <span>{f.label}</span>
-            </button>
-          ))}
+        {/* FUEL SELECTOR TABS (Glisse liquid glass + startTransition for 120 FPS) */}
+        <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 mb-8 overflow-x-auto sm:overflow-visible no-scrollbar -mx-2 px-2 py-4 -my-3 flex">
+          <SegmentedControl
+            size="md"
+            className="shrink-0"
+            style={{ '--lg-tab-width': '116px' }}
+            value={fuelType}
+            onValueChange={(val) => {
+              startTransition(() => {
+                setFuelType(val);
+              });
+            }}
+            items={FUEL_ITEMS}
+          />
         </div>
 
         {/* STATS OVERVIEW CARDS */}

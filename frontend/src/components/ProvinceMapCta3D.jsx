@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export default function ProvinceMapCta3D({
+export default React.memo(function ProvinceMapCta3D({
   provinceId,
   provinceName,
   totalCount,
@@ -267,4 +267,4 @@ export default function ProvinceMapCta3D({
       </div>
     </div>
   );
-}
+});
