@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Slider } from 'glisse';
+import GarageCar3D from './GarageCar3D';
 
 const POPULAR_BRANDS = [
   { id: 'seat', name: 'SEAT', logo: 'https://unpkg.com/simple-icons@11.12.0/icons/seat.svg', models: [{name: 'Ibiza', tank: 40}, {name: 'León', tank: 50}, {name: 'Arona', tank: 40}] },
@@ -10,16 +11,26 @@ const POPULAR_BRANDS = [
   { id: 'dacia', name: 'Dacia', logo: 'https://unpkg.com/simple-icons@11.12.0/icons/dacia.svg', models: [{name: 'Sandero', tank: 50}, {name: 'Duster', tank: 50}] },
 ];
 
-function AddManualView({ onBack, onSave }) {
+function AddManualView({ onBack, onSave, planTier, garageCount, maxVehicles }) {
   const [tank, setTank] = useState(50);
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3 px-1 mb-2">
+    <div className="space-y-5">
+      <div className="flex items-center gap-3 px-1 mb-1">
         <button onClick={onBack} className="p-1 text-slate-400 hover:text-primary transition">
           <i className="fa-solid fa-chevron-left text-sm"></i>
         </button>
         <h4 className="text-sm font-bold text-slate-900 dark:text-white">Ajuste Manual</h4>
       </div>
+
+      <GarageCar3D
+        carName={`Personalizado (${tank}L)`}
+        tankSize={tank}
+        consumption={6.5}
+        planTier={planTier}
+        garageCount={garageCount}
+        maxVehicles={maxVehicles}
+        activeIndex={garageCount}
+      />
 
       <div className="bg-white dark:bg-[rgba(212,212,212,0.06)] border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] p-5 rounded-[24px]">
         <div className="flex justify-between items-end mb-4">
@@ -62,6 +73,7 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
   useEffect(() => {
     if (activeGarageId) {
       const activeCar = garage.find(c => c.id === activeGarageId);
+  const activeIndex = activeCar ? garage.findIndex(c => c.id === activeCar.id) : 0;
       if (activeCar && (activeCar.name !== settings.vehicleName || activeCar.tankSize !== settings.tankSize)) {
         setSettings(prev => ({
           ...prev,
@@ -157,6 +169,7 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
   };
 
   const activeCar = garage.find(c => c.id === activeGarageId);
+  const activeIndex = activeCar ? garage.findIndex(c => c.id === activeCar.id) : 0;
 
   return (
     <div className="flex flex-col h-full w-full overflow-y-auto no-scrollbar pb-24">
@@ -191,6 +204,20 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
         {/* VIEW: LIST GARAGE */}
         {mode === 'list' && (
           <>
+            <GarageCar3D
+              carName={activeCar?.name}
+              tankSize={activeCar?.tankSize || 50}
+              consumption={Number(activeCar?.consumption) > 0 ? Number(activeCar.consumption) : 6.5}
+              planTier={planTier}
+              garageCount={garage.length}
+              maxVehicles={maxVehicles}
+              activeIndex={activeIndex}
+              isEmpty={garage.length === 0}
+              onEditClick={activeCar ? () => setMode('edit_manual') : undefined}
+              onAddClick={() => setMode('add_catalog')}
+              onUpgradeClick={openSub ? () => openSub('pro') : undefined}
+            />
+
             {garage.length > 0 ? (
               <div className="space-y-4">
                 <h4 className="text-[12px] font-medium uppercase tracking-[0.06em] text-slate-500 dark:text-[#686868] px-1">Tus Vehículos</h4>
@@ -330,18 +357,35 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
 
         {/* VIEW: ADD MANUAL */}
         {mode === 'add_manual' && (
-          <AddManualView onBack={() => setMode('add_catalog')} onSave={handleAddManual} />
+          <AddManualView
+            onBack={() => setMode('add_catalog')}
+            onSave={handleAddManual}
+            planTier={planTier}
+            garageCount={garage.length}
+            maxVehicles={maxVehicles}
+          />
         )}
 
         {/* VIEW: EDIT MANUAL */}
         {mode === 'edit_manual' && activeCar && (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 px-1 mb-2">
+          <div className="space-y-5">
+            <div className="flex items-center gap-3 px-1 mb-1">
               <button onClick={() => setMode('list')} className="p-1 text-slate-400 hover:text-primary transition">
                 <i className="fa-solid fa-chevron-left text-sm"></i>
               </button>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">Ajustar {activeCar.name}</h4>
             </div>
+
+            <GarageCar3D
+              carName={activeCar.name}
+              tankSize={activeCar.tankSize}
+              consumption={Number(activeCar.consumption) > 0 ? Number(activeCar.consumption) : 6.5}
+              planTier={planTier}
+              garageCount={garage.length}
+              maxVehicles={maxVehicles}
+              activeIndex={activeIndex}
+              onUpgradeClick={openSub ? () => openSub('pro') : undefined}
+            />
 
             <div className="bg-white dark:bg-[rgba(212,212,212,0.06)] border border-black/[0.08] dark:border-[rgba(229,229,229,0.14)] p-5 rounded-[24px]">
               <div className="flex justify-between items-end mb-4">
