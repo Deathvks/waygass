@@ -48,18 +48,21 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
       </div>
 
       {/* Derecha: Acciones Compactas y Menú */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         {/* Botón PRO destacado solo si no es PRO */}
         {!isPro && (
-          <button 
+          <Button
             type="button"
+            variant="glass"
+            size="sm"
+            tint="#d97706"
             onClick={openSub}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400/15 to-yellow-400/15 hover:from-amber-400/25 hover:to-yellow-400/25 text-amber-700 dark:text-amber-400 border border-amber-400/30 text-[11px] font-black transition-all hover:scale-105 shadow-sm cursor-pointer"
+            className="!h-8 !px-2.5 !text-[11px] !font-semibold !gap-1 shrink-0"
             title="Hazte PRO"
           >
             <i className="fa-solid fa-crown text-[9px] text-amber-500"></i>
-            <span>PRO</span>
-          </button>
+            <span className="text-amber-700 dark:text-amber-400">PRO</span>
+          </Button>
         )}
 
         {/* Perfil de Usuario */}
@@ -79,30 +82,30 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
         />
 
         {/* Ajustes de la App */}
-        <button 
+        <Button
           type="button"
-          onClick={openSettings} 
-          className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent dark:border-white/[0.08] dark:bg-white/[0.04] text-slate-600 dark:text-[#d4d4d8] hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/[0.09] transition cursor-pointer shrink-0"
+          variant="glass"
+          size="sm"
+          onClick={openSettings}
+          className="!w-8 !h-8 !min-w-0 !p-0 shrink-0"
+          aria-label="Ajustes de la aplicación"
           title="Ajustes de la aplicación"
-        >
-          <i className="fa-solid fa-gear text-xs"></i>
-        </button>
+          icon={<i className="fa-solid fa-gear text-xs"></i>}
+        />
 
         {/* Menú Desplegable con Provincias, Blog y Enlaces */}
         <div className="relative" ref={menuRef}>
-          <button 
+          <Button
             type="button"
-            onClick={() => setMenuOpen(!menuOpen)} 
-            className={`w-8 h-8 rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${
-              menuOpen 
-                ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#14151a]' 
-                : 'border-transparent dark:border-white/[0.08] dark:bg-white/[0.04] text-slate-600 dark:text-[#d4d4d8] hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/[0.09]'
-            }`}
+            variant={menuOpen ? 'filled' : 'glass'}
+            size="sm"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="!w-8 !h-8 !min-w-0 !p-0 shrink-0"
+            aria-label="Más opciones y navegación"
             title="Más opciones y navegación"
             aria-expanded={menuOpen}
-          >
-            <i className="fa-solid fa-ellipsis-vertical text-xs"></i>
-          </button>
+            icon={<i className="fa-solid fa-ellipsis-vertical text-xs"></i>}
+          />
 
           {/* Popover desplegable con estilo limpio */}
           {menuOpen && (
