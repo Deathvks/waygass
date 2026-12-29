@@ -95,6 +95,10 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
   }, [provinces]);
 
   const [activeProv, setActiveProv] = useState(initialProvince);
+  const svgTopRef = useRef(null);
+  const isTouchRef = useRef(
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+  );
 
   // When searching in the directory, focus the first matching province automatically
   useEffect(() => {
@@ -137,10 +141,9 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
       const tgt = targetRef.current;
       const cur = currentRef.current;
 
-      // Very gentle idle float; settles still on hover so clicking small pins is effortless
-      const idleRx = reduced ? 2.5 : 2.5 + Math.sin(t * 0.55) * 1.4;
-      const idleRy = reduced ? -2.5 : -2.5 + Math.cos(t * 0.42) * 3.0;
-      const idleTy = reduced ? 0 : Math.sin(t * 0.9) * 2.5;
+      const idleRx = reduced || isTouchRef.current ? 0 : 2.5 + Math.sin(t * 0.55) * 1.4;
+      const idleRy = reduced || isTouchRef.current ? 0 : -2.5 + Math.cos(t * 0.42) * 3.0;
+      const idleTy = reduced || isTouchRef.current ? 0 : Math.sin(t * 0.9) * 2.5;
 
       const goalRx = tgt.active ? tgt.rx : idleRx;
       const goalRy = tgt.active ? tgt.ry : idleRy;
@@ -197,6 +200,7 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
   }, []);
 
   const handleMove = (clientX, clientY) => {
+    if (isTouchRef.current) return;
     const el = wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -219,6 +223,35 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
   const goToProvince = (slug) => {
     if (window.spaNavigate) window.spaNavigate(`/gasolineras/${slug}`);
     else window.location.href = `/gasolineras/${slug}`;
+  };
+
+  // Nearest-province lookup on tap so fingers never miss tiny islands/provinces
+  const handleMapClick = (e) => {
+    const svg = svgTopRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const sx = ((e.clientX - rect.left) / rect.width) * 286;
+    const sy = ((e.clientY - rect.top) / rect.height) * 184;
+
+    let closest = null;
+    let minD = Infinity;
+    for (const p of provinces) {
+      const d = Math.hypot(p.x - sx, p.y - sy);
+      if (d < minD) {
+        minD = d;
+        closest = p;
+      }
+    }
+    if (!closest || minD > 26) return;
+
+    if (isTouchRef.current) {
+      // First tap selects and previews; second tap on the same province opens it
+      if (activeProv?.slug === closest.slug) goToProvince(closest.slug);
+      else setActiveProv(closest);
+    } else {
+      goToProvince(closest.slug);
+    }
   };
 
   // Neighbor links radiate dynamically from the currently active province (neutral, not Madrid-centric)
@@ -256,7 +289,7 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
       {/* 3D Extruded Obsidian Atlas Card */}
       <div
         ref={cardRef}
-        className="relative w-full h-[300px] sm:h-[316px] will-change-transform"
+        className="relative w-full h-[256px] sm:h-[316px] will-change-transform"
         style={{
           transformStyle: 'preserve-3d',
           transform: 'perspective(1050px) rotateX(3deg) rotateY(-3deg)',
@@ -339,7 +372,7 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
           {/* 3D Extruded Real Natural Earth Map — aligned flat with card plane for accurate clicking */}
           <div className="relative flex-1 flex items-center justify-center my-1" style={{ transformStyle: 'preserve-3d' }}>
             <div
-              className="relative w-full max-w-[338px] h-[204px]"
+              className="relative w-full max-w-[300px] sm:max-w-[338px] h-[168px] sm:h-[204px]"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: 'translateZ(14px)',
@@ -355,8 +388,10 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
                 return (
                   <svg
                     key={z}
+                    ref={isTop ? svgTopRef : undefined}
+                    onClick={isTop ? handleMapClick : undefined}
                     viewBox="0 0 286 184"
-                    className={`absolute inset-0 w-full h-full overflow-visible ${isTop ? 'pointer-events-auto' : 'pointer-events-none'}`}
+                    className={`absolute inset-0 w-full h-full overflow-visible ${isTop ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'}`}
                     style={{ transform: `translateZ(${z}px)` }}
                   >
                     {isTop && (
@@ -449,8 +484,7 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
                         return (
                           <g
                             key={prov.slug}
-                            onMouseEnter={() => setActiveProv(prov)}
-                            onClick={() => goToProvince(prov.slug)}
+                            onMouseEnter={() => { if (!isTouchRef.current) setActiveProv(prov); }}
                             className="cursor-pointer"
                           >
                             {isActive && (
@@ -505,7 +539,7 @@ export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false })
             <button
               type="button"
               onClick={() => activeProv && goToProvince(activeProv.slug)}
-              className="px-3 py-1 rounded-full text-[10.5px] font-medium bg-white text-[#111217] hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+              className="px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] font-medium bg-white text-[#111217] hover:opacity-90 active:scale-95 transition-all shrink-0 cursor-pointer"
             >
               Ver →
             </button>

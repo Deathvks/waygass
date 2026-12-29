@@ -71,7 +71,7 @@ export default function ProvincesDirectory() {
           <span className="text-slate-900 dark:text-white font-bold">Gasolineras por Provincia</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center mb-8 sm:mb-12">
           <div className="lg:col-span-7 text-center lg:text-left space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-wider border border-primary/20">
               <i className="fa-solid fa-location-crosshairs"></i>
