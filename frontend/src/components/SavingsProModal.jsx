@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { Glass } from 'glisse';
 
 function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
   const wrapRef = useRef(null);
@@ -265,7 +264,7 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
   return (
     <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="w-full sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-        <Glass variant="regular" className="rounded-t-[30px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative bg-white/90 dark:bg-[#161616]/90 border border-black/10 dark:border-[rgba(229,229,229,0.16)]">
+        <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#161616]/95 text-slate-900 dark:text-[#ededed] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-[rgba(229,229,229,0.16)]">
           <div className="dimension-violet-line absolute top-0 inset-x-0" />
           <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
 
@@ -332,7 +331,7 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
               Ahora no
             </button>
           </div>
-        </Glass>
+        </div>
       </div>
     </div>
   );
