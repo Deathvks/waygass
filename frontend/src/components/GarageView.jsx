@@ -49,11 +49,12 @@ function AddManualView({ onBack, onSave }) {
   );
 }
 
-export default function GarageView({ settings, setSettings }) {
+export default function GarageView({ settings, setSettings, planTier = 'free', openSub }) {
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [mode, setMode] = useState('list'); // 'list', 'add_catalog', 'add_manual', 'edit_manual'
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-  
+
+  const maxVehicles = planTier === 'fleet' ? 10 : planTier === 'pro' ? 3 : 1;
   const garage = settings.garage || [];
   const activeGarageId = settings.activeGarageId || (garage.length > 0 ? garage[0].id : null);
 
@@ -84,6 +85,12 @@ export default function GarageView({ settings, setSettings }) {
   }, []);
 
   const handleSelectModel = (brandName, model) => {
+    if (garage.length >= maxVehicles) {
+      setSelectedBrand(null);
+      setMode('list');
+      if (openSub) openSub(planTier === 'free' ? 'pro' : 'fleet');
+      return;
+    }
     const newCar = {
       id: Date.now().toString(),
       name: `${brandName} ${model.name}`,
@@ -100,6 +107,11 @@ export default function GarageView({ settings, setSettings }) {
   };
 
   const handleAddManual = (val) => {
+    if (garage.length >= maxVehicles) {
+      setMode('list');
+      if (openSub) openSub(planTier === 'free' ? 'pro' : 'fleet');
+      return;
+    }
     const newCar = {
       id: Date.now().toString(),
       name: `Personalizado (${val}L)`,
@@ -148,7 +160,7 @@ export default function GarageView({ settings, setSettings }) {
         <div>
           <h2 className="font-display text-2xl font-medium tracking-[-0.025em] text-slate-900 dark:text-[#ededed]">Mi Garaje</h2>
           <p className="text-[13px] font-normal text-slate-500 dark:text-[#c2c2c2] mt-1">
-            {garage.length} / 3 vehículos configurados.
+            {garage.length} / {maxVehicles} {maxVehicles === 1 ? 'vehículo configurado' : 'vehículos configurados'}.
           </p>
         </div>
       </div>
@@ -205,13 +217,25 @@ export default function GarageView({ settings, setSettings }) {
                   ))}
                 </div>
 
-                {garage.length < 3 && (
+                {garage.length < maxVehicles ? (
                   <button 
                     onClick={() => setMode('add_catalog')}
                     className="w-full py-4 mt-2 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-bold text-sm hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
                   >
                     <i className="fa-solid fa-plus text-sm"></i>
                     Añadir otro vehículo
+                  </button>
+                ) : maxVehicles < 10 && (
+                  <button 
+                    type="button"
+                    onClick={() => openSub && openSub(planTier === 'free' ? 'pro' : 'fleet')}
+                    className="w-full py-4 mt-2 rounded-2xl border border-dashed border-indigo-400/40 dark:border-indigo-400/30 bg-indigo-500/[0.04] dark:bg-indigo-400/[0.06] text-slate-700 dark:text-[#e4e4e7] font-medium text-sm hover:border-indigo-400 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <i className="fa-solid fa-lock text-xs text-indigo-500 dark:text-indigo-300"></i>
+                    <span>{planTier === 'free' ? 'Añadir hasta 3 vehículos' : 'Añadir hasta 10 vehículos'}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 border border-indigo-500/25">
+                      {planTier === 'free' ? 'PRO' : 'FLOTA'}
+                    </span>
                   </button>
                 )}
               </div>

@@ -331,9 +331,17 @@ function App({ initialAuth = false }) {
  
  const [isSettingsOpen, setSettingsOpen] = useState(false);
  const [isSubOpen, setSubOpen] = useState(false);
+ const [subInitialPlan, setSubInitialPlan] = useState('pro');
  const [isSavingsProOpen, setSavingsProOpen] = useState(false);
  const [isLogoutOpen, setLogoutOpen] = useState(false);
  const [isProfileOpen, setProfileOpen] = useState(false);
+
+ const planTier = authUser?.subscription === 'fleet'
+   ? 'fleet'
+   : (authUser?.subscription === 'pro' || authUser?.subscription === 'premium' || authUser?.isPro === true)
+     ? 'pro'
+     : 'free';
+ const isProUser = planTier === 'pro' || planTier === 'fleet';
  
  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('waygas_activeTab') || 'list');
  const [previewDismissed, setPreviewDismissed] = useState(false);
@@ -369,9 +377,21 @@ function App({ initialAuth = false }) {
  }
  };
 
+  const openSub = useCallback((plan = 'pro') => {
+    setSubInitialPlan(typeof plan === 'string' ? plan : 'pro');
+    setSubOpen(true);
+  }, []);
+
   const toggleFavorite = useCallback(async (stationId) => {
     if (!authToken) {
       toast.error("Inicia sesión desde tu perfil para guardar favoritos.");
+      return;
+    }
+    const sid = stationId.toString();
+    const alreadyFav = favoriteIds.includes(sid);
+    if (!alreadyFav && !isProUser && favoriteIds.length >= 3) {
+      toast.info("Con el plan Gratis puedes guardar hasta 3 favoritas. Pásate a Pro para favoritas ilimitadas.");
+      openSub('pro');
       return;
     }
     try {
@@ -379,18 +399,23 @@ function App({ initialAuth = false }) {
         headers: { Authorization: `Bearer ${authToken}` }
       });
       if (res.data.action === 'added') {
-        setFavoriteIds(prev => [...prev, stationId.toString()]);
+        setFavoriteIds(prev => (prev.includes(sid) ? prev : [...prev, sid]));
         toast.success("Gasolinera añadida a favoritos");
       } else {
-        setFavoriteIds(prev => prev.filter(id => id !== stationId.toString()));
+        setFavoriteIds(prev => prev.filter(id => id !== sid));
         toast.success("Gasolinera eliminada de favoritos");
       }
     } catch (e) {
       console.error(e);
+      if (e.response?.status === 403 && e.response?.data?.code === 'PRO_REQUIRED') {
+        toast.info(e.response.data.error || "Función disponible con WayGass Pro.");
+        openSub('pro');
+        return;
+      }
       const errorMsg = e.response?.data?.error || e.message || "Error de red al guardar.";
       toast.error(e.response?.status === 401 ? "Sesión expirada. Vuelve a iniciar sesión." : errorMsg);
     }
-  }, [authToken]);
+  }, [authToken, favoriteIds, isProUser, openSub]);
 
  // Cargar Perfil (antes fetchSettings)
  const fetchProfile = async () => {
@@ -880,8 +905,8 @@ function App({ initialAuth = false }) {
 
  const userLat = userLocation.lat;
  const userLng = userLocation.lng;
- const applyWaylet = Boolean(settings.isPro && settings.cardWaylet);
- const applyCepsa = Boolean(settings.isPro && settings.cardCepsa);
+ const applyWaylet = Boolean(isProUser && settings.cardWaylet);
+ const applyCepsa = Boolean(isProUser && settings.cardCepsa);
 
  let minP = Infinity;
  let processed = [];
@@ -998,7 +1023,7 @@ function App({ initialAuth = false }) {
  else if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
  return processed;
- }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, settings.isPro, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
+ }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
 
  const deferredMapStations = useDeferredValue(processedStations);
 
@@ -1044,9 +1069,17 @@ function App({ initialAuth = false }) {
  }, []);
  const openSecurity = useCallback(() => setActiveTab('security'), []);
  const openSettings = useCallback(() => setSettingsOpen(true), []);
- const openSub = useCallback(() => setSubOpen(true), []);
  const openProfile = useCallback(() => setProfileOpen(true), []);
  const openSavingsPro = useCallback(() => setSavingsProOpen(true), []);
+
+ const handleSelfSubscriptionChange = useCallback((nextSub) => {
+   setAuthUser(prev => {
+     if (!prev) return prev;
+     const updated = { ...prev, subscription: nextSub, isPro: nextSub === 'pro' || nextSub === 'fleet' };
+     try { localStorage.setItem('waygas_user', JSON.stringify(updated)); } catch (_) {}
+     return updated;
+   });
+ }, []);
 
  const activeFuelLabel = FUELS.find(f => f.id === filters.fuelType)?.label || 'Carburante';
  const bestStation = useMemo(() => {
@@ -1150,14 +1183,28 @@ function App({ initialAuth = false }) {
 
  {isSettingsOpen && (
  <Suspense fallback={null}>
- <SettingsModal isOpen={true} settings={settings} setSettings={setSettings} onSave={saveSettings} onClose={() => setSettingsOpen(false)} onLogout={() => setLogoutOpen(true)} user={authUser} openCookies={() => window.dispatchEvent(new Event('openCookiesBanner'))} />
+ <SettingsModal
+   isOpen={true}
+   settings={settings}
+   setSettings={setSettings}
+   onSave={saveSettings}
+   onClose={() => setSettingsOpen(false)}
+   onLogout={() => setLogoutOpen(true)}
+   openSub={openSub}
+   user={authUser}
+   planTier={planTier}
+   onSelfSubscriptionChange={handleSelfSubscriptionChange}
+   openCookies={() => window.dispatchEvent(new Event('openCookiesBanner'))}
+ />
  </Suspense>
  )}
  {isSubOpen && (
  <Suspense fallback={null}>
  <SubscriptionModal isOpen={true} 
  onClose={() => setSubOpen(false)} 
- isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'}
+ isPro={isProUser}
+ currentPlan={planTier}
+ initialPlan={subInitialPlan}
  />
  </Suspense>
  )}
@@ -1168,7 +1215,7 @@ function App({ initialAuth = false }) {
  onClose={() => setSavingsProOpen(false)}
  stats={stats}
  tankSize={settings.tankSize}
- onOpenPro={() => setSubOpen(true)}
+ onOpenPro={() => openSub('pro')}
  />
  </Suspense>
  )}
@@ -1206,7 +1253,7 @@ function App({ initialAuth = false }) {
         <div className="fixed inset-x-0 bottom-0 top-0 z-40 dimension-panel lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[420px] xl:w-[460px] lg:rounded-[24px] overflow-hidden">
           <div className="dimension-violet-line" />
           <Suspense fallback={<PanelLoader />}>
-            <GarageView settings={settings} setSettings={setSettings} />
+            <GarageView settings={settings} setSettings={setSettings} planTier={planTier} openSub={openSub} />
           </Suspense>
         </div>
       )}
@@ -1226,7 +1273,7 @@ function App({ initialAuth = false }) {
      className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.07]"
      style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
    >
-     <Header openSecurity={openSecurity} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
+     <Header openSecurity={openSecurity} isPro={isProUser} 
        openSettings={openSettings} 
        openSub={openSub}
        user={authUser}
@@ -1245,10 +1292,10 @@ function App({ initialAuth = false }) {
    stats={stats}
    tankSize={settings.tankSize}
    refuelAmount={settings.refuelAmount || 20}
-   isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'}
+   isPro={isProUser}
    onSavingsClick={openSavingsPro}
  />
- <Filters filters={filters} setFilters={setFilters} />
+ <Filters filters={filters} setFilters={setFilters} isPro={isProUser} openSub={openSub} />
  <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 flex justify-center">
  <SegmentedControl
    style={{ '--lg-tab-width': '140px' }}
@@ -1281,7 +1328,8 @@ function App({ initialAuth = false }) {
  onToggleFavorite={toggleFavorite}
  selectedStationId={selectedStationId}
  onSelectStation={handleListSelectStation}
-   
+ isPro={isProUser}
+ openSub={openSub}
  lastUpdate={lastUpdate}
  dataSource={dataSource}
  />

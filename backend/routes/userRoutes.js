@@ -142,6 +142,16 @@ router.get('/favorites', verifyToken, async (req, res) => {
   }
 });
 
+const getUserPlanTier = (user) => {
+  const sub = String(user?.subscription || '').toLowerCase();
+  if (sub === 'fleet') return 'fleet';
+  if (sub === 'pro' || sub === 'premium' || user?.isPro === true) return 'pro';
+  return 'free';
+};
+
+const FREE_MAX_FAVORITES = 3;
+const PLAN_MAX_VEHICLES = { free: 1, pro: 3, fleet: 10 };
+
 // Añadir/Quitar favorito
 router.post('/favorites/toggle', verifyToken, async (req, res) => {
   try {
@@ -161,6 +171,18 @@ router.post('/favorites/toggle', verifyToken, async (req, res) => {
       if (deleted > 0) {
         res.json({ action: 'removed', stationId: sid });
       } else {
+        const currentUser = await User.findByPk(uid, { attributes: ['id', 'subscription', 'isPro'] });
+        const planTier = getUserPlanTier(currentUser);
+        if (planTier === 'free') {
+          const favCount = await Favorite.count({ where: { userId: uid } });
+          if (favCount >= FREE_MAX_FAVORITES) {
+            return res.status(403).json({
+              code: 'PRO_REQUIRED',
+              limit: FREE_MAX_FAVORITES,
+              error: `Con el plan Gratis puedes guardar hasta ${FREE_MAX_FAVORITES} favoritas. Pásate a Pro para favoritas ilimitadas.`
+            });
+          }
+        }
         try {
           await Favorite.create({ userId: uid, stationId: sid });
           res.json({ action: 'added', stationId: sid });
@@ -270,6 +292,15 @@ router.put('/settings', verifyToken, async (req, res) => {
       return res.status(400).json({ error: 'Cuerpo de la petición inválido.' });
     }
 
+    const currentUser = await User.findByPk(req.user.id, {
+      attributes: ['id', 'subscription', 'isPro', 'garage']
+    });
+    if (!currentUser) {
+      return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+    const planTier = getUserPlanTier(currentUser);
+    const maxVehiclesForPlan = PLAN_MAX_VEHICLES[planTier] || 1;
+
     // VULNERABILIDAD CORREGIDA: Solo permitimos actualizar campos específicos (Whitelisting)
     // y validamos estrictamente tipo, rango y tamaño de cada campo.
     const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, refuelAmount, gpsApp, cardWaylet, cardCepsa } = req.body;
@@ -297,6 +328,23 @@ router.put('/settings', verifyToken, async (req, res) => {
       const garageResult = validateGarage(garage);
       if (garageResult.error) {
         return res.status(400).json({ error: garageResult.error });
+      }
+      if (garageResult.value) {
+        const nextList = JSON.parse(garageResult.value);
+        let prevCount = 0;
+        try {
+          const prevParsed = currentUser.garage ? JSON.parse(currentUser.garage) : [];
+          if (Array.isArray(prevParsed)) prevCount = prevParsed.length;
+        } catch (_) {}
+        if (nextList.length > maxVehiclesForPlan && nextList.length > prevCount) {
+          return res.status(403).json({
+            code: 'PRO_REQUIRED',
+            requiredPlan: planTier === 'free' ? 'pro' : 'fleet',
+            error: planTier === 'free'
+              ? 'El plan Gratis permite 1 vehículo. Pásate a Pro para guardar hasta 3.'
+              : 'El plan Pro permite hasta 3 vehículos. Pásate a Flota para guardar hasta 10.'
+          });
+        }
       }
       updateData.garage = garageResult.value;
     }
@@ -355,14 +403,14 @@ router.put('/settings', verifyToken, async (req, res) => {
       if (typeof cardWaylet !== 'boolean') {
         return res.status(400).json({ error: 'cardWaylet debe ser booleano.' });
       }
-      updateData.cardWaylet = cardWaylet;
+      updateData.cardWaylet = planTier === 'free' ? false : cardWaylet;
     }
 
     if (cardCepsa !== undefined) {
       if (typeof cardCepsa !== 'boolean') {
         return res.status(400).json({ error: 'cardCepsa debe ser booleano.' });
       }
-      updateData.cardCepsa = cardCepsa;
+      updateData.cardCepsa = planTier === 'free' ? false : cardCepsa;
     }
 
     if (Object.keys(updateData).length > 0) {

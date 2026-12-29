@@ -35,7 +35,7 @@ export const BRAND_OPTIONS = [
   { value: 'Otras', label: 'Otras marcas independientes' }
 ];
 
-export default React.memo(function Filters({ filters, setFilters }) {
+export default React.memo(function Filters({ filters, setFilters, isPro = false, openSub }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -577,7 +577,64 @@ export default React.memo(function Filters({ filters, setFilters }) {
               </div>
             </div>
             
-            <div className="mt-4 pt-4 border-t border-black/10 dark:border-white/10">
+            <div className="mt-4 pt-4 border-t border-black/10 dark:border-white/10 flex flex-col gap-3">
+               {/* Filtro por Servicios (PRO) */}
+               <div className="bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] px-4 py-3 rounded-[20px]">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <div className="flex flex-col">
+                      <span className="font-medium text-slate-900 dark:text-[#f4f4f5] text-sm flex items-center gap-2">
+                        <span>Servicios de estación</span>
+                        {!isPro && (
+                          <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1">
+                            <i className="fa-solid fa-lock text-[7px]"></i>
+                            PRO
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-[#8e8f98]">
+                        {isPro ? 'Filtra estaciones por servicios disponibles' : 'Filtra gasolineras con lavado, agua y aire o tienda'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'lavado', label: 'Lavado', icon: 'fa-soap' },
+                      { id: 'aguaAire', label: 'Agua y aire', icon: 'fa-wind' },
+                      { id: 'tienda', label: 'Tienda', icon: 'fa-store' },
+                      { id: 'cafeteria', label: 'Cafetería', icon: 'fa-mug-hot' }
+                    ].map((srv) => {
+                      const activeServices = Array.isArray(filters.services) ? filters.services : [];
+                      const isActive = isPro && activeServices.includes(srv.id);
+                      return (
+                        <button
+                          key={srv.id}
+                          type="button"
+                          onClick={() => {
+                            if (!isPro) {
+                              closeModal();
+                              if (openSub) openSub('pro');
+                              return;
+                            }
+                            const next = isActive
+                              ? activeServices.filter((x) => x !== srv.id)
+                              : [...activeServices, srv.id];
+                            handleChange('services', next);
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#14151a]'
+                              : 'bg-white/70 dark:bg-[#1b1c22] text-slate-600 dark:text-[#d4d4d8] border-black/[0.08] dark:border-white/[0.1] hover:border-black/20 dark:hover:border-white/25'
+                          }`}
+                        >
+                          <i className={`fa-solid ${srv.icon} text-[10px]`}></i>
+                          <span>{srv.label}</span>
+                          {!isPro && <i className="fa-solid fa-lock text-[8px] opacity-55 ml-0.5"></i>}
+                        </button>
+                      );
+                    })}
+                  </div>
+               </div>
+
                <div className="flex items-center justify-between bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] px-4 py-3 rounded-[20px]">
                   <div className="flex flex-col">
                      <span className="font-medium text-slate-900 dark:text-[#ededed] text-sm">Abierto Ahora</span>

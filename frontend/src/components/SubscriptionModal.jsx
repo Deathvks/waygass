@@ -365,12 +365,12 @@ function MembershipCard3D({ plan }) {
   );
 }
 
-function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser }) {
+function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, currentPlan }) {
   const cardRef = useRef(null);
   const glareRef = useRef(null);
   const isAnnual = billing === 'annual';
   const displayPrice = isAnnual ? plan.annualMonthlyPrice : plan.monthlyPrice;
-  const isCurrent = (plan.id === 'free' && !isProUser) || (plan.id === 'pro' && isProUser);
+  const isCurrent = plan.id === currentPlan;
   const isFeatured = plan.id === 'pro';
   const isFleet = plan.id === 'fleet';
 
@@ -566,9 +566,16 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, isProUser
   );
 }
 
-export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
+export default function SubscriptionModal({ isOpen, onClose, isPro = false, currentPlan, initialPlan = 'pro' }) {
+  const resolvedCurrentPlan = currentPlan || (isPro ? 'pro' : 'free');
   const [billing, setBilling] = useState('annual');
-  const [selectedPlanId, setSelectedPlanId] = useState('pro');
+  const [selectedPlanId, setSelectedPlanId] = useState(initialPlan || 'pro');
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedPlanId(initialPlan || 'pro');
+    }
+  }, [isOpen, initialPlan]);
 
   useEffect(() => {
     if (isOpen) {
@@ -662,7 +669,7 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false }) {
               isSelected={selectedPlanId === plan.id}
               onSelect={setSelectedPlanId}
               onAction={handlePlanAction}
-              isProUser={isPro}
+              currentPlan={resolvedCurrentPlan}
             />
           ))}
         </div>

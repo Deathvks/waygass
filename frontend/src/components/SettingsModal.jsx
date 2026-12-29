@@ -13,8 +13,11 @@ export default React.memo(function SettingsModal({
   onSave, 
   openSub,
   user,
+  planTier = 'free',
+  onSelfSubscriptionChange,
   openCookies
 }) {
+  const isProPlan = planTier === 'pro' || planTier === 'fleet';
   const [draft, setDraft] = useState(settings);
   useEffect(() => {
     setDraft(settings);
@@ -149,6 +152,23 @@ export default React.memo(function SettingsModal({
       toast.error(e.response?.data?.error || "Error actualizando rol");
     } finally {
       setUpdatingRole(false);
+    }
+  };
+
+  const handleChangeUserSubscription = async (targetUser, nextSub) => {
+    try {
+      const token = localStorage.getItem('waygas_token') || sessionStorage.getItem('waygas_token');
+      await axios.patch(`/api/admin/users/${targetUser.id}/subscription`, { subscription: nextSub }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const label = nextSub === 'fleet' ? 'Flota' : nextSub === 'pro' ? 'Pro' : 'Gratis';
+      toast.success(`Plan de ${targetUser.name} cambiado a ${label}`);
+      setUsersList(prev => prev.map(u => u.id === targetUser.id ? { ...u, subscription: nextSub } : u));
+      if (user && targetUser.id === user.id && onSelfSubscriptionChange) {
+        onSelfSubscriptionChange(nextSub);
+      }
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Error cambiando el plan');
     }
   };
 
@@ -356,45 +376,73 @@ export default React.memo(function SettingsModal({
                 </div>
               </div>
 
-              {/* Tarjetas Row */}
-              {user?.role === 'admin' && (
-              <div className="flex flex-col p-3.5 sm:p-4 border-b border-slate-200/50 dark:border-white/5 gap-2 sm:gap-2.5">
-                <label className="text-sm font-bold text-slate-800 dark:text-white flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <i className="fa-solid fa-id-card text-sm text-primary"></i>
-                    Fidelización
-                  </div>
-                  {(!user || user.subscription === 'free') && (
-                    <span onClick={() => { handleClose(); if (openSub) openSub(); }} className="text-[9px] font-bold bg-primary/10 text-primary px-1.5 py-0.5 rounded cursor-pointer hover:bg-primary/20">PRO</span>
+              {/* Tarjetas Row — visible para todos: funcional en PRO/Flota, abre suscripción en Gratis */}
+              <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-white/[0.08] gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[13px] font-medium text-slate-900 dark:text-[#f4f4f5] flex items-center gap-2">
+                    <i className="fa-solid fa-id-card text-xs text-slate-400 dark:text-[#a1a1aa]"></i>
+                    Tarjetas de Fidelización
+                  </label>
+                  {!isProPlan && (
+                    <button
+                      type="button"
+                      onClick={() => { handleClose(); if (openSub) openSub('pro'); }}
+                      className="text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1 hover:bg-indigo-500/25 transition-colors cursor-pointer"
+                    >
+                      <i className="fa-solid fa-lock text-[7px]"></i>
+                      <span>PRO</span>
+                    </button>
                   )}
-                </label>
-                
-                <div className={`flex flex-col gap-2 mt-0.5 ${(!user || user.subscription === 'free') ? 'opacity-50 pointer-events-none' : ''}`}>
-                  <div className="flex items-center justify-between">
+                </div>
+                <p className="text-[11px] leading-tight text-slate-500 dark:text-[#8e8f98]">
+                  Aplica automáticamente tus descuentos (−0,05 €/L) en Repsol y Cepsa/Moeve.
+                </p>
+
+                <div className={`flex flex-col gap-2.5 mt-0.5 ${!isProPlan ? 'opacity-80' : ''}`}>
+                  <div
+                    onClick={!isProPlan ? () => { handleClose(); if (openSub) openSub('pro'); } : undefined}
+                    className={`flex items-center justify-between ${!isProPlan ? 'cursor-pointer' : ''}`}
+                  >
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${draft.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
-                      <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Waylet</span>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${isProPlan && draft.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
+                      <span className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-[#d4d4d8]">Waylet (Repsol)</span>
                     </div>
                     <Switch
-                      checked={Boolean(draft.cardWaylet)}
-                      onCheckedChange={(checked) => updateSetting({ cardWaylet: checked })}
+                      checked={Boolean(isProPlan && draft.cardWaylet)}
+                      onCheckedChange={(checked) => {
+                        if (!isProPlan) {
+                          handleClose();
+                          if (openSub) openSub('pro');
+                          return;
+                        }
+                        updateSetting({ cardWaylet: checked });
+                      }}
                       aria-label="Activar Waylet"
                     />
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div
+                    onClick={!isProPlan ? () => { handleClose(); if (openSub) openSub('pro'); } : undefined}
+                    className={`flex items-center justify-between ${!isProPlan ? 'cursor-pointer' : ''}`}
+                  >
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${draft.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
-                      <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Cepsa Gow</span>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${isProPlan && draft.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
+                      <span className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-[#d4d4d8]">Moeve / Cepsa Gow</span>
                     </div>
                     <Switch
-                      checked={Boolean(draft.cardCepsa)}
-                      onCheckedChange={(checked) => updateSetting({ cardCepsa: checked })}
+                      checked={Boolean(isProPlan && draft.cardCepsa)}
+                      onCheckedChange={(checked) => {
+                        if (!isProPlan) {
+                          handleClose();
+                          if (openSub) openSub('pro');
+                          return;
+                        }
+                        updateSetting({ cardCepsa: checked });
+                      }}
                       aria-label="Activar Cepsa Gow"
                     />
                   </div>
                 </div>
               </div>
-              )}
 
               {/* Legal Row */}
               <div className="p-3 sm:p-4 flex flex-col items-center justify-center gap-1">
@@ -553,10 +601,40 @@ export default React.memo(function SettingsModal({
                                     <span className="bg-white dark:bg-[#14151a] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow-sm" title="Email/Contraseña"><i className="fa-solid fa-envelope text-slate-400 text-[10px]"></i> Email</span>
                                   )}
                                   {u.role === 'admin' && <span className="bg-primary text-white text-[9px] px-2 py-0.5 rounded-full font-black flex items-center shadow-sm">ADMIN</span>}
-                                  {u.subscription === 'pro' && <span className="bg-amber-400 text-amber-900 text-[9px] px-2 py-0.5 rounded-full font-black flex items-center shadow-sm">PRO</span>}
+                                  {(u.subscription === 'pro' || u.subscription === 'premium') && <span className="bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-[9px] px-2 py-0.5 rounded-full font-semibold flex items-center">PRO</span>}
+                                  {u.subscription === 'fleet' && <span className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9px] px-2 py-0.5 rounded-full font-semibold flex items-center">FLOTA</span>}
                                 </div>
 
-                                <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <div className="flex items-center gap-1.5">
+                                  <div className="inline-flex items-center rounded-full border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] p-0.5 text-[10px]">
+                                    {[
+                                      { id: 'free', label: 'Free' },
+                                      { id: 'pro', label: 'Pro' },
+                                      { id: 'fleet', label: 'Flota' }
+                                    ].map((opt) => {
+                                      const currentSub = u.subscription === 'fleet' ? 'fleet' : (u.subscription === 'pro' || u.subscription === 'premium') ? 'pro' : 'free';
+                                      const active = currentSub === opt.id;
+                                      return (
+                                        <button
+                                          key={opt.id}
+                                          type="button"
+                                          onClick={() => !active && handleChangeUserSubscription(u, opt.id)}
+                                          className={`px-2 py-0.5 rounded-full font-medium transition-colors cursor-pointer ${
+                                            active
+                                              ? opt.id === 'fleet'
+                                                ? 'bg-amber-400 text-[#14151a]'
+                                                : opt.id === 'pro'
+                                                  ? 'bg-indigo-500 text-white'
+                                                  : 'bg-slate-900 text-white dark:bg-white dark:text-[#14151a]'
+                                              : 'text-slate-500 dark:text-[#8e8f98] hover:text-slate-900 dark:hover:text-white'
+                                          }`}
+                                          title={`Cambiar plan a ${opt.label}`}
+                                        >
+                                          {opt.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
                                   <button onClick={() => setRoleModalUser(u)} className="w-7 h-7 rounded-full bg-slate-200/50 dark:bg-white/10 flex items-center justify-center text-slate-500 hover:text-primary transition" title="Cambiar Rol">
                                     <i className="fa-solid fa-user-gear text-xs"></i>
                                   </button>

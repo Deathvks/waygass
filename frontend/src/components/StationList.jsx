@@ -30,6 +30,8 @@ const StationCard = React.memo(function StationCard({
   isExpanded,
   isFav,
   isSelected,
+  isPro,
+  openSub,
   validation,
   userVote,
   details,
@@ -332,13 +334,46 @@ const StationCard = React.memo(function StationCard({
             </div>
           )}
 
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Histórico de Precios &bull; {activeFuelLabel}</span>
-            <span className="text-[9px] font-medium text-slate-400 dark:text-slate-500">Últimos 30 días</span>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-medium text-slate-500 dark:text-[#a1a1aa] uppercase tracking-widest flex items-center gap-1.5">
+              <span>Histórico de Precios &bull; {activeFuelLabel}</span>
+              {!isPro && (
+                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1 normal-case tracking-normal">
+                  <i className="fa-solid fa-lock text-[7px]"></i>
+                  PRO
+                </span>
+              )}
+            </span>
+            <span className="text-[9px] font-medium text-slate-400 dark:text-[#8e8f98]">Últimos 30 días</span>
           </div>
 
           <div className="h-32 w-full">
-            {!historyFuelKey ? (
+            {!isPro ? (
+              <div
+                onClick={(e) => { e.stopPropagation(); if (openSub) openSub('pro'); }}
+                className="relative w-full h-full rounded-2xl border border-black/[0.08] dark:border-white/[0.09] bg-black/[0.02] dark:bg-white/[0.03] overflow-hidden flex flex-col items-center justify-center gap-2 px-4 text-center cursor-pointer group hover:border-indigo-400/50 transition-colors"
+              >
+                <svg aria-hidden="true" viewBox="0 0 240 60" className="absolute inset-0 w-full h-full opacity-20 dark:opacity-25 pointer-events-none">
+                  <path d="M0 44 Q 35 38, 65 42 T 135 28 T 195 34 T 240 16" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-indigo-400" />
+                </svg>
+                <div className="relative flex flex-col items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-700 dark:text-[#e4e4e7]">
+                    Evolución y tendencia de precios ({activeFuelLabel})
+                  </span>
+                  <Button
+                    type="button"
+                    variant="filled"
+                    size="sm"
+                    onClick={(e) => { e.stopPropagation(); if (openSub) openSub('pro'); }}
+                    className="!h-7 !px-3 !text-[11px] !font-medium !gap-1.5"
+                    tint="#6366f1"
+                  >
+                    <i className="fa-solid fa-lock-open text-[9px]"></i>
+                    <span>Desbloquear con Pro</span>
+                  </Button>
+                </div>
+              </div>
+            ) : !historyFuelKey ? (
               <div className="w-full h-full flex flex-col items-center justify-center text-center px-3 gap-1">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Histórico aún no disponible para {activeFuelLabel}.
@@ -462,6 +497,8 @@ export default React.memo(function StationList({
   onToggleFavorite,
   selectedStationId,
   onSelectStation,
+  isPro = false,
+  openSub,
   lastUpdate,
   dataSource,
   refuelAmount = 20,
@@ -532,10 +569,10 @@ export default React.memo(function StationList({
   }, []);
 
   useEffect(() => {
-    if (expandedId && historyFuelKey && historyRowsMapRef.current[expandedId] === undefined) {
+    if (isPro && expandedId && historyFuelKey && historyRowsMapRef.current[expandedId] === undefined) {
       fetchHistoryForStation(expandedId);
     }
-  }, [expandedId, historyFuelKey, fetchHistoryForStation]);
+  }, [isPro, expandedId, historyFuelKey, fetchHistoryForStation]);
 
   const fetchDetailsForStation = useCallback(async (stationId) => {
     setLoadingDetailsId(stationId);
@@ -555,12 +592,12 @@ export default React.memo(function StationList({
       if (detailsMapRef.current[station.id] === undefined) {
         fetchDetailsForStation(station.id);
       }
-      if (historyFuelKey && historyRowsMapRef.current[station.id] === undefined) {
+      if (isPro && historyFuelKey && historyRowsMapRef.current[station.id] === undefined) {
         fetchHistoryForStation(station.id);
       }
       return station.id;
     });
-  }, [fetchDetailsForStation, fetchHistoryForStation, historyFuelKey]);
+  }, [isPro, fetchDetailsForStation, fetchHistoryForStation, historyFuelKey]);
 
   const prevSelectedRef = useRef(selectedStationId);
   useEffect(() => {
@@ -711,6 +748,8 @@ export default React.memo(function StationList({
           isExpanded={expandedId === s.id}
           isFav={favoriteSet.has(s.id)}
           isSelected={s.id === selectedStationId}
+          isPro={isPro}
+          openSub={openSub}
           validation={globalValidations[s.id]}
           userVote={userVotes[s.id]}
           details={detailsMap[s.id]}

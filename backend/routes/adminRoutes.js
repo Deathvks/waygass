@@ -50,7 +50,7 @@ router.get('/force-history-sync', verifyAdmin, async (req, res) => {
 router.get('/stats', verifyAdmin, async (req, res) => {
   try {
     const totalUsers = await User.count();
-    const proUsers = await User.count({ where: { subscription: 'pro' } });
+    const proUsers = await User.count({ where: { subscription: { [Op.in]: ['pro', 'premium', 'fleet'] } } });
     const totalValidations = await Validation.count();
     
     // Nmero de gasolineras nicas en el histrico
@@ -133,6 +133,47 @@ const handleUpdateRole = async (req, res) => {
 
 router.patch('/users/:id/role', verifyAdmin, handleUpdateRole);
 router.put('/users/:id/role', verifyAdmin, handleUpdateRole);
+
+const ALLOWED_SUBSCRIPTIONS = new Set(['free', 'pro', 'fleet']);
+
+const handleUpdateSubscription = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const { subscription } = req.body || {};
+
+    if (!ALLOWED_SUBSCRIPTIONS.has(subscription)) {
+      return res.status(400).json({ error: 'Plan inválido. Usa free, pro o fleet.' });
+    }
+
+    const user = await User.findByPk(userId);
+    if (!user) {
+      return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+
+    user.subscription = subscription;
+    user.isPro = subscription === 'pro' || subscription === 'fleet';
+    await user.save();
+
+    res.json({
+      message: 'Suscripción actualizada correctamente.',
+      user: {
+        id: user.id,
+        name: user.name,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        subscription: user.subscription,
+        isPro: user.isPro
+      }
+    });
+  } catch (e) {
+    console.error('Error actualizando suscripción:', e);
+    res.status(500).json({ error: 'Error actualizando suscripción.' });
+  }
+};
+
+router.patch('/users/:id/subscription', verifyAdmin, handleUpdateSubscription);
+router.put('/users/:id/subscription', verifyAdmin, handleUpdateSubscription);
 
 // Helper para filtros de fecha
 const getDateFilter = (from, to) => {
