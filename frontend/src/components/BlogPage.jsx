@@ -31,10 +31,10 @@ const ReadingProgressBar = () => {
 
 // LAYOUT COMÚN DEL BLOG
 const BlogLayout = ({ children }) => (
-  <div className="min-h-screen bg-[#f8fafc] dark:bg-[#07090e] text-slate-900 dark:text-slate-100 font-sans selection:bg-primary selection:text-white">
+  <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 font-sans selection:bg-primary selection:text-white">
     {/* CABECERA EDITORIAL */}
     <header 
-      className="px-4 sm:px-8 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#07090e]/80 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between relative"
+      className="px-4 sm:px-8 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0f1014]/85 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between relative"
       style={{
         paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))'
       }}
@@ -77,7 +77,7 @@ const BlogLayout = ({ children }) => (
     </main>
 
     {/* PIE DE PÁGINA */}
-    <footer className="py-12 px-6 border-t border-slate-200 dark:border-white/10 text-center text-sm text-slate-500 mt-20 bg-white dark:bg-[#0a0d14]">
+    <footer className="py-12 px-6 border-t border-slate-200 dark:border-white/10 text-center text-sm text-slate-500 mt-20 bg-white dark:bg-[#16171c]">
       <div className="max-w-4xl mx-auto space-y-4">
         <div className="flex items-center justify-center gap-2">
           <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center text-white text-xs">
@@ -145,7 +145,7 @@ const PullQuote = ({ quote }) => {
 const DataTable = ({ table }) => {
   if (!table) return null;
   return (
-    <div className="my-10 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm bg-white dark:bg-[#0c1017]">
+    <div className="my-10 overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm bg-white dark:bg-[#16171c]">
       {table.title && (
         <div className="px-5 py-3.5 bg-slate-100 dark:bg-white/5 border-b border-slate-200 dark:border-white/10 font-black text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
           <i className="fa-solid fa-table-list text-primary"></i>
@@ -341,7 +341,7 @@ const RelatedArticles = ({ currentSlug }) => {
           <a
             key={p.slug}
             href={`/blog/${p.slug}`}
-            className="group block bg-white dark:bg-[#0c1017] rounded-2xl border border-slate-200 dark:border-white/5 overflow-hidden shadow-sm hover:shadow-lg transition-all"
+            className="group block bg-white dark:bg-[#16171c] rounded-2xl border border-slate-200 dark:border-white/[0.08] overflow-hidden shadow-sm hover:shadow-lg transition-all"
           >
             <div className="aspect-[16/9] overflow-hidden relative">
               <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -488,7 +488,7 @@ export const BlogPostPage = ({ slug }) => {
             className="w-full aspect-[16/9] object-cover" 
           />
           {post.imageCaption && (
-            <figcaption className="text-xs text-slate-500 dark:text-slate-400 text-center py-2.5 px-4 bg-slate-100 dark:bg-white/[0.03] italic border-t border-slate-200 dark:border-white/5">
+            <figcaption className="text-xs text-slate-500 dark:text-slate-400 text-center py-2.5 px-4 bg-slate-100 dark:bg-white/[0.03] italic border-t border-slate-200 dark:border-white/[0.08]">
               {post.imageCaption}
             </figcaption>
           )}
@@ -635,7 +635,7 @@ export const BlogIndex = () => {
                 window.location.href = `/blog/${featuredPost.slug}`;
               }
             }}
-            className="group block bg-white dark:bg-[#0c1017] rounded-3xl border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl hover:shadow-2xl transition-all cursor-pointer grid lg:grid-cols-12 gap-0"
+            className="group block bg-white dark:bg-[#16171c] rounded-3xl border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl hover:shadow-2xl transition-all cursor-pointer grid lg:grid-cols-12 gap-0"
           >
             <div className="lg:col-span-7 aspect-[16/9] lg:aspect-auto overflow-hidden relative">
               <img 
@@ -660,7 +660,7 @@ export const BlogIndex = () => {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
+              <div className="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between">
                 <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
                   <div className="w-6 h-6 rounded-lg bg-white dark:bg-white/10 p-0.5 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                     <img src="/logo.png" alt="WayGass" className="w-full h-full object-contain" />
@@ -692,7 +692,7 @@ export const BlogIndex = () => {
               <a
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group p-4 bg-white dark:bg-[#0c1017] rounded-2xl border border-slate-200 dark:border-white/5 flex items-center gap-3.5 hover:border-primary/40 hover:shadow-md transition-all"
+                className="group p-4 bg-white dark:bg-[#16171c] rounded-2xl border border-slate-200 dark:border-white/[0.08] flex items-center gap-3.5 hover:border-primary/40 hover:shadow-md transition-all"
               >
                 <span className="text-3xl font-black text-slate-300 dark:text-slate-700 group-hover:text-primary transition-colors shrink-0">
                   0{index + 1}
@@ -749,7 +749,7 @@ export const BlogIndex = () => {
         {filteredPosts.map(post => (
           <article 
             key={post.slug}
-            className="bg-white dark:bg-[#0c1017] rounded-3xl border border-slate-200 dark:border-white/5 overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer flex flex-col group hover:-translate-y-1" 
+            className="bg-white dark:bg-[#16171c] rounded-3xl border border-slate-200 dark:border-white/[0.08] overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer flex flex-col group hover:-translate-y-1" 
             onClick={() => {
               if (window.spaNavigate) {
                 window.spaNavigate(`/blog/${post.slug}`);
@@ -786,7 +786,7 @@ export const BlogIndex = () => {
                 </p>
               </div>
 
-              <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs font-bold">
+              <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-bold">
                   <img src="/logo.png" alt="WayGass" className="w-3.5 h-3.5 object-contain inline-block" />
                   <span>Redacción WayGass</span>

@@ -98,7 +98,7 @@ export default function ProvincePage({ slug }) {
 
   if (!province) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-white flex flex-col items-center justify-center p-6 text-center">
         <h1 className="text-3xl font-black mb-3">Provincia no encontrada</h1>
         <p className="text-slate-500 mb-6">No hemos encontrado la provincia solicitada en nuestro directorio.</p>
         <a href="/gasolineras" className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:scale-105 transition-transform">
@@ -167,7 +167,7 @@ export default function ProvincePage({ slug }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
       <SEOHead 
         title={pageTitle}
         description={pageDescription}
@@ -182,7 +182,7 @@ export default function ProvincePage({ slug }) {
 
       {/* HEADER */}
       <header 
-        className="px-6 pb-4 border-b border-slate-200 dark:border-white/5 bg-[#f8fafc]/90 dark:bg-[#000000]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
+        className="px-6 pb-4 border-b border-slate-200 dark:border-white/[0.08] bg-[#f8fafc]/90 dark:bg-[#0f1014]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
         style={{
           paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))'
         }}
@@ -250,7 +250,7 @@ export default function ProvincePage({ slug }) {
 
         {/* STATS OVERVIEW CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 shadow-sm">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] shadow-sm">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Precio Más Bajo</div>
             <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
               {processedData.minPrice ? `${processedData.minPrice} €` : '—'}
@@ -258,7 +258,7 @@ export default function ProvincePage({ slug }) {
             <div className="text-xs text-slate-400 mt-1">por litro de {activeFuel.label}</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 shadow-sm">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] shadow-sm">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Precio Medio en {province.name}</div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
               {processedData.avgPrice ? `${processedData.avgPrice} €` : '—'}
@@ -320,7 +320,7 @@ export default function ProvincePage({ slug }) {
           )}
 
           {!loading && !error && processedData.topStations.length === 0 && (
-            <div className="p-8 text-center text-slate-500 bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200 dark:border-white/5">
+            <div className="p-8 text-center text-slate-500 bg-white dark:bg-[#16171c] rounded-2xl border border-slate-200 dark:border-white/[0.08]">
               No hay precios reportados para {activeFuel.label} en esta provincia en este momento.
             </div>
           )}
@@ -344,10 +344,10 @@ export default function ProvincePage({ slug }) {
                 return (
                   <article 
                     key={st.id || index}
-                    className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0a0a0a] border transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                    className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#16171c] border transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                       isTop3 
                         ? 'border-primary/20 dark:border-primary/30 ring-1 ring-primary/10' 
-                        : 'border-slate-200/80 dark:border-white/5'
+                        : 'border-slate-200/80 dark:border-white/[0.08]'
                     }`}
                   >
                     <div className="flex items-start gap-3 sm:gap-4">
@@ -373,7 +373,7 @@ export default function ProvincePage({ slug }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/5">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/[0.08]">
                       <div className="text-left sm:text-right">
                         <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
                           {st.priceFormatted} <span className="text-xs font-semibold text-slate-500">€/L</span>
@@ -399,7 +399,7 @@ export default function ProvincePage({ slug }) {
         </div>
 
         {/* SEO CONTENT SECTION */}
-        <section className="mb-14 p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 space-y-6">
+        <section className="mb-14 p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] space-y-6">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             <span className="w-2 h-7 rounded-full bg-primary inline-block"></span>
             <span>Consejos para ahorrar combustible en {province.name}</span>
@@ -437,7 +437,7 @@ export default function ProvincePage({ slug }) {
             {faqs.map((faq, idx) => (
               <div 
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 overflow-hidden transition-all"
+                className="rounded-2xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] overflow-hidden transition-all"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
@@ -447,7 +447,7 @@ export default function ProvincePage({ slug }) {
                   <i className={`fa-solid fa-chevron-down text-xs text-primary transition-transform ${openFaq === idx ? 'rotate-180' : ''}`}></i>
                 </button>
                 {openFaq === idx && (
-                  <div className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-white/5 pt-3 leading-relaxed">
+                  <div className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-white/[0.08] pt-3 leading-relaxed">
                     {faq.a}
                   </div>
                 )}
@@ -468,7 +468,7 @@ export default function ProvincePage({ slug }) {
                 <a
                   key={np.slug}
                   href={`/gasolineras/${np.slug}`}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between"
                 >
                   <span className="font-bold text-sm text-slate-800 dark:text-slate-200 group-hover:text-primary transition-colors">
                     {np.name}
@@ -485,7 +485,7 @@ export default function ProvincePage({ slug }) {
       </main>
 
       {/* FOOTER */}
-      <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/5 text-center text-sm text-slate-500">
+      <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/[0.08] text-center text-sm text-slate-500">
         <p className="font-medium">&copy; {new Date().getFullYear()} WayGass. Precios oficiales de carburantes en {province.name}.</p>
         <div className="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs">
           <a href="/" className="hover:text-primary transition-colors">Inicio</a>

@@ -46,8 +46,6 @@
         const parsed = JSON.parse(saved);
         const isDark = parsed.theme === 'dark' || (parsed.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (isDark) document.documentElement.classList.add('dark');
-      } else {
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
       }
     } catch (e) {}
   </script>

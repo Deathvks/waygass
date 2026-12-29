@@ -185,10 +185,7 @@ function App({ initialAuth = false }) {
  });
  
  const [settings, setSettings] = useState(() => {
-    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'dark', appColor: 'mono' };
-    if (localStorage.getItem('waygass_cookie_consent_v2') !== 'accepted') {
-      return base;
-    }
+    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'light', appColor: 'mono' };
     const saved = localStorage.getItem('waygas_settings');
     if (!saved) return base;
     try {
@@ -196,7 +193,7 @@ function App({ initialAuth = false }) {
       return {
         ...base,
         ...parsed,
-        theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'dark',
+        theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'light',
         appColor: !parsed.appColor || parsed.appColor === 'red' ? 'mono' : parsed.appColor
       };
     } catch {
@@ -205,7 +202,7 @@ function App({ initialAuth = false }) {
   });
 
  useEffect(() => {
-    const theme = settings.theme || 'dark';
+    const theme = settings.theme || 'light';
     const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => {
       const shouldBeDark = theme === 'dark' || (theme === 'system' && Boolean(media?.matches));

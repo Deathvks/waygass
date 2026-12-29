@@ -3,9 +3,9 @@ import React from 'react';
 import WayGassLogo from './WayGassLogo';
 
 const PageLayout = ({ title, children }) => (
-  <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
+  <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
     <header 
-      className="px-6 pb-5 border-b border-slate-200 dark:border-white/5 bg-[#f8fafc]/90 dark:bg-[#000000]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
+      className="px-6 pb-5 border-b border-slate-200 dark:border-white/[0.08] bg-[#f8fafc]/90 dark:bg-[#0f1014]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
       style={{
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))'
       }}
@@ -28,7 +28,7 @@ const PageLayout = ({ title, children }) => (
       </div>
     </main>
     
-    <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/5 text-center text-sm text-slate-500 mt-12">
+    <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/[0.08] text-center text-sm text-slate-500 mt-12">
       <div className="flex flex-wrap items-center justify-center gap-4 mb-3 text-xs">
         <a href="/" className="hover:text-primary transition-colors">Inicio</a>
         <a href="/gasolineras" className="hover:text-primary transition-colors">Provincias</a>

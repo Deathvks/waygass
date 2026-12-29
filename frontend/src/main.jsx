@@ -39,14 +39,12 @@ const rootElement = document.getElementById('root');
 
 
 const applyThemeAndColor = () => {
-  let settings = { theme: 'dark', appColor: 'mono' };
-  if (localStorage.getItem('waygass_cookie_consent_v2') === 'accepted') {
-    const saved = localStorage.getItem('waygas_settings');
-    if (saved) {
-      try {
-        settings = { theme: 'dark', appColor: 'mono', ...JSON.parse(saved) };
-      } catch (e) {}
-    }
+  let settings = { theme: 'light', appColor: 'mono' };
+  const saved = localStorage.getItem('waygas_settings');
+  if (saved) {
+    try {
+      settings = { theme: 'light', appColor: 'mono', ...JSON.parse(saved) };
+    } catch (e) {}
   }
 
   const prefersDark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;

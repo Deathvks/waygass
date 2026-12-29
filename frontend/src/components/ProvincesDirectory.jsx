@@ -31,7 +31,7 @@ export default function ProvincesDirectory() {
   const canonicalUrl = "https://waygass.es/gasolineras";
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-white font-sans selection:bg-primary selection:text-white">
       <SEOHead 
         title={pageTitle}
         description={pageDescription}
@@ -44,7 +44,7 @@ export default function ProvincesDirectory() {
 
       {/* HEADER */}
       <header 
-        className="px-6 pb-4 border-b border-slate-200 dark:border-white/5 bg-[#f8fafc]/90 dark:bg-[#000000]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
+        className="px-6 pb-4 border-b border-slate-200 dark:border-white/[0.08] bg-[#f8fafc]/90 dark:bg-[#0f1014]/90 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
         style={{
           paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))'
         }}
@@ -91,7 +91,7 @@ export default function ProvincesDirectory() {
                 placeholder="Buscar tu provincia o ciudad..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#111] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#1b1c22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
               />
               {searchTerm && (
                 <button 
@@ -108,7 +108,7 @@ export default function ProvincesDirectory() {
         {/* LISTADO POR COMUNIDADES */}
         <div className="space-y-10">
           {Object.keys(groupedByRegion).length === 0 ? (
-            <div className="text-center py-12 text-slate-500 bg-white dark:bg-[#0a0a0a] rounded-3xl border border-slate-200 dark:border-white/5">
+            <div className="text-center py-12 text-slate-500 bg-white dark:bg-[#16171c] rounded-3xl border border-slate-200 dark:border-white/[0.08]">
               No hemos encontrado ninguna provincia que coincida con "{searchTerm}".
             </div>
           ) : (
@@ -124,7 +124,7 @@ export default function ProvincesDirectory() {
                     <a
                       key={p.slug}
                       href={`/gasolineras/${p.slug}`}
-                      className="p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 hover:border-primary/40 hover:shadow-md transition-all group flex items-center justify-between"
+                      className="p-4 rounded-2xl bg-white dark:bg-[#16171c] border border-slate-200 dark:border-white/[0.08] hover:border-primary/40 hover:shadow-md transition-all group flex items-center justify-between"
                     >
                       <div>
                         <div className="font-black text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors">
@@ -147,7 +147,7 @@ export default function ProvincesDirectory() {
       </main>
 
       {/* FOOTER */}
-      <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/5 text-center text-sm text-slate-500 mt-20">
+      <footer className="py-8 px-6 border-t border-slate-200 dark:border-white/[0.08] text-center text-sm text-slate-500 mt-20">
         <p className="font-medium">&copy; {new Date().getFullYear()} WayGass. Comparador oficial de precios de gasolineras en España.</p>
         <div className="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs">
           <a href="/" className="hover:text-primary transition-colors">Inicio</a>

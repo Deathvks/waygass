@@ -74,7 +74,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#07090e] text-slate-900 dark:text-slate-100 font-sans selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 font-sans selection:bg-primary selection:text-white">
       <SEOHead 
         title="Sobre Nosotros y Preguntas Frecuentes (FAQ) | WayGass"
         description="Conoce WayGass: plataforma independiente de precios de gasolina y diésel en España en tiempo real con datos oficiales de MITECO. Metodología, transparencia y FAQ completa."
@@ -90,7 +90,7 @@ export default function AboutPage() {
 
       {/* HEADER NAVEGACIÓN APPLE LIQUID GLASS CON RESPETO A NOTCH */}
       <header 
-        className="px-4 sm:px-8 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#07090e]/80 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
+        className="px-4 sm:px-8 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0f1014]/85 backdrop-blur-xl sticky top-0 z-50 flex items-center justify-between"
         style={{
           paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))'
         }}
@@ -194,7 +194,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/5 shadow-sm space-y-3">
+            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
               <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-base">
                 <i className="fa-solid fa-scale-balanced"></i>
               </div>
@@ -204,7 +204,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/5 shadow-sm space-y-3">
+            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-base">
                 <i className="fa-solid fa-filter-circle-dollar"></i>
               </div>
@@ -214,7 +214,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/5 shadow-sm space-y-3">
+            <div className="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-base">
                 <i className="fa-solid fa-route"></i>
               </div>
@@ -323,7 +323,7 @@ export default function AboutPage() {
                     </button>
 
                     {isOpen && (
-                      <div className="px-4 pb-5 sm:px-5 sm:pb-6 pt-0 pl-13 sm:pl-14 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-white/5 mt-2 pt-4">
+                      <div className="px-4 pb-5 sm:px-5 sm:pb-6 pt-0 pl-13 sm:pl-14 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-white/[0.08] mt-2 pt-4">
                         <p>{faq.answerText}</p>
                         {faq.highlight && (
                           <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-white/5 border-l-4 border-primary text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2">
@@ -431,7 +431,7 @@ export default function AboutPage() {
       </main>
 
       {/* PIE DE PÁGINA */}
-      <footer className="py-12 px-6 border-t border-slate-200 dark:border-white/10 text-center text-sm text-slate-500 mt-20 bg-white dark:bg-[#0a0d14]">
+      <footer className="py-12 px-6 border-t border-slate-200 dark:border-white/10 text-center text-sm text-slate-500 mt-20 bg-white dark:bg-[#16171c]">
         <div className="max-w-4xl mx-auto space-y-4">
           <div className="flex items-center justify-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center text-white text-xs">
