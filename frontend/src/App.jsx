@@ -1117,8 +1117,8 @@ function App({ initialAuth = false }) {
  <div className="dimension-violet-line shrink-0" />
  {/* HEADER (Inside List Panel for both Mobile & Desktop) */}
    <div 
-     className="px-4 lg:px-6 pb-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]"
-     style={{ paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.65rem))' }}
+     className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]"
+     style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
    >
      <Header openSecurity={() => setActiveTab("security")} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
        openSettings={() => setSettingsOpen(true)} 
@@ -1126,21 +1126,21 @@ function App({ initialAuth = false }) {
        user={authUser}
        openProfile={() => setProfileOpen(true)}
      />
-     <div className="mt-5">
+     <div className="mt-3">
        <SearchBar onSearch={handleSearch} onGps={() => getUserGPS(true)} loadingSearch={loading} isUsingGps={isUsingGps} />
      </div>
    </div>
 
-   <div className="p-4 pb-24 lg:p-6 lg:pb-6 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-5">
+   <div className="p-3.5 pb-24 lg:p-4 lg:pb-6 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-3">
  <SummaryCards stats={stats} tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} />
  <Filters filters={filters} setFilters={setFilters} />
- <div className="bg-black/[0.04] dark:bg-[rgba(22,22,22,0.9)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.14)] p-1 rounded-full flex items-center mb-1">
-   <button onClick={() => setViewMode('explore')} className={`flex-1 py-2 text-[13px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'explore' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
-      <i className="fa-solid fa-compass text-[11px]"></i>
+ <div className="bg-black/[0.04] dark:bg-[rgba(22,22,22,0.9)] border border-black/[0.07] dark:border-[rgba(229,229,229,0.14)] p-1 rounded-full flex items-center">
+   <button onClick={() => setViewMode('explore')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'explore' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
+      <i className="fa-solid fa-compass text-[10px]"></i>
       Explorar
    </button>
-   <button onClick={() => setViewMode('favorites')} className={`flex-1 py-2 text-[13px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'favorites' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
-      <i className="fa-solid fa-heart text-[11px]"></i>
+   <button onClick={() => setViewMode('favorites')} className={`flex-1 py-1.5 text-[12px] font-medium rounded-full transition-all flex items-center justify-center gap-1.5 ${viewMode === 'favorites' ? 'bg-slate-900 text-white dark:bg-white dark:text-[#161616]' : 'text-slate-500 hover:text-slate-900 dark:text-[#b2b2b2] dark:hover:text-[#ededed]'}`}>
+      <i className="fa-solid fa-heart text-[10px]"></i>
       Favoritas
    </button>
    </div>
