@@ -1,10 +1,27 @@
 import React, { useRef, useEffect } from 'react';
+import repsolLogo from '../assets/brands/repsol.svg';
+
+function MoeveWordmark({ className = 'h-[15px] w-auto' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 109 20"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M99.57 16.05c-2.08-.02-4.31-1.01-5.06-2.7L109 8.27l-.49-1.46C107.15 2.71 103.77 0 98.94 0c-5.81 0-10.02 4.57-10.02 10 0 5.88 4.66 9.99 10.65 9.99 3.79 0 7.44-1.85 9.27-5.13l-3.95-1.4c-1.15 1.72-3.24 2.62-5.32 2.6Zm-.38-12.12c2.31 0 3.76 1.24 4.32 2.37L93.37 9.87c-.25-3.31 2.22-5.93 5.82-5.93ZM85.09.59l-5.54 13.74L73.93.59h-4.97l7.61 17.5c.53 1.22 1.62 1.9 2.99 1.9s2.41-.68 2.94-1.9L90.1.59zm-58.07 9.4C27.02 4.37 31.61 0 37.54 0s10.52 4.38 10.52 10-4.59 9.99-10.52 9.99-10.52-4.38-10.52-10.01Zm4.49-.01c0 3.36 2.58 5.89 6.01 5.89s6.01-2.53 6.01-5.89-2.58-5.85-6.01-5.85-6.01 2.49-6.01 5.85m37.9-3.17C68.04 2.71 64.67 0 59.83 0c-5.8 0-10.02 4.57-10.02 10 0 5.88 4.66 9.99 10.65 9.99 3.79 0 7.44-1.85 9.27-5.13l-3.95-1.4c-1.15 1.72-3.23 2.62-5.32 2.6-2.08-.02-4.31-1.01-5.06-2.7l14.49-5.08-.49-1.46ZM54.26 9.86c-.25-3.31 2.22-5.93 5.82-5.93 2.31 0 3.77 1.24 4.32 2.37L54.26 9.87ZM5.06.59h7.24c7.18 0 13 5.61 12.99 12.53v6.31h-5.05V6.19c-.01-.56-.38-.91-.96-.91H5.06zm5.07 19.39 5.06-1.8V8.83l-5.06-1.79v12.95Zm-5.07-1.8L0 19.98V7.04l5.06 1.79z"
+      />
+    </svg>
+  );
+}
 
 const BRANDS = {
   waylet: {
     name: 'Waylet',
     partner: 'Repsol',
-    monogram: 'W',
     discount: '−0,05 €/L',
     activeBg: 'linear-gradient(138deg, #ff8a00 0%, #e04f00 56%, #8f2400 100%)',
     activeShadow:
@@ -13,21 +30,20 @@ const BRANDS = {
       'linear-gradient(90deg, transparent 6%, rgba(255,235,190,0.9) 50%, transparent 94%)',
     activeBorder: 'border-orange-200/40',
     glowColor: 'rgba(255,205,120,0.34)',
-    inactiveAccent: 'rgba(255,130,0,0.65)',
+    inactiveAccent: 'rgba(255,130,0,0.7)',
   },
   cepsa: {
     name: 'Moeve',
     partner: 'Cepsa Gow',
-    monogram: 'M',
     discount: '−0,05 €/L',
-    activeBg: 'linear-gradient(138deg, #e61c41 0%, #a80024 58%, #5c0013 100%)',
+    activeBg: 'linear-gradient(138deg, #0693d6 0%, #035f96 58%, #023252 100%)',
     activeShadow:
-      '0 14px 26px -12px rgba(225,29,72,0.55), inset 0 1px 0 rgba(255,196,210,0.52)',
+      '0 14px 26px -12px rgba(4,125,186,0.55), inset 0 1px 0 rgba(186,230,253,0.55)',
     activeTopLine:
-      'linear-gradient(90deg, transparent 6%, rgba(255,210,220,0.9) 50%, transparent 94%)',
-    activeBorder: 'border-rose-200/40',
-    glowColor: 'rgba(255,150,175,0.3)',
-    inactiveAccent: 'rgba(228,0,43,0.65)',
+      'linear-gradient(90deg, transparent 6%, rgba(186,230,253,0.92) 50%, transparent 94%)',
+    activeBorder: 'border-sky-200/40',
+    glowColor: 'rgba(125,211,252,0.34)',
+    inactiveAccent: 'rgba(4,125,186,0.75)',
   },
 };
 
@@ -41,6 +57,7 @@ export default function LoyaltyCard3D({
   const cardRef = useRef(null);
   const sheenRef = useRef(null);
   const badgeRef = useRef(null);
+  const logoRef = useRef(null);
   const stateRef = useRef({
     rx: 0,
     ry: 0,
@@ -89,6 +106,9 @@ export default function LoyaltyCard3D({
     }
     if (badgeRef.current) {
       badgeRef.current.style.transform = `translate3d(${(s.ry * 0.35).toFixed(2)}px, ${(-s.rx * 0.35).toFixed(2)}px, 16px)`;
+    }
+    if (logoRef.current) {
+      logoRef.current.style.transform = `translate3d(${(s.ry * 0.25).toFixed(2)}px, ${(-s.rx * 0.25).toFixed(2)}px, 14px)`;
     }
 
     const done =
@@ -166,7 +186,7 @@ export default function LoyaltyCard3D({
             ? cfg.activeShadow
             : '0 8px 18px -12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14)',
         }}
-        className={`relative w-full min-h-[118px] rounded-[18px] p-3 text-left border flex flex-col justify-between cursor-pointer select-none active:scale-[0.98] transition-[box-shadow,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70 ${
+        className={`relative w-full min-h-[120px] rounded-[18px] p-3 text-left border flex flex-col justify-between cursor-pointer select-none active:scale-[0.98] transition-[box-shadow,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70 ${
           isLit ? cfg.activeBorder : 'border-white/[0.1]'
         }`}
       >
@@ -181,7 +201,7 @@ export default function LoyaltyCard3D({
               background: isLit
                 ? cfg.activeTopLine
                 : `linear-gradient(90deg, transparent 10%, ${cfg.inactiveAccent} 50%, transparent 90%)`,
-              opacity: isLit ? 1 : 0.45,
+              opacity: isLit ? 1 : 0.55,
             }}
           />
           {isLit && (
@@ -221,25 +241,45 @@ export default function LoyaltyCard3D({
           />
         </div>
 
-        {/* Top row: Brand chip + status pill */}
+        {/* Top row: Real Brand Logo + status pill */}
         <div
           className="relative flex items-start justify-between gap-1.5"
           style={{ transformStyle: 'preserve-3d' }}
         >
           <div
-            className={`w-7 h-7 rounded-[9px] flex items-center justify-center border font-display text-[12px] font-semibold tracking-tight ${
-              isLit
-                ? 'bg-white/20 border-white/35 text-white shadow-sm'
-                : 'bg-white/[0.08] border-white/[0.12] text-white/65'
-            }`}
-            style={{ transform: 'translateZ(12px)' }}
+            ref={logoRef}
+            className="will-change-transform flex items-center"
+            style={{ transform: 'translate3d(0, 0, 14px)' }}
           >
-            {cfg.monogram}
+            {brand === 'waylet' ? (
+              <div
+                className={`inline-flex items-center px-1.5 py-1 rounded-[8px] transition-opacity duration-200 ${
+                  isLit
+                    ? 'bg-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]'
+                    : 'bg-white/90 opacity-75 grayscale-[0.4]'
+                }`}
+              >
+                <img
+                  src={repsolLogo}
+                  alt="Repsol"
+                  className="h-[17px] w-auto object-contain select-none pointer-events-none"
+                  draggable="false"
+                />
+              </div>
+            ) : (
+              <div
+                className={`inline-flex items-center py-1 transition-opacity duration-200 ${
+                  isLit ? 'text-white opacity-100' : 'text-white/70'
+                }`}
+              >
+                <MoeveWordmark className="h-[14px] w-auto drop-shadow-[0_2px_4px_rgba(0,0,0,0.28)]" />
+              </div>
+            )}
           </div>
 
           <div
             ref={badgeRef}
-            className="will-change-transform"
+            className="will-change-transform shrink-0"
             style={{ transform: 'translate3d(0, 0, 16px)' }}
           >
             {locked ? (
@@ -260,25 +300,25 @@ export default function LoyaltyCard3D({
           </div>
         </div>
 
-        {/* Bottom row: Card name + discount */}
+        {/* Bottom row: Program name + discount */}
         <div
-          className="relative flex items-end justify-between gap-1.5 mt-4"
+          className="relative flex items-end justify-between gap-1.5 mt-5"
           style={{ transform: 'translateZ(10px)' }}
         >
           <div className="min-w-0">
             <div
-              className={`font-display text-[13.5px] font-semibold tracking-[-0.015em] leading-none ${
+              className={`font-display text-[13px] font-semibold tracking-[-0.015em] leading-none ${
                 isLit ? 'text-white' : 'text-white/80'
               }`}
             >
-              {cfg.name}
+              {brand === 'waylet' ? 'Waylet' : 'Cepsa Gow'}
             </div>
             <div
               className={`text-[10px] leading-tight mt-1 ${
                 isLit ? 'text-white/80' : 'text-white/45'
               }`}
             >
-              {cfg.partner}
+              {brand === 'waylet' ? 'App Repsol' : 'Antes Cepsa'}
             </div>
           </div>
 
