@@ -1,5 +1,253 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Button } from 'glisse';
+
+function UpgradePass3D({ target, title, desc, cta, onClick }) {
+  const isFleet = target === 'fleet';
+  const cardRef = useRef(null);
+  const sheenRef = useRef(null);
+  const emblemRef = useRef(null);
+  const ctaRef = useRef(null);
+  const stateRef = useRef({
+    rx: 0,
+    ry: 0,
+    trx: 0,
+    try: 0,
+    sx: -60,
+    tsx: -60,
+    so: 0,
+    tso: 0,
+    raf: 0,
+    finePointer: false,
+  });
+
+  useEffect(() => {
+    const s = stateRef.current;
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const fine = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+    s.finePointer = Boolean(fine && !reduced);
+
+    return () => {
+      if (s.raf) {
+        cancelAnimationFrame(s.raf);
+        s.raf = 0;
+      }
+    };
+  }, []);
+
+  const tick = () => {
+    const s = stateRef.current;
+    const ease = 0.12;
+    s.rx += (s.trx - s.rx) * ease;
+    s.ry += (s.try - s.ry) * ease;
+    s.sx += (s.tsx - s.sx) * ease;
+    s.so += (s.tso - s.so) * ease;
+
+    if (cardRef.current) {
+      cardRef.current.style.transform = `perspective(820px) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) translateZ(0)`;
+    }
+    if (sheenRef.current) {
+      sheenRef.current.style.transform = `translate3d(${s.sx.toFixed(1)}%, 0, 0) skewX(-18deg)`;
+      sheenRef.current.style.opacity = s.so.toFixed(3);
+    }
+    if (emblemRef.current) {
+      emblemRef.current.style.transform = `translate3d(${(s.ry * 0.55).toFixed(2)}px, ${(-s.rx * 0.55).toFixed(2)}px, 24px)`;
+    }
+    if (ctaRef.current) {
+      ctaRef.current.style.transform = `translate3d(${(s.ry * 0.35).toFixed(2)}px, ${(-s.rx * 0.35).toFixed(2)}px, 18px)`;
+    }
+
+    const done =
+      Math.abs(s.trx - s.rx) < 0.03 &&
+      Math.abs(s.try - s.ry) < 0.03 &&
+      Math.abs(s.tsx - s.sx) < 0.15 &&
+      Math.abs(s.tso - s.so) < 0.01;
+
+    if (done) {
+      s.raf = 0;
+      if (s.trx === 0 && s.try === 0 && cardRef.current) {
+        cardRef.current.style.transform = 'perspective(820px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+      }
+      if (s.tso === 0 && sheenRef.current) {
+        sheenRef.current.style.opacity = '0';
+      }
+      return;
+    }
+
+    s.raf = requestAnimationFrame(tick);
+  };
+
+  const ensureRaf = () => {
+    const s = stateRef.current;
+    if (!s.raf) s.raf = requestAnimationFrame(tick);
+  };
+
+  const handlePointerMove = (e) => {
+    const s = stateRef.current;
+    if (!s.finePointer || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    s.try = (px - 0.5) * 14;
+    s.trx = (0.5 - py) * 11;
+    s.tsx = px * 170 - 35;
+    s.tso = 1;
+    ensureRaf();
+  };
+
+  const handlePointerLeave = () => {
+    const s = stateRef.current;
+    s.trx = 0;
+    s.try = 0;
+    s.tsx = -60;
+    s.tso = 0;
+    ensureRaf();
+  };
+
+  return (
+    <div
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative"
+      style={{ perspective: '820px' }}
+    >
+      <div
+        ref={cardRef}
+        onClick={onClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        style={{
+          transformStyle: 'preserve-3d',
+          willChange: 'transform',
+          background: isFleet
+            ? 'linear-gradient(138deg, #2b2110 0%, #13110e 52%, #2c200d 100%)'
+            : 'linear-gradient(138deg, #1d193a 0%, #10111a 52%, #1d183b 100%)',
+          boxShadow: isFleet
+            ? '0 14px 30px -14px rgba(180,120,25,0.45), inset 0 1px 0 rgba(252,211,77,0.38)'
+            : '0 14px 30px -14px rgba(107,98,242,0.5), inset 0 1px 0 rgba(165,160,255,0.38)',
+        }}
+        className={`relative w-full rounded-[22px] p-4 text-left border overflow-visible cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 ${
+          isFleet
+            ? 'border-amber-300/25 focus-visible:ring-amber-400/60'
+            : 'border-indigo-300/25 focus-visible:ring-indigo-400/60'
+        }`}
+      >
+        {/* Clipped decorative layers (edge sheen + moving specular beam) */}
+        <div className="absolute inset-0 rounded-[22px] overflow-hidden pointer-events-none" aria-hidden="true">
+          <div
+            className="absolute top-0 inset-x-0 h-[1.5px]"
+            style={{
+              background: isFleet
+                ? 'linear-gradient(90deg, transparent 8%, rgba(252,211,77,0.9) 50%, transparent 92%)'
+                : 'linear-gradient(90deg, transparent 8%, rgba(165,160,255,0.95) 50%, transparent 92%)',
+            }}
+          />
+          <div
+            className="absolute -top-10 -right-8 w-36 h-36 rounded-full"
+            style={{
+              background: isFleet
+                ? 'radial-gradient(circle, rgba(245,180,75,0.28) 0%, transparent 70%)'
+                : 'radial-gradient(circle, rgba(107,98,242,0.36) 0%, transparent 70%)',
+            }}
+          />
+          <div
+            className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full"
+            style={{
+              background: isFleet
+                ? 'radial-gradient(circle, rgba(217,119,6,0.16) 0%, transparent 72%)'
+                : 'radial-gradient(circle, rgba(52,211,153,0.14) 0%, transparent 72%)',
+            }}
+          />
+          <div
+            ref={sheenRef}
+            className="absolute inset-y-[-20%] w-[52%] will-change-transform"
+            style={{
+              opacity: 0,
+              transform: 'translate3d(-60%, 0, 0) skewX(-18deg)',
+              background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.16) 50%, transparent 100%)',
+            }}
+          />
+        </div>
+
+        {/* Content row */}
+        <div className="relative flex items-center gap-3.5" style={{ transformStyle: 'preserve-3d' }}>
+          {/* Layered 3D Metallic Emblem */}
+          <div
+            ref={emblemRef}
+            className="relative w-12 h-12 shrink-0 will-change-transform"
+            style={{ transform: 'translate3d(0, 0, 24px)', transformStyle: 'preserve-3d' }}
+            aria-hidden="true"
+          >
+            <div
+              className="absolute inset-0 rounded-[15px] rotate-[-8deg] opacity-60"
+              style={{
+                background: isFleet
+                  ? 'linear-gradient(145deg, rgba(252,211,77,0.35), rgba(120,75,10,0.2))'
+                  : 'linear-gradient(145deg, rgba(129,122,255,0.4), rgba(52,211,153,0.18))',
+                border: '1px solid rgba(255,255,255,0.16)',
+              }}
+            />
+            <div
+              className="absolute inset-0 rounded-[15px] flex items-center justify-center border border-white/30"
+              style={{
+                background: isFleet
+                  ? 'linear-gradient(145deg, #f5b947 0%, #9a6310 100%)'
+                  : 'linear-gradient(145deg, #7c73ff 0%, #3d35a3 100%)',
+                boxShadow: 'inset 0 1.5px 1px rgba(255,255,255,0.45), 0 8px 16px -6px rgba(0,0,0,0.55)',
+              }}
+            >
+              <i
+                className={`fa-solid ${isFleet ? 'fa-route' : 'fa-crown'} text-[18px] text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]`}
+              ></i>
+            </div>
+          </div>
+
+          {/* Untruncated crisp copy */}
+          <div className="min-w-0 flex-1" style={{ transform: 'translateZ(12px)' }}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-display text-[14.5px] font-semibold text-white tracking-[-0.015em] leading-snug">
+                {title}
+              </span>
+              <span
+                className={`font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] px-1.5 py-0.5 rounded-full border leading-none ${
+                  isFleet
+                    ? 'bg-amber-400/20 text-amber-200 border-amber-300/35'
+                    : 'bg-indigo-400/20 text-indigo-200 border-indigo-300/35'
+                }`}
+              >
+                {isFleet ? 'Flota' : 'Pro'}
+              </span>
+            </div>
+            <p className="text-[11.5px] text-white/75 leading-relaxed mt-1">
+              {desc}
+            </p>
+          </div>
+        </div>
+
+        {/* Bottom action bar (full width, clean separation, lifted in 3D) */}
+        <div
+          ref={ctaRef}
+          className="relative mt-3.5 pt-3 border-t border-white/[0.1] flex items-center justify-between gap-2 will-change-transform"
+          style={{ transform: 'translate3d(0, 0, 18px)' }}
+        >
+          <span className="text-[10.5px] text-white/55 font-medium">
+            {isFleet ? 'Control total para equipos y viajes' : 'Desbloquea todo el potencial de WayGass'}
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#111217] text-[11.5px] font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]">
+            <span>{cta}</span>
+            <i className="fa-solid fa-arrow-right text-[9.5px]" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const TIER_STYLES = {
   free: {
@@ -11,7 +259,7 @@ const TIER_STYLES = {
     upgradeIconWrap: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300',
     upgradeBorder: 'border-indigo-500/20 dark:border-indigo-400/25',
     upgradeTitle: 'Pásate a WayGass Pro',
-    upgradeDesc: 'Alertas, servicios, descuentos y favoritas sin límite.',
+    upgradeDesc: 'Alertas, servicios, descuentos y favoritas ilimitadas.',
     upgradeCta: 'Ver Pro',
     upgradeTarget: 'pro',
   },
@@ -242,30 +490,18 @@ export default function ProfileModal({
             </button>
           </div>
 
-          {/* Plan Upgrade Row (hidden for Fleet) */}
+          {/* 3D Upgrade Pass Card (hidden for Fleet) */}
           {resolvedTier !== 'fleet' && (
-            <div className={`rounded-[20px] px-3.5 py-3 bg-white dark:bg-[#1a1c24] border ${tier.upgradeBorder} flex items-center justify-between gap-3`}>
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 ${tier.upgradeIconWrap}`}>
-                  <i className="fa-solid fa-crown text-[13px]" aria-hidden="true"></i>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-slate-900 dark:text-[#f4f4f5] truncate leading-tight">
-                    {tier.upgradeTitle}
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-[#8e8f98] truncate mt-0.5 leading-tight">
-                    {tier.upgradeDesc}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onClose(); openSub(tier.upgradeTarget); }}
-                className="shrink-0 px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-[#111217] text-[11.5px] font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
-              >
-                {tier.upgradeCta}
-              </button>
-            </div>
+            <UpgradePass3D
+              target={tier.upgradeTarget}
+              title={tier.upgradeTitle}
+              desc={tier.upgradeDesc}
+              cta={tier.upgradeCta}
+              onClick={() => {
+                onClose();
+                openSub(tier.upgradeTarget);
+              }}
+            />
           )}
 
           {/* Grouped Navigation Menu */}
