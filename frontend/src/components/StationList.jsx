@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { Button } from 'glisse';
 
 const getHistoryFuelKey = (label) => {
  const normalized = String(label || '').trim().toLowerCase();
@@ -383,27 +384,30 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  </div>
 
  <div className="flex items-center gap-1.5 shrink-0">
- <button 
+ <Button
+ type="button"
+ variant="glass"
+ size="sm"
  onClick={(e) => { e.stopPropagation(); toggleExpand(s); }}
- className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors ${
- isExpanded
-   ? 'bg-black/[0.06] text-slate-900 border-black/15 dark:bg-white/10 dark:text-[#ededed] dark:border-[rgba(229,229,229,0.28)]'
-   : 'bg-transparent border-black/10 dark:border-[rgba(229,229,229,0.16)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-slate-600 dark:text-[#c2c2c2]'
- }`}
+ className="!h-7 !px-2.5 !text-[11px] !font-medium !gap-1"
  title="Ver servicios, ahorro, histórico y comunidad"
  >
  <span>{isExpanded ? 'Menos' : 'Detalles'}</span>
  <i className={`fa-solid fa-chevron-down text-[9px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
- </button>
- <a 
- href={getGpsUrl(s.lat, s.lng)} 
- target="_blank" 
- rel="noopener noreferrer" 
- className="bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium px-3 py-1.5 rounded-full transition text-[11px] inline-flex items-center gap-1 hover:opacity-90"
+ </Button>
+ <Button
+ type="button"
+ variant="filled"
+ size="sm"
+ onClick={(e) => {
+   e.stopPropagation();
+   window.open(getGpsUrl(s.lat, s.lng), '_blank', 'noopener,noreferrer');
+ }}
+ className="!h-7 !px-3 !text-[11px] !font-medium !gap-1"
  >
  <span>GPS</span>
  <i className="fa-solid fa-location-arrow text-[9px]"></i>
- </a>
+ </Button>
  </div>
  </div>
  </div>

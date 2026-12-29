@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from 'glisse';
 
 export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub, openSettings }) {
  if (!isOpen || !user) return null;
@@ -19,12 +20,18 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
  {/* Decoración superior Dusk Violet */}
  <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
 
- <button 
- onClick={onClose}
- className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-black text-slate-500 dark:text-slate-400 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition"
- >
- <i className="fa-solid fa-xmark text-sm"></i>
- </button>
+ <div className="absolute top-4 right-4 z-10">
+   <Button
+     type="button"
+     variant="glass"
+     size="sm"
+     onClick={onClose}
+     className="!w-8 !h-8 !min-w-0 !p-0"
+     aria-label="Cerrar perfil"
+     title="Cerrar perfil"
+     icon={<i className="fa-solid fa-xmark text-xs"></i>}
+   />
+ </div>
 
  <div className="flex flex-col items-center mt-2">
  {/* Avatar inicial */}

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Button } from 'glisse';
 
 export default function Header({ isPro, openSettings, openSub, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,16 +63,20 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
         )}
 
         {/* Perfil de Usuario */}
-        <button 
+        <Button
           type="button"
-          onClick={openProfile} 
-          className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-[rgba(229,229,229,0.2)] hover:border-black/30 dark:hover:border-white/50 transition p-0.5 cursor-pointer shrink-0"
+          variant="glass"
+          size="sm"
+          onClick={openProfile}
+          className="!w-8 !h-8 !min-w-0 !p-0 shrink-0"
+          aria-label={user?.name ? `Perfil de ${user.name}` : "Mi Perfil"}
           title={user?.name ? `Perfil de ${user.name}` : "Mi Perfil"}
-        >
-          <div className="w-full h-full rounded-full bg-black/[0.06] dark:bg-[#161616] flex items-center justify-center text-slate-700 dark:text-[#ededed] font-medium text-xs">
-            {user?.name ? user.name.charAt(0).toUpperCase() : <i className="fa-regular fa-user text-[11px]"></i>}
-          </div>
-        </button>
+          icon={
+            user?.name
+              ? <span className="font-medium text-xs leading-none">{user.name.charAt(0).toUpperCase()}</span>
+              : <i className="fa-regular fa-user text-[11px]"></i>
+          }
+        />
 
         {/* Ajustes de la App */}
         <button 

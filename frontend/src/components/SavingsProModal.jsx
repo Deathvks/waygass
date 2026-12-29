@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Button } from 'glisse';
 
 function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
   const wrapRef = useRef(null);
@@ -301,14 +302,18 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
           <div className="dimension-violet-line absolute top-0 inset-x-0" />
           <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="absolute top-4 right-4 w-8 h-8 rounded-full border border-black/10 dark:border-[rgba(229,229,229,0.14)] bg-black/[0.04] dark:bg-white/[0.06] text-slate-500 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-white flex items-center justify-center z-20 cursor-pointer"
-          >
-            <i className="fa-solid fa-xmark text-xs"></i>
-          </button>
+          <div className="absolute top-4 right-4 z-20">
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              onClick={onClose}
+              className="!w-8 !h-8 !min-w-0 !p-0"
+              aria-label="Cerrar"
+              title="Cerrar"
+              icon={<i className="fa-solid fa-xmark text-xs"></i>}
+            />
+          </div>
 
           <SavingsCompare3D
             avgPrice={stats?.avg || 0}

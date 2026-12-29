@@ -7,7 +7,7 @@ import SearchBar from './components/SearchBar';
 import Filters, { FUELS } from './components/Filters';
 import StationList from './components/StationList';
 import NavigationDock from './components/NavigationDock';
-import { Glass, SegmentedControl } from 'glisse';
+import { Button, Glass, SegmentedControl } from 'glisse';
 import { Toaster, toast } from 'sonner';
 
 const MapView = lazy(() => import('./components/MapView'));
@@ -1284,17 +1284,19 @@ function App({ initialAuth = false }) {
                </span>
                <span className="text-[10px] text-slate-400 dark:text-[#686868]">€</span>
              </div>
-             <button
+             <Button
                type="button"
+               variant="glass"
+               size="sm"
                onClick={() => {
                  setSelectedStationId(null);
                  setPreviewDismissed(true);
                }}
-               className="w-6 h-6 rounded-full bg-black/5 dark:bg-white/10 text-slate-500 dark:text-[#c2c2c2] flex items-center justify-center shrink-0"
+               className="!w-6 !h-6 !min-w-0 !p-0 shrink-0"
+               aria-label="Ocultar tarjeta"
                title="Ocultar tarjeta"
-             >
-               <i className="fa-solid fa-xmark text-[10px]"></i>
-             </button>
+               icon={<i className="fa-solid fa-xmark text-[10px]"></i>}
+             />
            </div>
          </div>
 
@@ -1318,25 +1320,28 @@ function App({ initialAuth = false }) {
            </div>
 
            <div className="flex items-center gap-1.5 shrink-0">
-             <button
+             <Button
                type="button"
+               variant="glass"
+               size="sm"
                onClick={() => {
                  setSelectedStationId(st.id);
                  setActiveTab('list');
                }}
-               className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-black/10 dark:border-[rgba(229,229,229,0.18)] text-slate-700 dark:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10"
+               className="!h-7 !px-2.5 !text-[11px] !font-medium"
              >
                Detalles
-             </button>
-             <a
-               href={getGpsUrl(st.lat, st.lng)}
-               target="_blank"
-               rel="noopener noreferrer"
-               className="px-3 py-1 rounded-full text-[11px] font-medium bg-slate-900 dark:bg-white text-white dark:text-[#161616] inline-flex items-center gap-1"
+             </Button>
+             <Button
+               type="button"
+               variant="filled"
+               size="sm"
+               onClick={() => window.open(getGpsUrl(st.lat, st.lng), '_blank', 'noopener,noreferrer')}
+               className="!h-7 !px-3 !text-[11px] !font-medium !gap-1"
              >
                <span>GPS</span>
                <i className="fa-solid fa-location-arrow text-[9px]"></i>
-             </a>
+             </Button>
            </div>
          </div>
        </Glass>

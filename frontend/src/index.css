@@ -208,6 +208,31 @@
   }
 }
 
+/* Alinea el color de glisse (Switch, Slider, Button) con el tema y acento de la app */
+:root,
+[data-theme="light"] {
+  --lg-on: var(--app-primary, #161616);
+  --lg-fill: var(--app-primary, #161616);
+}
+
+html.dark,
+[data-theme="dark"] {
+  --lg-on: var(--app-primary, #ffffff);
+  --lg-fill: var(--app-primary, #ffffff);
+}
+
+html.dark.theme-mono .lg-button[data-variant="filled"] {
+  color: #161616;
+}
+
+html.dark.theme-mono .lg-switch[aria-checked="true"] .lg-switch-thumb {
+  background-color: rgba(22, 22, 22, 0.72);
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    inset 0 2px 1px rgb(255 255 255 / 0.25);
+}
+
 /* Mantiene las gotas elevadas de glisse siempre por encima de fondos y contenedores vecinos (unlayered para prevalecer sobre glisse/styles.css) */
 .lg-tab-bar,
 .lg-segmented,

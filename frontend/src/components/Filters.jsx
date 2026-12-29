@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Select from 'react-select';
-import { SegmentedControl, Switch } from 'glisse';
+import { Button, SegmentedControl, Switch } from 'glisse';
 
 export const FUELS = [
   { id: 'g95', label: 'Gasolina 95' },
@@ -435,13 +435,16 @@ export default function Filters({ filters, setFilters }) {
                 <i className="fa-solid fa-sliders text-slate-500 dark:text-[#c2c2c2] text-sm"></i>
                 <span>Opciones de Búsqueda</span>
               </h2>
-              <button 
-                onClick={closeModal} 
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-200/60 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-white/20 active:scale-95 transition-all cursor-pointer" 
+              <Button
+                type="button"
+                variant="glass"
+                size="sm"
+                onClick={closeModal}
+                className="!w-8 !h-8 !min-w-0 !p-0"
+                aria-label="Cerrar opciones"
                 title="Cerrar opciones"
-              >
-                <i className="fa-solid fa-xmark text-sm"></i>
-              </button>
+                icon={<i className="fa-solid fa-xmark text-xs"></i>}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-50">

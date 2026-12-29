@@ -1,7 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { SegmentedControl, Switch } from 'glisse';
+import { Button, SegmentedControl, Switch } from 'glisse';
 import SniffingPanel from './SniffingPanel';
 
 export default function SettingsModal({ 
@@ -168,9 +168,16 @@ export default function SettingsModal({
             <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
             </h2>
-            <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center border border-transparent dark:border-[rgba(229,229,229,0.14)] bg-black/5 dark:bg-white/[0.06] text-slate-500 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] rounded-full transition">
-              <i className="fa-solid fa-xmark text-xs"></i>
-            </button>
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              onClick={handleClose}
+              className="!w-8 !h-8 !min-w-0 !p-0"
+              aria-label="Cerrar ajustes"
+              title="Cerrar ajustes"
+              icon={<i className="fa-solid fa-xmark text-xs"></i>}
+            />
           </div>
           
           <div className="flex justify-center">

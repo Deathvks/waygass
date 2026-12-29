@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Button } from 'glisse';
 
 function ProCard3D() {
   const wrapRef = useRef(null);
@@ -241,9 +242,18 @@ export default function SubscriptionModal({ isOpen, onClose, onActivatePro }) {
  
  <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto -mt-2 mb-1 sm:hidden"></div>
 
- <button onClick={onClose} className="absolute top-5 right-5 w-8 h-8 rounded-full border border-transparent dark:border-[rgba(229,229,229,0.14)] flex items-center justify-center text-slate-400 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] z-20">
- <i className="fa-solid fa-xmark text-xs"></i>
- </button>
+ <div className="absolute top-5 right-5 z-20">
+   <Button
+     type="button"
+     variant="glass"
+     size="sm"
+     onClick={onClose}
+     className="!w-8 !h-8 !min-w-0 !p-0"
+     aria-label="Cerrar"
+     title="Cerrar"
+     icon={<i className="fa-solid fa-xmark text-xs"></i>}
+   />
+ </div>
 
  <div className="flex flex-col items-center justify-center py-6 px-4 text-center">
  

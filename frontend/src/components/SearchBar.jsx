@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Button } from 'glisse';
 
 export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }) {
   const [query, setQuery] = useState('');
@@ -74,34 +75,36 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
         )}
         
         {!loadingSearch && query.length > 0 && (
-          <button 
-            type="button"
-            onClick={() => {
-              setQuery('');
-              onGps();
-            }}
-            className="absolute right-3 w-6 h-6 flex items-center justify-center bg-slate-200/50 dark:bg-white/10 hover:bg-slate-300/50 dark:hover:bg-white/20 text-slate-500 dark:text-slate-400 rounded-full transition-colors"
-            title="Limpiar búsqueda"
-          >
-            <i className="fa-solid fa-xmark text-xs"></i>
-          </button>
+          <div className="absolute right-2">
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              onClick={() => {
+                setQuery('');
+                onGps();
+              }}
+              className="!w-6 !h-6 !min-w-0 !p-0"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+              icon={<i className="fa-solid fa-xmark text-[10px]"></i>}
+            />
+          </div>
         )}
       </div>
 
       <div className="w-[1px] h-5 bg-black/10 dark:bg-[rgba(229,229,229,0.16)] shrink-0 mx-1"></div>
 
-      <button 
-        type="button" 
+      <Button
+        type="button"
+        variant={isUsingGps ? 'filled' : 'glass'}
+        size="sm"
         onClick={onGps}
+        aria-label="Usar mi ubicación actual (GPS)"
         title="Usar mi ubicación actual (GPS)"
-        className={`shrink-0 w-8 h-8 transition flex items-center justify-center rounded-full ${
-          isUsingGps 
-            ? "bg-slate-900 text-white dark:bg-white dark:text-[#161616]" 
-            : "text-slate-500 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10"
-        }`}
-      >
-        <i className="fa-solid fa-location-crosshairs text-xs"></i>
-      </button>
+        className="shrink-0 !w-8 !h-8 !min-w-0 !p-0"
+        icon={<i className="fa-solid fa-location-crosshairs text-xs"></i>}
+      />
 
       {showSuggestions && suggestions.length > 0 && (
         <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#161616] rounded-[18px] border border-black/10 dark:border-[rgba(229,229,229,0.18)] overflow-hidden z-[500]">
