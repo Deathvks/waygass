@@ -1,151 +1,298 @@
 import React from 'react';
 import { Button } from 'glisse';
 
-export default function ProfileModal({ isOpen, onClose, user, planTier, onLogout, openSub, openSettings, openGarage, openFleet, openAlerts }) {
- if (!isOpen || !user) return null;
+const TIER_STYLES = {
+  free: {
+    label: 'Gratis',
+    badge: 'FREE',
+    topLine: 'linear-gradient(90deg, transparent 8%, rgba(226,232,240,0.65) 50%, transparent 92%)',
+    glow: 'rgba(148,163,184,0.2)',
+    pill: 'bg-white/10 text-white/85 border-white/20',
+    avatarBg: 'linear-gradient(145deg, #2d3140 0%, #151720 100%)',
+    upgradeTitle: 'Pásate a WayGass Pro',
+    upgradeDesc: 'Alertas, servicios, descuentos y favoritas ilimitadas.',
+    upgradeCta: 'Ver Pro',
+    upgradeTarget: 'pro',
+  },
+  pro: {
+    label: 'Pro',
+    badge: 'PRO',
+    topLine: 'linear-gradient(90deg, transparent 8%, rgba(129,122,255,0.95) 50%, transparent 92%)',
+    glow: 'rgba(107,98,242,0.34)',
+    pill: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35',
+    avatarBg: 'linear-gradient(145deg, #4b46b5 0%, #1e1d4a 100%)',
+    upgradeTitle: 'Pásate al plan Flota',
+    upgradeDesc: 'Hasta 10 vehículos, comparador en ruta y CSV/PDF.',
+    upgradeCta: 'Ver Flota',
+    upgradeTarget: 'fleet',
+  },
+  fleet: {
+    label: 'Flota',
+    badge: 'FLOTA',
+    topLine: 'linear-gradient(90deg, transparent 8%, rgba(245,196,105,0.95) 50%, transparent 92%)',
+    glow: 'rgba(245,180,75,0.26)',
+    pill: 'bg-amber-400/18 text-amber-200 border-amber-300/35',
+    avatarBg: 'linear-gradient(145deg, #b58429 0%, #3d2c0e 100%)',
+  },
+};
 
- const resolvedTier = planTier || (user.subscription === 'fleet' ? 'fleet' : (user.subscription === 'pro' || user.subscription === 'premium' || user.isPro) ? 'pro' : 'free');
- const isPro = resolvedTier === 'pro' || resolvedTier === 'fleet';
- const planLabel = resolvedTier === 'fleet' ? 'Flota' : resolvedTier === 'pro' ? 'Pro' : 'Gratis';
+export default function ProfileModal({
+  isOpen,
+  onClose,
+  user,
+  planTier,
+  onLogout,
+  openSub,
+  openSettings,
+  openGarage,
+  openFleet,
+  openAlerts,
+  favoriteCount = 0,
+  garageCount = 0,
+  activeCarName = '',
+  alertsCount = 0,
+  triggeredAlertsCount = 0,
+}) {
+  if (!isOpen || !user) return null;
 
- return (
- <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
- {/* Fondo borroso y oscuro */}
- <div 
- className="absolute inset-0 bg-black/60 transition-opacity"
- onClick={onClose}
- ></div>
+  const resolvedTier =
+    planTier ||
+    (user.subscription === 'fleet'
+      ? 'fleet'
+      : user.subscription === 'pro' || user.subscription === 'premium' || user.isPro
+        ? 'pro'
+        : 'free');
+  const isPro = resolvedTier === 'pro' || resolvedTier === 'fleet';
+  const tier = TIER_STYLES[resolvedTier] || TIER_STYLES.free;
+  const maxVehicles = resolvedTier === 'fleet' ? 10 : resolvedTier === 'pro' ? 3 : 1;
 
- {/* Contenido del modal */}
- <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
- 
- {/* Decoración superior Dusk Violet */}
- <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
+  const firstInitial = (user.name || '?').trim().charAt(0).toUpperCase();
+  const secondInitial = (user.lastName || '').trim().charAt(0).toUpperCase();
+  const initials = `${firstInitial}${secondInitial}`;
+  const fullName = [user.name, user.lastName].filter(Boolean).join(' ') || 'Conductor WayGass';
 
- <div className="absolute top-4 right-4 z-10">
-   <Button
-     type="button"
-     variant="glass"
-     size="sm"
-     onClick={onClose}
-     className="!w-8 !h-8 !min-w-0 !p-0"
-     aria-label="Cerrar perfil"
-     title="Cerrar perfil"
-     icon={<i className="fa-solid fa-xmark text-xs"></i>}
-   />
- </div>
+  const menuRows = [
+    openGarage && {
+      key: 'garage',
+      icon: 'fa-car-side',
+      iconWrap: 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-800 dark:text-white',
+      title: 'Mi Garaje',
+      subtitle: activeCarName
+        ? `${activeCarName} · ${garageCount}/${maxVehicles} plaza${maxVehicles === 1 ? '' : 's'}`
+        : `${garageCount}/${maxVehicles} vehículo${maxVehicles === 1 ? '' : 's'} configurado${maxVehicles === 1 ? '' : 's'}`,
+      onClick: () => { onClose(); openGarage(); },
+    },
+    openAlerts && {
+      key: 'alerts',
+      icon: 'fa-bell',
+      iconWrap: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300',
+      title: 'Alertas de precio',
+      subtitle: !isPro
+        ? 'Avisos automáticos cuando baje el precio'
+        : triggeredAlertsCount > 0
+          ? `${triggeredAlertsCount} objetivo${triggeredAlertsCount === 1 ? '' : 's'} alcanzado${triggeredAlertsCount === 1 ? '' : 's'}`
+          : alertsCount > 0
+            ? `${alertsCount} alerta${alertsCount === 1 ? '' : 's'} guardada${alertsCount === 1 ? '' : 's'}`
+            : 'Crea alertas en tus favoritas',
+      lockBadge: !isPro ? 'PRO' : null,
+      lockClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/25',
+      pulseDot: isPro && triggeredAlertsCount > 0,
+      onClick: () => { onClose(); openAlerts(); },
+    },
+    openFleet && {
+      key: 'fleet',
+      icon: 'fa-route',
+      iconWrap: 'bg-amber-500/12 text-amber-600 dark:text-amber-300',
+      title: 'Flota & En ruta',
+      subtitle: 'Comparador OSRM y exportación CSV/PDF',
+      lockBadge: resolvedTier !== 'fleet' ? 'FLOTA' : null,
+      lockClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25',
+      onClick: () => { onClose(); openFleet(); },
+    },
+    {
+      key: 'settings',
+      icon: 'fa-gear',
+      iconWrap: 'bg-black/[0.05] dark:bg-white/[0.08] text-slate-600 dark:text-[#d4d4d8]',
+      title: 'Ajustes de la app',
+      subtitle: 'Tema, tarjetas de descuento y GPS',
+      onClick: () => { onClose(); openSettings(); },
+    },
+  ].filter(Boolean);
 
- <div className="flex flex-col items-center mt-2">
- {/* Avatar inicial */}
- <div className="w-20 h-20 bg-gradient-to-tr from-primary/20 to-rose-100 rounded-full flex items-center justify-center mb-4 border-4 border-white dark:border-slate-900 relative">
- <span className="text-3xl font-black text-primary">{user.name.charAt(0).toUpperCase()}</span>
- {isPro && (
- <div className="absolute -bottom-1 -right-1 bg-slate-900 text-amber-300 w-7 h-7 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900">
- <i className="fa-solid fa-crown text-[11px] text-amber-300"></i>
- </div>
- )}
- </div>
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="absolute inset-0 bg-black/65 transition-opacity" onClick={onClose} />
 
- <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-0.5">
- {user.name} {user.lastName}
- </h3>
- 
- <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
- {user.email}
- </p>
-
- <div className="w-full space-y-3">
- {/* Estado de Suscripción */}
- <div className="bg-slate-50 dark:bg-white/[0.04] rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-white/[0.08]">
- <div>
- <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Plan Actual</p>
- <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{planLabel}</p>
- </div>
- {resolvedTier !== 'fleet' && (
- <button 
- onClick={() => { onClose(); openSub(resolvedTier === 'pro' ? 'fleet' : 'pro'); }}
- className="bg-slate-900 dark:bg-white hover:opacity-90 text-amber-300 dark:text-[#14151a] font-bold text-[11px] px-3 py-1.5 rounded-full transition active:scale-95"
- >
- <i className="fa-solid fa-crown mr-1.5 text-amber-400"></i>{resolvedTier === 'pro' ? 'Mejorar a Flota' : 'Mejorar a PRO'}
- </button>
- )}
- </div>
-
- 
-        {/* Mi Garaje */}
-        {openGarage && (
-          <button
-            type="button"
-            onClick={() => { onClose(); openGarage(); }}
-            className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
-          >
-            <i className="fa-solid fa-car text-base text-slate-500 dark:text-slate-400"></i>
-            Mi Garaje
-          </button>
-        )}
-
-        {/* Alertas de precio */}
-        {openAlerts && (
-          <button
-            type="button"
-            onClick={() => { onClose(); openAlerts(); }}
-            className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
-          >
-            <i className="fa-solid fa-bell text-base text-indigo-500 dark:text-indigo-300"></i>
-            <span>Alertas de precio</span>
-            {!isPro && (
-              <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 inline-flex items-center gap-1">
-                <i className="fa-solid fa-lock text-[7px]"></i>
-                PRO
-              </span>
-            )}
-          </button>
-        )}
-
-        {/* Flota & En ruta */}
-        {openFleet && (
-          <button
-            type="button"
-            onClick={() => { onClose(); openFleet(); }}
-            className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
-          >
-            <i className="fa-solid fa-route text-base text-amber-500"></i>
-            <span>Flota & En ruta</span>
-            {resolvedTier !== 'fleet' && (
-              <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 inline-flex items-center gap-1">
-                <i className="fa-solid fa-lock text-[7px]"></i>
-                FLOTA
-              </span>
-            )}
-          </button>
-        )}
-
-        {/* Ajustes */}
-        <button
-          onClick={() => { onClose(); openSettings(); }}
-          className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
+      <div
+        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+        className="relative w-full sm:max-w-[400px] bg-[#f5f5f7] dark:bg-[#111218] rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-black/10 dark:border-white/[0.11] p-4 sm:p-5 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 space-y-3.5"
+      >
+        {/* Obsidian Member Header Card */}
+        <div
+          className="relative rounded-[22px] p-4 text-white border border-white/[0.12] overflow-hidden"
+          style={{
+            background: 'linear-gradient(148deg, #1b1d28 0%, #0e0f15 56%, #141620 100%)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+          }}
         >
-          <i className="fa-solid fa-gear text-base text-slate-500 dark:text-slate-400"></i>
-          Ajustes de la App
+          <div
+            aria-hidden="true"
+            className="absolute top-0 inset-x-0 h-[1.5px] pointer-events-none"
+            style={{ background: tier.topLine }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -top-12 -right-8 w-44 h-44 rounded-full pointer-events-none"
+            style={{ background: `radial-gradient(circle, ${tier.glow} 0%, transparent 72%)` }}
+          />
+
+          <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Crisp Metallic Squircle Avatar */}
+              <div
+                className="relative w-13 h-13 rounded-[16px] border border-white/20 flex items-center justify-center shrink-0 shadow-lg"
+                style={{ background: tier.avatarBg }}
+              >
+                <span className="font-display text-lg font-medium tracking-[-0.02em] text-white">
+                  {initials}
+                </span>
+                {isPro && (
+                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#111218] border border-white/20 flex items-center justify-center">
+                    <i className="fa-solid fa-crown text-[8px] text-amber-300" aria-hidden="true"></i>
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className={`font-mono text-[8.5px] font-semibold tracking-[0.1em] uppercase px-2 py-0.5 rounded-full border ${tier.pill}`}>
+                    {tier.badge}
+                  </span>
+                  {user.role === 'admin' && (
+                    <span className="font-mono text-[8.5px] font-semibold tracking-[0.08em] uppercase px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                      ADMIN
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-display text-[16px] font-medium text-white truncate tracking-[-0.02em] mt-1 leading-tight">
+                  {fullName}
+                </h3>
+                <p className="text-[11.5px] text-white/55 truncate mt-0.5">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              onClick={onClose}
+              className="!w-8 !h-8 !min-w-0 !p-0 shrink-0"
+              style={{
+                '--lg-foreground': '#ffffff',
+                '--lg-glass': 'rgba(255,255,255,0.1)',
+                '--lg-field-glass': 'rgba(255,255,255,0.1)',
+                '--lg-field-outline': 'rgba(255,255,255,0.16)',
+              }}
+              aria-label="Cerrar perfil"
+              title="Cerrar perfil"
+              icon={<i className="fa-solid fa-xmark text-xs"></i>}
+            />
+          </div>
+
+          {/* Live Account Summary Strip */}
+          <div className="relative mt-4 pt-3 border-t border-white/[0.09] grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-[12px] py-1.5 bg-white/[0.04]">
+              <div className="font-display text-[15px] font-medium text-white tabular-nums leading-tight">
+                {favoriteCount}{!isPro ? <span className="text-[10.5px] text-white/45">/3</span> : null}
+              </div>
+              <div className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-white/45 mt-0.5">Favoritas</div>
+            </div>
+            <div className="rounded-[12px] py-1.5 bg-white/[0.04]">
+              <div className="font-display text-[15px] font-medium text-white tabular-nums leading-tight">
+                {garageCount}<span className="text-[10.5px] text-white/45">/{maxVehicles}</span>
+              </div>
+              <div className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-white/45 mt-0.5">Garaje</div>
+            </div>
+            <div className="rounded-[12px] py-1.5 bg-white/[0.04]">
+              <div className="font-display text-[15px] font-medium text-white tabular-nums leading-tight inline-flex items-center gap-1">
+                {isPro ? alertsCount : '—'}
+                {isPro && triggeredAlertsCount > 0 && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                )}
+              </div>
+              <div className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-white/45 mt-0.5">Alertas</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Plan Upgrade Strip (hidden for Fleet) */}
+        {resolvedTier !== 'fleet' && (
+          <div className="rounded-[18px] px-3.5 py-3 bg-white dark:bg-[#191b23] border border-black/[0.07] dark:border-white/[0.09] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[12.5px] font-medium text-slate-900 dark:text-[#f4f4f5] flex items-center gap-1.5">
+                <i className="fa-solid fa-crown text-[10px] text-amber-500"></i>
+                <span className="truncate">{tier.upgradeTitle}</span>
+              </div>
+              <p className="text-[10.5px] text-slate-500 dark:text-[#8e8f98] truncate mt-0.5">
+                {tier.upgradeDesc}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { onClose(); openSub(tier.upgradeTarget); }}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-[#111217] text-[11px] font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
+            >
+              {tier.upgradeCta}
+            </button>
+          </div>
+        )}
+
+        {/* Grouped Navigation Menu (iOS / Linear style) */}
+        <div className="rounded-[20px] bg-white dark:bg-[#191b23] border border-black/[0.07] dark:border-white/[0.09] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden">
+          {menuRows.map((row) => (
+            <button
+              key={row.key}
+              type="button"
+              onClick={row.onClick}
+              className="w-full px-3.5 py-3 flex items-center gap-3 text-left hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors cursor-pointer group"
+            >
+              <div className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 ${row.iconWrap}`}>
+                <i className={`fa-solid ${row.icon} text-[13px]`}></i>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[13.5px] font-medium text-slate-900 dark:text-[#f4f4f5] flex items-center gap-1.5 leading-tight">
+                  <span>{row.title}</span>
+                  {row.pulseDot && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  )}
+                  {row.lockBadge && (
+                    <span className={`text-[8.5px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${row.lockClass}`}>
+                      <i className="fa-solid fa-lock text-[7px]"></i>
+                      {row.lockBadge}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-[#8e8f98] truncate mt-0.5">
+                  {row.subtitle}
+                </div>
+              </div>
+              <i className="fa-solid fa-chevron-right text-[10px] text-slate-300 dark:text-[#525563] group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+            </button>
+          ))}
+        </div>
+
+        {/* Footer Logout */}
+        <button
+          type="button"
+          onClick={() => { onClose(); onLogout(); }}
+          className="w-full py-2.5 rounded-full text-[12.5px] font-medium text-rose-600 dark:text-rose-400 bg-rose-500/[0.08] hover:bg-rose-500/[0.14] border border-rose-500/15 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i className="fa-solid fa-arrow-right-from-bracket text-[11px]"></i>
+          <span>Cerrar sesión</span>
         </button>
-
-        {/* Cerrar Sesión */}
- <button
- onClick={() => {
- onClose();
- onLogout();
- }}
- className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-rose-500 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors flex items-center justify-center gap-2"
- >
- <i className="fa-solid fa-arrow-right-from-bracket text-sm"></i>
- Cerrar Sesión
- </button>
- </div>
- </div>
- </div>
- </div>
- );
+      </div>
+    </div>
+  );
 }
-
-
-

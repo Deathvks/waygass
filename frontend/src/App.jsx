@@ -1367,6 +1367,15 @@ function App({ initialAuth = false }) {
           openGarage={openGarage}
           openFleet={openFleet}
           openAlerts={() => openAlerts(null)}
+          favoriteCount={favoriteIds.length}
+          garageCount={Array.isArray(settings.garage) ? settings.garage.length : 0}
+          activeCarName={
+            Array.isArray(settings.garage)
+              ? (settings.garage.find(c => c.id === settings.activeGarageId)?.name || settings.garage[0]?.name || '')
+              : (settings.vehicleName || '')
+          }
+          alertsCount={priceAlerts.length}
+          triggeredAlertsCount={triggeredAlerts.length}
         />
  </Suspense>
  )}
