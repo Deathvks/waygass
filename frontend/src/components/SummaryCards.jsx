@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function SummaryCards({ stats, tankSize, isPro, onSavingsClick }) {
+export default React.memo(function SummaryCards({ stats, tankSize, isPro, onSavingsClick }) {
   const { min, avg, maxSavings } = stats;
 
   return (
@@ -43,4 +43,4 @@ export default function SummaryCards({ stats, tankSize, isPro, onSavingsClick })
       </button>
     </section>
   );
-}
+});

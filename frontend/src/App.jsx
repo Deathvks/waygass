@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue, lazy, Suspense } from 'react';
 import axios from 'axios';
 import Header from './components/Header';
 
@@ -369,7 +369,7 @@ function App({ initialAuth = false }) {
  }
  };
 
-  const toggleFavorite = async (stationId) => {
+  const toggleFavorite = useCallback(async (stationId) => {
     if (!authToken) {
       toast.error("Inicia sesión desde tu perfil para guardar favoritos.");
       return;
@@ -390,7 +390,7 @@ function App({ initialAuth = false }) {
       const errorMsg = e.response?.data?.error || e.message || "Error de red al guardar.";
       toast.error(e.response?.status === 401 ? "Sesión expirada. Vuelve a iniciar sesión." : errorMsg);
     }
-  };
+  }, [authToken]);
 
  // Cargar Perfil (antes fetchSettings)
  const fetchProfile = async () => {
@@ -859,121 +859,148 @@ function App({ initialAuth = false }) {
  return hasDayHeaders ? false : null;
  };
 
- const getGpsUrl = (lat, lng) => {
+ const getGpsUrl = useCallback((lat, lng) => {
  if (settings.gpsApp === 'waze') return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
  if (settings.gpsApp === 'apple') return `https://maps.apple.com/?daddr=${lat},${lng}`;
  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
- };
+ }, [settings.gpsApp]);
 
  const processedStations = useMemo(() => {
- let processed = stationsData.map(s => {
- const lat = parseCoord(s['Latitud']);
- const lng = parseCoord(s['Longitud (WGS84)']);
- let price = getFuelPrice(s, filters.fuelType);
+ if (!stationsData || stationsData.length === 0) return [];
 
- if (lat === null || lng === null || price === null) return null;
+ // Calcular la hora actual de Madrid UNA sola vez y cachear horarios repetidos (evita miles de Intl.DateTimeFormat)
+ const madridNow = getMadridNow();
+ const openCache = new Map();
+ const getCachedOpen = (sched) => {
+   if (openCache.has(sched)) return openCache.get(sched);
+   const val = isOpenNow(sched, madridNow);
+   openCache.set(sched, val);
+   return val;
+ };
 
- const brandLower = (s['Rótulo'] || '').toLowerCase();
- if (settings.isPro) {
- if (settings.cardWaylet && brandLower.includes('repsol')) price = Math.max(0.1, price - 0.05);
- if (settings.cardCepsa && (brandLower.includes('cepsa') || brandLower.includes('moeve'))) price = Math.max(0.1, price - 0.05);
+ const userLat = userLocation.lat;
+ const userLng = userLocation.lng;
+ const applyWaylet = Boolean(settings.isPro && settings.cardWaylet);
+ const applyCepsa = Boolean(settings.isPro && settings.cardCepsa);
+
+ let minP = Infinity;
+ let processed = [];
+ for (let i = 0; i < stationsData.length; i++) {
+   const s = stationsData[i];
+   const lat = parseCoord(s['Latitud']);
+   const lng = parseCoord(s['Longitud (WGS84)']);
+   let price = getFuelPrice(s, filters.fuelType);
+
+   if (lat === null || lng === null || price === null) continue;
+
+   if (applyWaylet || applyCepsa) {
+     const brandLower = (s['Rótulo'] || '').toLowerCase();
+     if (applyWaylet && brandLower.includes('repsol')) price = Math.max(0.1, price - 0.05);
+     if (applyCepsa && (brandLower.includes('cepsa') || brandLower.includes('moeve'))) price = Math.max(0.1, price - 0.05);
+   }
+
+   if (price < minP) minP = price;
+
+   const schedule = s['Horario'] || 'Horario no disponible';
+   const distance = calculateDistance(userLat, userLng, lat, lng);
+
+   processed.push({
+     id: s['IDEESS'].toString(),
+     brand: s['Rótulo'] || 'Gasolinera',
+     address: s['Dirección'],
+     town: s['Municipio'],
+     city: s['Municipio'],
+     priceFormatted: price ? price.toFixed(3) : '',
+     schedule,
+     lat,
+     lng,
+     price,
+     distance,
+     isOpen: getCachedOpen(schedule)
+   });
  }
 
- const schedule = s['Horario'] || 'Horario no disponible';
- const distance = calculateDistance(userLocation.lat, userLocation.lng, lat, lng); 
- 
- return {
- id: s['IDEESS'].toString(), brand: s['Rótulo'] || 'Gasolinera', address: s['Dirección'], town: s['Municipio'],
- city: s['Municipio'], priceFormatted: price ? price.toFixed(3) : '',
- schedule, lat, lng, price, distance, isOpen: isOpenNow(schedule)
- };
- }).filter(Boolean);
-
- // Calculate temporary min for price category filtering
- const tempPrices = processed.map(s => s.price);
- const minP = tempPrices.length ? Math.min(...tempPrices) : 0;
+ if (minP === Infinity) minP = 0;
 
  // Filtrar por favoritos si estamos en la vista de favoritos
  if (viewMode === 'favorites') {
- processed = processed.filter(s => favoriteIds.includes(s.id.toString()));
+   const favSet = new Set(favoriteIds);
+   processed = processed.filter(s => favSet.has(s.id));
  } else {
- // Estos filtros solo aplican en modo explorar
- if (filters.radius > 0) {
- let withinRadius = processed.filter(s => s.distance <= filters.radius);
- if (withinRadius.length === 0 && processed.length > 0) {
- console.warn(`[processedStations] El filtro de radio (${filters.radius}km) eliminó TODAS las gasolineras. Ignorando el filtro temporalmente para mostrar resultados.`);
- // No actualizamos 'processed', dejamos que pasen todas
- } else {
- processed = withinRadius;
- }
- }
- 
- if (filters.openNow) {
- processed = processed.filter(s => s.isOpen === true);
- }
- 
- if (filters.priceCategory === 'cheap') {
- processed = processed.filter(s => s.price - minP <= 0.03);
- }
- 
- if (filters.priceCategory === 'cheap_avg') {
- processed = processed.filter(s => s.price - minP <= 0.08);
- }
- 
- const selectedBrands = Array.isArray(filters.brands) && filters.brands.length > 0
-   ? filters.brands
-   : (filters.brand && filters.brand !== 'all' && filters.brand !== 'multi' ? [filters.brand] : []);
+   // Estos filtros solo aplican en modo explorar
+   if (filters.radius > 0) {
+     const withinRadius = processed.filter(s => s.distance <= filters.radius);
+     if (withinRadius.length > 0) {
+       processed = withinRadius;
+     }
+   }
 
- if (selectedBrands.length > 0 && !selectedBrands.includes('all')) {
-   const BRAND_ALIASES = {
-     PLENOIL: ['PLENOIL', 'PLENERGY'],
-     PLENERGY: ['PLENOIL', 'PLENERGY'],
-     CEPSA: ['CEPSA', 'MOEVE'],
-     MOEVE: ['CEPSA', 'MOEVE']
-   };
-   const mains = ['REPSOL', 'CEPSA', 'MOEVE', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PLENERGY', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
-   processed = processed.filter(s => {
-     const b = (s.brand || '').toUpperCase();
-     return selectedBrands.some(brandKey => {
-       if (brandKey === 'Otras') {
-         return !mains.some(m => b.includes(m));
-       }
-       const upper = brandKey.toUpperCase();
-       const aliases = BRAND_ALIASES[upper] || [upper];
-       return aliases.some(alias => b.includes(alias));
+   if (filters.openNow) {
+     processed = processed.filter(s => s.isOpen === true);
+   }
+
+   if (filters.priceCategory === 'cheap') {
+     processed = processed.filter(s => s.price - minP <= 0.03);
+   } else if (filters.priceCategory === 'cheap_avg') {
+     processed = processed.filter(s => s.price - minP <= 0.08);
+   }
+
+   const selectedBrands = Array.isArray(filters.brands) && filters.brands.length > 0
+     ? filters.brands
+     : (filters.brand && filters.brand !== 'all' && filters.brand !== 'multi' ? [filters.brand] : []);
+
+   if (selectedBrands.length > 0 && !selectedBrands.includes('all')) {
+     const BRAND_ALIASES = {
+       PLENOIL: ['PLENOIL', 'PLENERGY'],
+       PLENERGY: ['PLENOIL', 'PLENERGY'],
+       CEPSA: ['CEPSA', 'MOEVE'],
+       MOEVE: ['CEPSA', 'MOEVE']
+     };
+     const mains = ['REPSOL', 'CEPSA', 'MOEVE', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PLENERGY', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
+     processed = processed.filter(s => {
+       const b = (s.brand || '').toUpperCase();
+       return selectedBrands.some(brandKey => {
+         if (brandKey === 'Otras') {
+           return !mains.some(m => b.includes(m));
+         }
+         const upper = brandKey.toUpperCase();
+         const aliases = BRAND_ALIASES[upper] || [upper];
+         return aliases.some(alias => b.includes(alias));
+       });
      });
-   });
- }
+   }
  }
 
  const CONSUMPTION_L_PER_KM = 0.065; // 6,5 L / 100 km aprox.
  const tankLiters = settings.tankSize || 50;
  let nearestStation = null;
- processed = processed.map(s => {
+ for (let i = 0; i < processed.length; i++) {
+   const s = processed[i];
    const travelCost = (s.distance * 2) * CONSUMPTION_L_PER_KM * s.price;
-   const realCost = (tankLiters * s.price) + travelCost;
-   const enriched = { ...s, travelCost, realCost };
+   s.travelCost = travelCost;
+   s.realCost = (tankLiters * s.price) + travelCost;
    if (!nearestStation || s.distance < nearestStation.distance) {
-     nearestStation = enriched;
+     nearestStation = s;
    }
-   return enriched;
- });
+ }
 
  if (nearestStation) {
-   processed = processed.map(s => ({
-     ...s,
-     extraKmVsNearest: s.distance - nearestStation.distance,
-     netSavingsVsNearest: nearestStation.realCost - s.realCost,
-     isNearest: s.id === nearestStation.id
-   }));
+   for (let i = 0; i < processed.length; i++) {
+     const s = processed[i];
+     s.extraKmVsNearest = s.distance - nearestStation.distance;
+     s.netSavingsVsNearest = nearestStation.realCost - s.realCost;
+     s.isNearest = s.id === nearestStation.id;
+   }
  }
 
  if (filters.sortBy === 'realCost') processed.sort((a, b) => a.realCost - b.realCost);
- if (filters.sortBy === 'price') processed.sort((a, b) => a.price - b.price);
- if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
+ else if (filters.sortBy === 'price') processed.sort((a, b) => a.price - b.price);
+ else if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
  return processed;
- }, [stationsData, filters, userLocation, settings, viewMode, favoriteIds]);
+ }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, settings.isPro, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
+
+ const deferredMapStations = useDeferredValue(processedStations);
 
  const { minPrice, avgPrice, stats } = useMemo(() => {
    if (!processedStations.length) {
@@ -1015,10 +1042,25 @@ function App({ initialAuth = false }) {
    setFilters(prev => ({ ...prev, province: 'auto' }));
    await detectProvince(center.lat, center.lng);
  }, []);
+ const openSecurity = useCallback(() => setActiveTab('security'), []);
+ const openSettings = useCallback(() => setSettingsOpen(true), []);
+ const openSub = useCallback(() => setSubOpen(true), []);
+ const openProfile = useCallback(() => setProfileOpen(true), []);
+ const openSavingsPro = useCallback(() => setSavingsProOpen(true), []);
+
  const activeFuelLabel = FUELS.find(f => f.id === filters.fuelType)?.label || 'Carburante';
  const bestStation = useMemo(() => {
    if (!processedStations.length) return null;
-   return [...processedStations].sort((a, b) => (a.realCost ?? Infinity) - (b.realCost ?? Infinity))[0];
+   let best = processedStations[0];
+   let bestCost = best.realCost ?? Infinity;
+   for (let i = 1; i < processedStations.length; i++) {
+     const c = processedStations[i].realCost ?? Infinity;
+     if (c < bestCost) {
+       best = processedStations[i];
+       bestCost = c;
+     }
+   }
+   return best;
  }, [processedStations]);
  const mobilePreviewStation = useMemo(() => {
    if (activeTab !== 'map') return null;
@@ -1182,11 +1224,11 @@ function App({ initialAuth = false }) {
      className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]"
      style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
    >
-     <Header openSecurity={() => setActiveTab("security")} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
-       openSettings={() => setSettingsOpen(true)} 
-       openSub={() => setSubOpen(true)}
+     <Header openSecurity={openSecurity} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
+       openSettings={openSettings} 
+       openSub={openSub}
        user={authUser}
-       openProfile={() => setProfileOpen(true)}
+       openProfile={openProfile}
      />
      <div className="mt-3">
        <SearchBar onSearch={handleSearch} onGps={() => getUserGPS(true)} loadingSearch={loading} isUsingGps={isUsingGps} />
@@ -1199,7 +1241,7 @@ function App({ initialAuth = false }) {
    tankSize={settings.tankSize}
    refuelAmount={settings.refuelAmount || 20}
    isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'}
-   onSavingsClick={() => setSavingsProOpen(true)}
+   onSavingsClick={openSavingsPro}
  />
  <Filters filters={filters} setFilters={setFilters} />
  <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 flex justify-center">
@@ -1245,7 +1287,7 @@ function App({ initialAuth = false }) {
  <div className="absolute inset-0 z-0">
  <Suspense fallback={<PanelLoader />}>
  <MapView settings={settings} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
- stations={processedStations} 
+ stations={deferredMapStations} 
  minPrice={minPrice} 
  getGpsUrl={getGpsUrl}
  selectedStationId={selectedStationId}

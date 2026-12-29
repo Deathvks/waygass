@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from 'glisse';
 
-export default function Header({ isPro, openSettings, openSub, user, openProfile, openSecurity }) {
+export default React.memo(function Header({ isPro, openSettings, openSub, user, openProfile, openSecurity }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -196,4 +196,4 @@ export default function Header({ isPro, openSettings, openSub, user, openProfile
       </div>
     </header>
   );
-}
+});

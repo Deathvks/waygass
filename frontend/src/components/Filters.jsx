@@ -35,7 +35,7 @@ export const BRAND_OPTIONS = [
   { value: 'Otras', label: 'Otras marcas independientes' }
 ];
 
-export default function Filters({ filters, setFilters }) {
+export default React.memo(function Filters({ filters, setFilters }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -111,12 +111,13 @@ export default function Filters({ filters, setFilters }) {
   );
 
   useEffect(() => {
+    if (!isOpen) return;
     const syncDark = () => setIsDark(document.documentElement.classList.contains('dark'));
     syncDark();
     const observer = new MutationObserver(syncDark);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
-  }, []);
+  }, [isOpen]);
 
   // Múltiples marcas seleccionadas
   const selectedBrands = Array.isArray(brands)
@@ -586,4 +587,4 @@ export default function Filters({ filters, setFilters }) {
       , document.body)}
     </div>
   );
-}
+});

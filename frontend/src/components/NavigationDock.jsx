@@ -1,7 +1,7 @@
 import React from 'react';
 import { TabBar } from 'glisse';
 
-export default function NavigationDock({ activeTab, setActiveTab, isAdmin }) {
+export default React.memo(function NavigationDock({ activeTab, setActiveTab, isAdmin }) {
   const items = [
     {
       value: 'map',
@@ -39,5 +39,5 @@ export default function NavigationDock({ activeTab, setActiveTab, isAdmin }) {
       />
     </div>
   );
-}
+});
 

@@ -1,6 +1,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 require('./config/jwtSecret'); // Validar JWT_SECRET obligatorio antes de arrancar
 const express = require('express');
+const zlib = require('zlib');
 const cors = require('cors');
 const helmet = require('helmet');
 const cron = require('node-cron');
@@ -76,6 +77,36 @@ const corsOptions = {
 app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json());
+
+// Compresión Gzip ligera para respuestas JSON grandes (reduce /api/gas hasta un ~85%)
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) return next();
+
+  const originalJson = res.json.bind(res);
+  res.json = (body) => {
+    try {
+      const str = JSON.stringify(body);
+      if (!str || Buffer.byteLength(str, 'utf8') < 1536) {
+        return originalJson(body);
+      }
+      zlib.gzip(str, { level: 6 }, (err, compressed) => {
+        if (err || res.headersSent) {
+          return originalJson(body);
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', compressed.length);
+        res.end(compressed);
+      });
+      return res;
+    } catch (_) {
+      return originalJson(body);
+    }
+  };
+  next();
+});
 
 // Sincronizar Base de Datos
 db.sequelize.sync().then(async () => {

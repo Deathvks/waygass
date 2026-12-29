@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import 'overlayscrollbars/styles/overlayscrollbars.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import 'flag-icons/css/flag-icons.min.css';
 import 'glisse/styles.css';
 
 import CookiesBanner from './components/CookiesBanner.jsx';
@@ -75,7 +74,7 @@ const applyThemeAndColor = () => {
   document.documentElement.style.setProperty('--app-secondary', c.secondary);
 };
 
-const WrappedPage = ({ children }) => {
+const WrappedPage = ({ children, useOverlayScroll = true }) => {
   useEffect(() => {
     applyThemeAndColor();
     if (!document.querySelector('script[src*="adsbygoogle.js"]') && (window.location.pathname.startsWith('/blog') || window.location.pathname.startsWith('/gasolineras') || window.location.pathname === '/legal' || window.location.pathname === '/privacidad' || window.location.pathname === '/cookies' || window.location.pathname === '/sobre-nosotros' || window.location.pathname === '/faq')) {
@@ -134,30 +133,42 @@ const WrappedPage = ({ children }) => {
       window.dispatchEvent(new Event('preferencesCleared'));
   };
 
+  const content = (
+    <>
+      <Suspense fallback={<PageLoader />}>
+        {children}
+      </Suspense>
+      {showCookiesBanner && (
+        <CookiesBanner 
+          onAccept={handleAcceptCookies} 
+          onReject={handleRejectCookies} 
+        />
+      )}
+    </>
+  );
+
   return (
     <StrictMode>
       <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || '1234567890-mock.apps.googleusercontent.com'}>
-        <OverlayScrollbarsComponent 
-          options={{ 
-            scrollbars: { 
-              theme: isDark ? 'os-theme-light' : 'os-theme-dark', 
-              autoHide: 'leave', 
-              autoHideDelay: 200 
-            } 
-          }} 
-          defer
-          style={{ height: '100%', width: '100vw' }}
-        >
-          <Suspense fallback={<PageLoader />}>
-            {children}
-          </Suspense>
-          {showCookiesBanner && (
-            <CookiesBanner 
-              onAccept={handleAcceptCookies} 
-              onReject={handleRejectCookies} 
-            />
-          )}
-        </OverlayScrollbarsComponent>
+        {useOverlayScroll ? (
+          <OverlayScrollbarsComponent 
+            options={{ 
+              scrollbars: { 
+                theme: isDark ? 'os-theme-light' : 'os-theme-dark', 
+                autoHide: 'leave', 
+                autoHideDelay: 200 
+              } 
+            }} 
+            defer
+            style={{ height: '100%', width: '100vw' }}
+          >
+            {content}
+          </OverlayScrollbarsComponent>
+        ) : (
+          <div className="h-full w-full overflow-y-auto">
+            {content}
+          </div>
+        )}
       </GoogleOAuthProvider>
     </StrictMode>
   );
@@ -247,9 +258,9 @@ function AppRouter() {
     }
     return <WrappedPage><ProvincePage slug={slug} /></WrappedPage>;
   } else if (currentPath === '/login') {
-    return <WrappedPage><App initialAuth={true} /></WrappedPage>;
+    return <WrappedPage useOverlayScroll={false}><App initialAuth={true} /></WrappedPage>;
   } else {
-    return <WrappedPage><App /></WrappedPage>;
+    return <WrappedPage useOverlayScroll={false}><App /></WrappedPage>;
   }
 }
 

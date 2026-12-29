@@ -11,6 +11,7 @@ router.get('/gas/FiltroProvincia/:provincia', async (req, res) => {
   const { provincia } = req.params;
   try {
     const data = await getStationsByProvince(provincia);
+    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
     return res.json(data);
   } catch (error) {
     console.error(`Error obteniendo datos para provincia ${provincia}:`, error.message);
@@ -25,6 +26,7 @@ router.get('/gas/FiltroProvincia/:provincia', async (req, res) => {
 router.get(['/gas', '/gas/'], async (req, res) => {
   try {
     const data = await getAllStations();
+    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
     return res.json(data);
   } catch (error) {
     console.error("Error obteniendo datos de Toda España:", error.message);
@@ -38,6 +40,9 @@ router.get(['/gas', '/gas/'], async (req, res) => {
 router.get('/stations/:id/details', async (req, res) => {
   try {
     const details = await getStationDetails(req.params.id);
+    if (details?.available) {
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    }
     return res.json(details);
   } catch (error) {
     return res.json({ available: false, services: null });
@@ -51,6 +56,7 @@ router.get('/history/:stationId', async (req, res) => {
       order: [['date', 'DESC']],
       limit: 30
     });
+    res.set('Cache-Control', 'public, max-age=300');
     res.json(history);
   } catch (error) {
     console.error('Error obteniendo historial de precios:', error);

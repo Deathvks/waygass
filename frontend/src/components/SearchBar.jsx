@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from 'glisse';
 
-export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }) {
+export default React.memo(function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -127,4 +127,4 @@ export default function SearchBar({ onSearch, onGps, loadingSearch, isUsingGps }
       )}
     </form>
   );
-}
+});

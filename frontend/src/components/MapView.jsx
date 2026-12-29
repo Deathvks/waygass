@@ -14,7 +14,9 @@ function OpenFreeMapLayer({ styleUrl }) {
     const glLayer = L.maplibreGL({
       style: styleUrl,
       interactive: false,
-      pane: 'tilePane'
+      pane: 'tilePane',
+      antialias: false,
+      fadeDuration: 100
     }).addTo(map);
     return () => {
       try {
@@ -33,10 +35,6 @@ function CustomMapEvents({ onMapMoveEnd, onMapClick, onBoundsChange }) {
 
  useMapEvents({
  moveend: () => {
-   if (onBoundsChange) onBoundsChange(map.getBounds());
-   onMapMoveEnd(true);
- },
- zoomend: () => {
    if (onBoundsChange) onBoundsChange(map.getBounds());
    onMapMoveEnd(true);
  },
@@ -194,7 +192,7 @@ const MemoizedStationMarker = React.memo(({ s, minPrice, isSelected, activeFuelL
  prevProps.s.id === nextProps.s.id;
 });
 
-export default function MapView({ settings, 
+export default React.memo(function MapView({ settings, 
  userLocation, 
  stations, 
  minPrice, 
@@ -209,13 +207,11 @@ export default function MapView({ settings,
  const mapRef = useRef(null);
  const [mapBounds, setMapBounds] = useState(null);
 
-  
-  
   const mapStyle = settings?.mapStyle || 'light';
 
-const handleMapMove = (isUserAction) => {
+const handleMapMove = useCallback((isUserAction) => {
  if (isUserAction) setShowSearchBtn(true);
- };
+ }, []);
 
  const executeSearch = () => {
  setShowSearchBtn(false);
@@ -368,7 +364,7 @@ const handleMapMove = (isUserAction) => {
  )}
  </div>
  );
-}
+});
 
 
 

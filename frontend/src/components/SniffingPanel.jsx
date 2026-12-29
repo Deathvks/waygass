@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
+import 'flag-icons/css/flag-icons.min.css';
 
 const renderFlag = (code) => {
   if (!code || code === 'LOC' || code === 'XX' || code.length !== 2) {
