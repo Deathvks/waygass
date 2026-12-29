@@ -3,6 +3,7 @@ import { Button, Slider } from 'glisse';
 import { BLOG_POSTS } from '../data/blogData.js';
 import WayGassLogo from './WayGassLogo';
 import SpainAtlas3D from './SpainAtlas3D';
+import { GoogleMapsLogo, AppleMapsLogo, WazeLogo } from './BrandLogos';
 
 const LANDING_FAQS = [
   {
@@ -334,13 +335,29 @@ export default function LandingPage({ onEnterApp }) {
 
         {/* COMPATIBILITY STRIP */}
         <section className="px-6 py-6 bg-white/80 dark:bg-[#0f1015] border-y border-black/[0.06] dark:border-white/[0.07]">
-          <Reveal className="max-w-[1160px] mx-auto flex flex-wrap justify-center items-center gap-x-8 sm:gap-x-12 gap-y-3 text-[13px] font-medium text-slate-600 dark:text-[#a1a1aa]">
+          <Reveal className="max-w-[1160px] mx-auto flex flex-wrap justify-center items-center gap-x-7 sm:gap-x-10 gap-y-3 text-[13px] font-medium text-slate-700 dark:text-[#c7c9d1]">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-[#7c7e88]">Compatible con</span>
-            <span className="inline-flex items-center gap-2"><i className="fa-solid fa-map-location-dot text-slate-400"></i> Península y Baleares</span>
-            <span className="inline-flex items-center gap-2"><i className="fa-solid fa-compass text-slate-400"></i> Incluye Canarias</span>
-            <span className="inline-flex items-center gap-2"><i className="fa-brands fa-google text-slate-500 dark:text-[#c2c2c2]"></i> Google Maps</span>
-            <span className="inline-flex items-center gap-2"><i className="fa-brands fa-apple text-slate-700 dark:text-white"></i> Apple Maps</span>
-            <span className="inline-flex items-center gap-2"><i className="fa-brands fa-waze text-slate-500 dark:text-[#c2c2c2]"></i> Waze</span>
+            <span className="inline-flex items-center gap-2">
+              <GoogleMapsLogo className="w-[15px] h-[19px] shrink-0" />
+              Google Maps
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <AppleMapsLogo className="w-[19px] h-[19px] shrink-0 rounded-[4.5px]" />
+              Apple Maps
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <WazeLogo className="w-[19px] h-[19px] shrink-0 rounded-[4.5px]" />
+              Waze
+            </span>
+            <span className="hidden sm:inline-block h-4 w-px bg-black/[0.09] dark:bg-white/[0.1]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-slate-500 dark:text-[#9ca0ad]">
+              <i className="fa-solid fa-map-location-dot text-slate-400 dark:text-[#6e717c]"></i>
+              Península y Baleares
+            </span>
+            <span className="inline-flex items-center gap-2 text-slate-500 dark:text-[#9ca0ad]">
+              <i className="fa-solid fa-compass text-slate-400 dark:text-[#6e717c]"></i>
+              Incluye Canarias
+            </span>
           </Reveal>
         </section>
 
