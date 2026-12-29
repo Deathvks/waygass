@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Select from 'react-select';
-import { Glass, Switch } from 'glisse';
+import { SegmentedControl, Switch } from 'glisse';
 
 export const FUELS = [
   { id: 'g95', label: 'Gasolina 95' },
@@ -282,57 +282,60 @@ export default function Filters({ filters, setFilters }) {
   const dynamicBackdropOpacity = isAnimating ? Math.max(0, 1 - dragProgress * 0.8) : 0;
   const dynamicScale = isAnimating ? Math.max(0.92, 1 - (dragY / 1800)) : 0.95;
 
+  const FUEL_SHORT_LABELS = {
+    g95: '95',
+    g98: '98',
+    diesel: 'Diésel',
+    dieselPremium: 'Diésel+',
+    glp: 'GLP',
+    gnc: 'GNC'
+  };
+
   return (
     <div className="flex flex-col gap-2">
-      {/* DIMENSION FUEL PILL BAR — 1 fila horizontal deslizable */}
-      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar bg-black/[0.04] dark:bg-[rgba(22,22,22,0.85)] border border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] p-1 rounded-full">
-        {FUELS.map(fuel => (
-          <button 
-            key={fuel.id}
-            onClick={() => handleChange('fuelType', fuel.id)}
-            className={`shrink-0 whitespace-nowrap text-center px-3 py-1.5 rounded-full text-[12px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
-              fuelType === fuel.id 
-              ? 'font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616]' 
-              : 'font-normal text-slate-600 dark:text-[#b2b2b2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/[0.06]'
-            }`}
-          >
-            {fuel.label}
-          </button>
-        ))}
+      {/* DIMENSION + GLISSE FUEL SEGMENTED CONTROL — 1 fila deslizable */}
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 py-1">
+        <SegmentedControl
+          size="md"
+          style={{ '--lg-tab-width': '62px' }}
+          value={fuelType}
+          onValueChange={(val) => handleChange('fuelType', val)}
+          items={FUELS.map(fuel => ({
+            value: fuel.id,
+            label: FUEL_SHORT_LABELS[fuel.id] || fuel.label
+          }))}
+        />
       </div>
 
-      {/* ACCIÓN RÁPIDA + BOTÓN FILTROS (con cristal interactivo glisse) */}
+      {/* ACCIÓN RÁPIDA + BOTÓN FILTROS (ligeros para evitar lag por múltiples filtros SVG) */}
       <div className="grid grid-cols-2 gap-2">
-        <Glass interactive className="rounded-full overflow-hidden">
-          <button
-            type="button"
-            onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
-            className={`w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 cursor-pointer ${
-              sortBy === 'realCost'
-                ? 'bg-emerald-600 text-white dark:bg-white dark:text-[#161616]'
-                : 'bg-transparent text-emerald-700 dark:text-[#ededed]'
-            }`}
-            title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
-          >
-            <i className="fa-solid fa-route text-[10px]"></i>
-            <span className="truncate">Más rentable</span>
-          </button>
-        </Glass>
+        <button
+          type="button"
+          onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
+          className={`w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-colors cursor-pointer border active:scale-[0.98] ${
+            sortBy === 'realCost'
+              ? 'bg-emerald-600 text-white border-transparent dark:bg-white dark:text-[#161616]'
+              : 'bg-white/70 dark:bg-white/[0.06] text-emerald-700 dark:text-[#ededed] border-emerald-500/25 dark:border-[rgba(229,229,229,0.16)] hover:bg-emerald-500/10 dark:hover:bg-white/10'
+          }`}
+          title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
+        >
+          <i className="fa-solid fa-route text-[10px]"></i>
+          <span className="truncate">Más rentable</span>
+        </button>
 
-        <Glass interactive className="rounded-full overflow-hidden">
-          <button 
-            onClick={openModal}
-            className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-all duration-200 bg-transparent text-slate-700 dark:text-[#ededed] cursor-pointer"
-          >
-            <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
-            <span className="truncate">Filtros</span>
-            {selectedBrands.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
-                {selectedBrands.length}
-              </span>
-            )}
-          </button>
-        </Glass>
+        <button 
+          type="button"
+          onClick={openModal}
+          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-colors bg-white/70 dark:bg-white/[0.06] text-slate-700 dark:text-[#ededed] border border-black/10 dark:border-[rgba(229,229,229,0.16)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-[0.98]"
+        >
+          <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
+          <span className="truncate">Filtros</span>
+          {selectedBrands.length > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
+              {selectedBrands.length}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* CHIPS DE GASOLINERAS SELECCIONADAS FUERA DEL MODAL */}
