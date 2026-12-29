@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Button } from 'glisse';
 import { BLOG_POSTS } from '../data/blogData.js';
 import WayGassLogo from './WayGassLogo';
 
@@ -16,26 +17,64 @@ export default function LandingPage({ onEnterApp }) {
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0a0a0a] text-slate-900 dark:text-[#ededed] flex flex-col font-body selection:bg-white selection:text-[#0a0a0a]">
       
-      {/* HEADER NAVBAR — Dimension floating pill */}
+      {/* HEADER NAVBAR — Floating frosted glass pill */}
       <div 
-        className="sticky top-0 z-50 px-4 sm:px-6 flex justify-center pointer-events-none"
+        className="sticky top-0 z-50 px-3 sm:px-6 flex justify-center pointer-events-none"
         style={{
           paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))'
         }}
       >
-        <header className="pointer-events-auto mx-auto w-full max-w-[1200px] px-4 py-2.5 rounded-[19px] bg-white/85 dark:bg-[#161616]/85 backdrop-blur-md border border-black/10 dark:border-[rgba(229,229,229,0.2)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <WayGassLogo className="w-8 h-8 shrink-0 rounded-[9px]" />
-            <span className="font-display text-lg font-medium tracking-[-0.03em]">Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span></span>
-          </div>
-          <div className="flex items-center gap-2">
-            <a href="/blog" className="px-3.5 py-1.5 rounded-full text-[13px] font-normal text-slate-600 dark:text-white/85 border border-black/10 dark:border-[rgba(229,229,229,0.22)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Blog</a>
-            <button 
-              onClick={onEnterApp}
-              className="px-4 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-[#161616] text-[13px] font-normal rounded-full hover:opacity-90 transition-opacity"
+        <header className="relative pointer-events-auto mx-auto w-full max-w-[1120px] pl-3.5 pr-2 sm:pl-4 sm:pr-2.5 py-2 rounded-full bg-white/80 dark:bg-[#14151b]/85 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_10px_30px_-14px_rgba(0,0,0,0.22)] dark:shadow-[0_12px_34px_-14px_rgba(0,0,0,0.65)] flex items-center justify-between gap-3">
+          {/* Subtle top horizon hairline sheen */}
+          <div
+            aria-hidden="true"
+            className="absolute top-0 inset-x-10 h-[1px] pointer-events-none"
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(129,122,255,0.65), rgba(52,211,153,0.5), transparent)' }}
+          />
+
+          {/* Left: Brand mark + wordmark + live indicator */}
+          <a href="/" className="flex items-center gap-2.5 group shrink-0">
+            <WayGassLogo className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-[9px] group-hover:scale-105 transition-transform" />
+            <span className="font-display text-[17px] sm:text-lg font-medium tracking-[-0.03em] leading-none">
+              Way<span className="text-slate-500 dark:text-[#a1a1aa]">Gass</span>
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Live
+            </span>
+          </a>
+
+          {/* Center: Clean desktop navigation */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+            <a href="/gasolineras" className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-slate-600 dark:text-[#b4b6c2] hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.07] transition-colors">
+              Provincias
+            </a>
+            <a href="/blog" className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-slate-600 dark:text-[#b4b6c2] hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.07] transition-colors">
+              Blog
+            </a>
+            <a href="/sobre-nosotros" className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-slate-600 dark:text-[#b4b6c2] hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.07] transition-colors">
+              Sobre nosotros
+            </a>
+          </nav>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <a
+              href="/blog"
+              className="md:hidden px-3 py-1.5 rounded-full text-[12.5px] font-medium text-slate-600 dark:text-[#d4d4d8] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors"
             >
-              Acceder
-            </button>
+              Blog
+            </a>
+            <Button
+              type="button"
+              variant="filled"
+              size="sm"
+              onClick={onEnterApp}
+              className="!h-8 sm:!h-9 !px-3.5 sm:!px-4 !text-[12.5px] sm:!text-[13px] !font-medium !gap-1.5 shrink-0"
+            >
+              <span>Acceder</span>
+              <i className="fa-solid fa-arrow-right text-[10px]"></i>
+            </Button>
           </div>
         </header>
       </div>
