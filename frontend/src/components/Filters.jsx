@@ -293,10 +293,11 @@ export default function Filters({ filters, setFilters }) {
 
   return (
     <div className="flex flex-col gap-2">
-      {/* DIMENSION + GLISSE FUEL SEGMENTED CONTROL — 1 fila deslizable */}
-      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 py-1">
+      {/* DIMENSION + GLISSE FUEL SEGMENTED CONTROL — centrado en PC, deslizable en móvil */}
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 py-1 flex">
         <SegmentedControl
           size="md"
+          className="mx-auto shrink-0"
           style={{ '--lg-tab-width': '62px' }}
           value={fuelType}
           onValueChange={(val) => handleChange('fuelType', val)}
