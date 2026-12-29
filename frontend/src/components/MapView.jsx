@@ -192,7 +192,8 @@ const MemoizedStationMarker = React.memo(({ s, minPrice, isSelected, activeFuelL
  prevProps.s.id === nextProps.s.id;
 });
 
-export default React.memo(function MapView({ settings, 
+export default React.memo(function MapView({
+ mapStyle = 'light',
  userLocation, 
  stations, 
  minPrice, 
@@ -206,8 +207,6 @@ export default React.memo(function MapView({ settings,
  const [showSearchBtn, setShowSearchBtn] = useState(false);
  const mapRef = useRef(null);
  const [mapBounds, setMapBounds] = useState(null);
-
-  const mapStyle = settings?.mapStyle || 'light';
 
 const handleMapMove = useCallback((isUserAction) => {
  if (isUserAction) setShowSearchBtn(true);

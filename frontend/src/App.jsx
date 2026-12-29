@@ -1286,10 +1286,9 @@ function App({ initialAuth = false }) {
  {/* MAP AREA */}
  <div className="absolute inset-0 z-0">
  <Suspense fallback={<PanelLoader />}>
- <MapView settings={settings} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
+ <MapView mapStyle={settings.mapStyle || 'light'} userLocation={userLocation} activeFuelLabel={activeFuelLabel} recenterTrigger={recenterTrigger} 
  stations={deferredMapStations} 
  minPrice={minPrice} 
- getGpsUrl={getGpsUrl}
  selectedStationId={selectedStationId}
  onSelectStation={handleMapSelectStation}
    onSearchArea={handleSearchArea}

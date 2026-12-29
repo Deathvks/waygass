@@ -281,6 +281,12 @@ html.dark.theme-mono .lg-switch[aria-checked="true"] .lg-switch-thumb {
   z-index: 0;
 }
 
+/* En el scroll de Ajustes (fondo uniforme), evita recalcular SVG backdrop-filter en cada pista al scrollear: mantiene el borde especular, el tinte y TODA la refracción real de las gotas al pulsar/deslizar (120 FPS reales) */
+.settings-fast-scroll .lg-segmented > .lg-tab-bar-glass.lg-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 :is(.lg-tab-bar, .lg-segmented):is([data-lifted], [data-lensing]),
 .lg-switch:active,
 .lg-switch:focus-visible,

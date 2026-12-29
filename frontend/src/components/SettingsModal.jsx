@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useDeferredValue, startTransition } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Button, SegmentedControl, Switch } from 'glisse';
-import SniffingPanel from './SniffingPanel';
 
-export default function SettingsModal({ 
+const SniffingPanel = lazy(() => import('./SniffingPanel'));
+
+export default React.memo(function SettingsModal({ 
   isOpen, 
   onClose, 
   settings, 
@@ -14,12 +15,25 @@ export default function SettingsModal({
   user,
   openCookies
 }) {
+  const [draft, setDraft] = useState(settings);
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
+
+  const updateSetting = useCallback((patch) => {
+    setDraft(prev => ({ ...prev, ...patch }));
+    startTransition(() => {
+      setSettings(prev => ({ ...prev, ...patch }));
+    });
+  }, [setSettings]);
+
   const handleClose = () => {
-    if (onSave) onSave(settings);
+    if (onSave) onSave(draft);
     onClose();
   };
 
-  const [activeTab, setActiveTab] = React.useState('settings');
+  const [activeTab, setActiveTab] = useState('settings');
+  const deferredTab = useDeferredValue(activeTab);
   const [adminSubTab, setAdminSubTab] = React.useState('sniffing');
   const [adminStats, setAdminStats] = React.useState(null);
   const [usersList, setUsersList] = React.useState([]);
@@ -160,10 +174,13 @@ export default function SettingsModal({
       {/* Fondo borroso y oscuro */}
       <div className="absolute inset-0 bg-black/60 transition-opacity" onClick={handleClose}></div>
 
-      {/* Contenido del modal */}
-      <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all shadow-2xl`}>
-        <div className="dimension-violet-line" />
-        <div className="sticky top-0 z-20 bg-[#f5f5f7] dark:bg-[#14151a] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+      {/* Contenido del modal (cabecera fija + cuerpo scroll independiente para 120 FPS) */}
+      <div
+        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+        className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] flex flex-col overflow-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 shadow-2xl`}
+      >
+        <div className="dimension-violet-line shrink-0" />
+        <div className="shrink-0 relative z-20 bg-[#f5f5f7] dark:bg-[#14151a] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
@@ -195,8 +212,11 @@ export default function SettingsModal({
           </div>
         </div>
 
-        <div className="p-3 sm:p-5 pt-2 pb-4">
-          {activeTab === 'settings' && (
+        <div
+          style={{ willChange: 'scroll-position', WebkitOverflowScrolling: 'touch' }}
+          className="settings-fast-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar p-3 sm:p-5 pt-3 pb-5"
+        >
+          {deferredTab === 'settings' && (
             <div className="border border-black/[0.08] dark:border-white/[0.08] rounded-[22px] overflow-visible flex flex-col bg-white/60 dark:bg-white/[0.03]">
               
               {/* Refuel Amount Row */}
@@ -207,7 +227,7 @@ export default function SettingsModal({
                     Gasto Habitual (€)
                   </label>
                   <span className="text-[11px] font-medium text-slate-900 dark:text-[#ededed] bg-black/[0.06] dark:bg-white/10 px-2.5 py-0.5 rounded-full tabular-nums">
-                    {settings.refuelAmount || 20} €
+                    {draft.refuelAmount || 20} €
                   </span>
                 </div>
                 <p className="text-[11px] leading-tight text-slate-500 dark:text-[#686868]">Calcularemos cuántos litros te caben y cuánto más echas frente a la media.</p>
@@ -216,8 +236,8 @@ export default function SettingsModal({
                     type="number" 
                     min="1" 
                     max="500" 
-                    value={settings.refuelAmount !== undefined ? settings.refuelAmount : 20} 
-                    onChange={(e) => setSettings({ ...settings, refuelAmount: e.target.value === '' ? '' : Number(e.target.value) })}
+                    value={draft.refuelAmount !== undefined ? draft.refuelAmount : 20} 
+                    onChange={(e) => updateSetting({ refuelAmount: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-full bg-white dark:bg-[#1b1c22] border border-black/10 dark:border-white/[0.1] rounded-[10px] px-3.5 py-2 text-sm font-medium text-slate-900 dark:text-[#f4f4f5] focus:outline-none focus:border-slate-900 dark:focus:border-white/40 tabular-nums"
                   />
                 </div>
@@ -233,8 +253,8 @@ export default function SettingsModal({
                   <SegmentedControl
                     size="md"
                     style={{ '--lg-tab-width': '98px' }}
-                    value={settings.theme || 'dark'}
-                    onValueChange={(val) => setSettings({ ...settings, theme: val })}
+                    value={draft.theme || 'dark'}
+                    onValueChange={(val) => updateSetting({ theme: val })}
                     items={[
                       { value: 'light', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-sun text-[10px]"></i>Claro</span> },
                       { value: 'dark', label: <span className="inline-flex items-center gap-1.5"><i className="fa-solid fa-moon text-[10px]"></i>Oscuro</span> },
@@ -261,12 +281,12 @@ export default function SettingsModal({
                   ].map(c => (
                     <button 
                       key={c.id} 
-                      onClick={() => setSettings({ ...settings, appColor: c.id })}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${c.border ? 'border border-black/20 dark:border-white/30' : ''} ${((!settings.appColor || settings.appColor === 'red' || settings.appColor === 'mono') && c.id === 'mono') || settings.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-[#161616] ring-slate-900 dark:ring-white scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
+                      onClick={() => updateSetting({ appColor: c.id })}
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-transform ${c.border ? 'border border-black/20 dark:border-white/30' : ''} ${((!draft.appColor || draft.appColor === 'red' || draft.appColor === 'mono') && c.id === 'mono') || draft.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-[#161616] ring-slate-900 dark:ring-white scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
                       style={{ backgroundColor: c.color }}
                       title={c.id === 'mono' ? 'Monocromo (Dimension)' : c.id}
                     >
-                      {(((!settings.appColor || settings.appColor === 'red' || settings.appColor === 'mono') && c.id === 'mono') || settings.appColor === c.id) && (
+                      {(((!draft.appColor || draft.appColor === 'red' || draft.appColor === 'mono') && c.id === 'mono') || draft.appColor === c.id) && (
                         <i className={`fa-solid fa-check text-[10px] ${c.id === 'mono' ? 'text-[#161616]' : 'text-white'}`}></i>
                       )}
                     </button>
@@ -284,8 +304,8 @@ export default function SettingsModal({
                   <SegmentedControl
                     size="md"
                     style={{ '--lg-tab-width': '98px' }}
-                    value={settings.gpsApp || 'gmaps'}
-                    onValueChange={(val) => setSettings({ ...settings, gpsApp: val })}
+                    value={draft.gpsApp || 'gmaps'}
+                    onValueChange={(val) => updateSetting({ gpsApp: val })}
                     items={[
                       { value: 'gmaps', label: 'G. Maps' },
                       { value: 'waze', label: 'Waze' },
@@ -305,8 +325,8 @@ export default function SettingsModal({
                   <SegmentedControl
                     size="md"
                     style={{ '--lg-tab-width': '132px' }}
-                    value={settings.viewMode || 'list'}
-                    onValueChange={(val) => setSettings({ ...settings, viewMode: val })}
+                    value={draft.viewMode || 'list'}
+                    onValueChange={(val) => updateSetting({ viewMode: val })}
                     items={[
                       { value: 'list', label: 'Lista' },
                       { value: 'map', label: 'Mapa' }
@@ -326,8 +346,8 @@ export default function SettingsModal({
                   <SegmentedControl
                     size="md"
                     style={{ '--lg-tab-width': '132px' }}
-                    value={settings.mapStyle === 'satellite' ? 'satellite' : 'light'}
-                    onValueChange={(val) => setSettings({ ...settings, mapStyle: val })}
+                    value={draft.mapStyle === 'satellite' ? 'satellite' : 'light'}
+                    onValueChange={(val) => updateSetting({ mapStyle: val })}
                     items={[
                       { value: 'light', label: 'Normal' },
                       { value: 'satellite', label: 'Satélite' }
@@ -352,23 +372,23 @@ export default function SettingsModal({
                 <div className={`flex flex-col gap-2 mt-0.5 ${(!user || user.subscription === 'free') ? 'opacity-50 pointer-events-none' : ''}`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${settings.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${draft.cardWaylet ? 'bg-[#ff8200] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>W</div>
                       <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Waylet</span>
                     </div>
                     <Switch
-                      checked={Boolean(settings.cardWaylet)}
-                      onCheckedChange={(checked) => setSettings({ ...settings, cardWaylet: checked })}
+                      checked={Boolean(draft.cardWaylet)}
+                      onCheckedChange={(checked) => updateSetting({ cardWaylet: checked })}
                       aria-label="Activar Waylet"
                     />
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${settings.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${draft.cardCepsa ? 'bg-[#e4002b] text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>C</div>
                       <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Cepsa Gow</span>
                     </div>
                     <Switch
-                      checked={Boolean(settings.cardCepsa)}
-                      onCheckedChange={(checked) => setSettings({ ...settings, cardCepsa: checked })}
+                      checked={Boolean(draft.cardCepsa)}
+                      onCheckedChange={(checked) => updateSetting({ cardCepsa: checked })}
                       aria-label="Activar Cepsa Gow"
                     />
                   </div>
@@ -388,7 +408,7 @@ export default function SettingsModal({
             </div>
           )}
 
-          {activeTab === 'ranking' && (
+          {deferredTab === 'ranking' && (
             <div className="flex flex-col gap-4">
               <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex gap-3 items-start">
                 <div className="shrink-0 mt-0.5">
@@ -434,7 +454,7 @@ export default function SettingsModal({
             </div>
           )}
 
-          {activeTab === 'admin' && (
+          {deferredTab === 'admin' && (
             <div className="flex flex-col gap-5">
               {/* SUBTABS ADMINISTRACIÓN */}
               <div className="flex bg-slate-200/60 dark:bg-white/10 p-1 rounded-xl">
@@ -463,7 +483,9 @@ export default function SettingsModal({
               </div>
 
               {adminSubTab === 'sniffing' ? (
-                <SniffingPanel />
+                <Suspense fallback={<div className="flex justify-center p-8"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div></div>}>
+                  <SniffingPanel />
+                </Suspense>
               ) : (
                 <div className="flex flex-col gap-6">
                   {loadingStats ? (
@@ -764,7 +786,7 @@ export default function SettingsModal({
     </div>
     </>
   );
-}
+});
 
 
 
