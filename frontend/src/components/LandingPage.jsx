@@ -20,10 +20,10 @@ export default function LandingPage({ onEnterApp }) {
       <div 
         className="sticky top-0 z-50 px-4 sm:px-6 flex justify-center pointer-events-none"
         style={{
-          paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))'
+          paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))'
         }}
       >
-        <header className="pointer-events-auto w-full max-w-[1200px] px-4 py-2.5 rounded-[19px] bg-white/85 dark:bg-[#161616]/85 backdrop-blur-md border border-black/10 dark:border-[rgba(229,229,229,0.2)] flex items-center justify-between">
+        <header className="pointer-events-auto mx-auto w-full max-w-[1200px] px-4 py-2.5 rounded-[19px] bg-white/85 dark:bg-[#161616]/85 backdrop-blur-md border border-black/10 dark:border-[rgba(229,229,229,0.2)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <WayGassLogo className="w-8 h-8 shrink-0 rounded-[9px]" />
             <span className="font-display text-lg font-medium tracking-[-0.03em]">Way<span className="text-slate-500 dark:text-[#c2c2c2]">Gass</span></span>
@@ -42,8 +42,8 @@ export default function LandingPage({ onEnterApp }) {
 
       {/* HERO SECTION — Dimension warm amber -> cobalt gradient */}
       <main className="flex-1 flex flex-col">
-        <section className="relative px-6 py-20 lg:py-32 flex flex-col items-center justify-center text-center overflow-hidden dimension-hero-gradient mt-4">
-          <div className="relative z-10 max-w-3xl mx-auto space-y-7">
+        <section className="relative px-6 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24 flex flex-col items-center justify-center text-center overflow-hidden dimension-hero-gradient">
+          <div className="relative z-10 max-w-3xl mx-auto space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-[rgba(22,22,22,0.75)] border border-black/10 dark:border-[rgba(229,229,229,0.22)] text-slate-700 dark:text-[#ededed] text-[13px] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span>Precios oficiales actualizados hoy</span>
