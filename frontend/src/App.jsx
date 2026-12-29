@@ -15,6 +15,7 @@ const SettingsModal = lazy(() => import('./components/SettingsModal'));
 const GarageView = lazy(() => import('./components/GarageView'));
 const SecurityPanel = lazy(() => import('./components/SecurityPanel'));
 const SubscriptionModal = lazy(() => import('./components/SubscriptionModal'));
+const SavingsProModal = lazy(() => import('./components/SavingsProModal'));
 const LandingPage = lazy(() => import('./components/LandingPage'));
 const AuthScreen = lazy(() => import('./components/AuthScreen'));
 const LogoutModal = lazy(() => import('./components/LogoutModal'));
@@ -330,6 +331,7 @@ function App({ initialAuth = false }) {
  
  const [isSettingsOpen, setSettingsOpen] = useState(false);
  const [isSubOpen, setSubOpen] = useState(false);
+ const [isSavingsProOpen, setSavingsProOpen] = useState(false);
  const [isLogoutOpen, setLogoutOpen] = useState(false);
  const [isProfileOpen, setProfileOpen] = useState(false);
  
@@ -1084,6 +1086,17 @@ function App({ initialAuth = false }) {
  />
  </Suspense>
  )}
+ {isSavingsProOpen && (
+ <Suspense fallback={null}>
+ <SavingsProModal
+ isOpen={true}
+ onClose={() => setSavingsProOpen(false)}
+ stats={stats}
+ tankSize={settings.tankSize}
+ onOpenPro={() => setSubOpen(true)}
+ />
+ </Suspense>
+ )}
  {isProfileOpen && (
  <Suspense fallback={null}>
  <ProfileModal isOpen={true} 
@@ -1150,7 +1163,13 @@ function App({ initialAuth = false }) {
    </div>
 
    <div className="p-3.5 pb-24 lg:p-4 lg:pb-6 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-3">
- <SummaryCards stats={stats} tankSize={settings.tankSize} refuelAmount={settings.refuelAmount || 20} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} />
+ <SummaryCards
+   stats={stats}
+   tankSize={settings.tankSize}
+   refuelAmount={settings.refuelAmount || 20}
+   isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'}
+   onSavingsClick={() => setSavingsProOpen(true)}
+ />
  <Filters filters={filters} setFilters={setFilters} />
  <SegmentedControl
    className="w-full"
