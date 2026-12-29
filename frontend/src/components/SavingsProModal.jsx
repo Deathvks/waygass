@@ -298,7 +298,7 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
   return (
     <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="w-full sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#161616]/95 text-slate-900 dark:text-[#ededed] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-[rgba(229,229,229,0.16)]">
+        <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#16171c]/95 text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-white/[0.1] shadow-2xl">
           <div className="dimension-violet-line absolute top-0 inset-x-0" />
           <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
 

@@ -237,7 +237,7 @@ export default function SubscriptionModal({ isOpen, onClose, onActivatePro }) {
 
  return (
  <div className="fixed inset-0 z-[110] bg-slate-950/50 backdrop-blur-md flex items-end sm:items-center justify-center">
- <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#161616]/95 text-slate-900 dark:text-[#ededed] w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] max-h-[88vh] overflow-y-auto sheet-scroll p-6 flex flex-col gap-5 border border-black/10 dark:border-[rgba(229,229,229,0.16)] relative">
+ <div className="bg-white/95 backdrop-blur-2xl dark:bg-[#16171c]/95 text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] max-h-[88vh] overflow-y-auto sheet-scroll p-6 flex flex-col gap-5 border border-black/10 dark:border-white/[0.1] relative shadow-2xl">
  <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
  
  <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto -mt-2 mb-1 sm:hidden"></div>

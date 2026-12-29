@@ -140,7 +140,7 @@ export default function GarageView({ settings, setSettings }) {
   return (
     <div className="flex flex-col h-full w-full overflow-y-auto no-scrollbar pb-24">
       <div 
-        className="p-6 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] flex items-center justify-between sticky top-0 bg-[#f5f5f7]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md z-10"
+        className="p-6 pb-3 border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between sticky top-0 bg-[#f5f5f7]/95 dark:bg-[#0f1014]/95 z-10"
         style={{
           paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))'
         }}
@@ -168,8 +168,8 @@ export default function GarageView({ settings, setSettings }) {
                       onClick={() => setSettings(prev => ({...prev, activeGarageId: car.id}))}
                       className={`p-5 rounded-[24px] cursor-pointer transition-all border ${
                         activeGarageId === car.id 
-                        ? 'bg-white dark:bg-[rgba(212,212,212,0.1)] border-slate-900/30 dark:border-[rgba(229,229,229,0.3)]' 
-                        : 'bg-white/70 dark:bg-[rgba(212,212,212,0.05)] border-black/[0.06] dark:border-[rgba(229,229,229,0.12)] opacity-75 hover:opacity-100'
+                        ? 'bg-white dark:bg-[#1d1e26] border-slate-900/30 dark:border-white/[0.22]' 
+                        : 'bg-white/70 dark:bg-[#16171c] border-black/[0.06] dark:border-white/[0.07] opacity-80 hover:opacity-100'
                       }`}
                     >
                       <div className="flex justify-between items-center mb-3">
@@ -250,7 +250,7 @@ export default function GarageView({ settings, setSettings }) {
                     <button
                       key={brand.id}
                       onClick={() => setSelectedBrand(brand)}
-                      className="bg-white dark:bg-black border border-slate-200/50 dark:border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                      className="bg-white dark:bg-[#16171c] border border-slate-200/50 dark:border-white/[0.08] p-4 rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-[#1d1e26] transition-colors"
                     >
                       <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center">
                         <img src={brand.logo} alt={brand.name} className="w-6 h-6 object-contain dark:invert" />
@@ -272,7 +272,7 @@ export default function GarageView({ settings, setSettings }) {
                   <button
                     key={i}
                     onClick={() => handleSelectModel(selectedBrand.name, model)}
-                    className="bg-white dark:bg-black border border-slate-200/50 dark:border-white/5 p-4 rounded-xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-left"
+                    className="bg-white dark:bg-[#16171c] border border-slate-200/50 dark:border-white/[0.08] p-4 rounded-xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-[#1d1e26] transition-colors text-left"
                   >
                     <span className="font-bold text-slate-800 dark:text-white">{model.name}</span>
                     <span className="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-white/5 px-2 py-1 rounded-md">{model.tank} L</span>

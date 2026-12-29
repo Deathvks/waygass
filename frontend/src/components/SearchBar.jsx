@@ -54,16 +54,16 @@ export default React.memo(function SearchBar({ onSearch, onGps, loadingSearch, i
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white/95 dark:bg-[#161616]/95 flex items-center border border-black/10 dark:border-[rgba(229,229,229,0.16)] w-full rounded-full px-2 py-1 transition-all focus-within:border-black/30 dark:focus-within:border-[rgba(229,229,229,0.4)] relative z-20">
+    <form onSubmit={handleSubmit} className="bg-white/95 dark:bg-[#16171c] flex items-center border border-black/10 dark:border-white/[0.09] w-full rounded-full px-2 py-1 transition-all focus-within:border-black/30 dark:focus-within:border-white/25 relative z-20">
       <div className="relative flex-1 flex items-center">
-        <i className="fa-solid fa-magnifying-glass text-slate-400 dark:text-[#686868] absolute left-3 text-xs pointer-events-none"></i>
+        <i className="fa-solid fa-magnifying-glass text-slate-400 dark:text-[#8e8f98] absolute left-3 text-xs pointer-events-none"></i>
         
         <input 
           type="text" 
           placeholder="Dirección o municipio..." 
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full bg-transparent border-none outline-none pl-9 pr-10 py-2 text-[13px] text-slate-900 dark:text-[#ededed] placeholder-slate-400 dark:placeholder-[#686868] font-normal tracking-[0.01em]" 
+          className="w-full bg-transparent border-none outline-none pl-9 pr-10 py-2 text-[13px] text-slate-900 dark:text-[#f4f4f5] placeholder-slate-400 dark:placeholder-[#71737c] font-normal tracking-[0.01em]" 
           onFocus={() => setShowSuggestions(true)} 
           onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
         />
@@ -93,7 +93,7 @@ export default React.memo(function SearchBar({ onSearch, onGps, loadingSearch, i
         )}
       </div>
 
-      <div className="w-[1px] h-5 bg-black/10 dark:bg-[rgba(229,229,229,0.16)] shrink-0 mx-1"></div>
+      <div className="w-[1px] h-5 bg-black/10 dark:bg-white/[0.1] shrink-0 mx-1"></div>
 
       <Button
         type="button"
@@ -107,7 +107,7 @@ export default React.memo(function SearchBar({ onSearch, onGps, loadingSearch, i
       />
 
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#161616] rounded-[18px] border border-black/10 dark:border-[rgba(229,229,229,0.18)] overflow-hidden z-[500]">
+        <div className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-[#16171c] rounded-[18px] border border-black/10 dark:border-white/[0.1] shadow-xl overflow-hidden z-[500]">
           {suggestions.map((s, i) => (
             <button 
               key={i}

@@ -15,7 +15,7 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
  ></div>
 
  {/* Contenido del modal */}
- <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-2xl dark:bg-[#161616]/95 rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+ <div className="relative w-full max-w-sm bg-white/95 backdrop-blur-2xl dark:bg-[#16171c]/95 rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
  
  {/* Decoración superior Dusk Violet */}
  <div className="dimension-violet-line absolute top-0 left-0 w-full"></div>
@@ -54,7 +54,7 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
 
  <div className="w-full space-y-3">
  {/* Estado de Suscripción */}
- <div className="bg-slate-50 dark:bg-black/50 rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-slate-700/50">
+ <div className="bg-slate-50 dark:bg-white/[0.04] rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-white/[0.08]">
  <div>
  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Plan Actual</p>
  <p className="text-sm font-bold text-slate-800 dark:text-slate-200 capitalize">{user.subscription}</p>
@@ -73,7 +73,7 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, openSub,
         {/* Ajustes */}
         <button
           onClick={() => { onClose(); openSettings(); }}
-          className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-black/50 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/5"
+          className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2 border border-slate-100 dark:border-white/[0.08]"
         >
           <i className="fa-solid fa-gear text-base text-slate-500 dark:text-slate-400"></i>
           Ajustes de la App

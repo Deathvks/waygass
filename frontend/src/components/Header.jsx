@@ -82,7 +82,7 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
         <button 
           type="button"
           onClick={openSettings} 
-          className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent dark:border-[rgba(229,229,229,0.14)] text-slate-600 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent dark:border-white/[0.08] dark:bg-white/[0.04] text-slate-600 dark:text-[#d4d4d8] hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/[0.09] transition cursor-pointer shrink-0"
           title="Ajustes de la aplicación"
         >
           <i className="fa-solid fa-gear text-xs"></i>
@@ -95,8 +95,8 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
             onClick={() => setMenuOpen(!menuOpen)} 
             className={`w-8 h-8 rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${
               menuOpen 
-                ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#161616]' 
-                : 'border-transparent dark:border-[rgba(229,229,229,0.14)] text-slate-600 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed] hover:bg-black/5 dark:hover:bg-white/10'
+                ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#14151a]' 
+                : 'border-transparent dark:border-white/[0.08] dark:bg-white/[0.04] text-slate-600 dark:text-[#d4d4d8] hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/[0.09]'
             }`}
             title="Más opciones y navegación"
             aria-expanded={menuOpen}
@@ -106,7 +106,7 @@ export default React.memo(function Header({ isPro, openSettings, openSub, user, 
 
           {/* Popover desplegable con estilo limpio */}
           {menuOpen && (
-            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#161616] border border-black/10 dark:border-[rgba(229,229,229,0.18)] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-10 w-60 rounded-[20px] bg-white dark:bg-[#16171c] border border-black/10 dark:border-white/[0.1] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
                 Navegación WayGass
               </div>

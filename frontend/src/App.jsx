@@ -1221,7 +1221,7 @@ function App({ initialAuth = false }) {
  <div className="dimension-violet-line shrink-0" />
  {/* HEADER (Inside List Panel for both Mobile & Desktop) */}
    <div 
-     className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]"
+     className="px-4 lg:px-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.07]"
      style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))' }}
    >
      <Header openSecurity={openSecurity} isPro={authUser?.subscription === 'pro' || authUser?.subscription === 'premium'} 
@@ -1411,7 +1411,7 @@ function App({ initialAuth = false }) {
       {gpsModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" onClick={() => setGpsModal(null)}></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[28px] border border-black/10 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center">
               <div className="w-12 h-12 bg-amber-500/10 rounded-[14px] flex items-center justify-center mb-3 text-amber-400">
                 <i className="fa-solid fa-triangle-exclamation text-xl"></i>

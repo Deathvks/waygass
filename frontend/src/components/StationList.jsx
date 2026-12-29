@@ -93,9 +93,9 @@ const StationCard = React.memo(function StationCard({
       onClick={() => onSelectStation && onSelectStation(s.id)}
       className={`native-card relative flex flex-col overflow-hidden cursor-pointer ${
         isSelected
-          ? '!border-slate-900 dark:!border-white/70 bg-white dark:bg-[rgba(212,212,212,0.12)]'
+          ? '!border-slate-900 dark:!border-white/40 dark:!bg-[#1d1e26]'
           : isRecommended
-            ? '!border-slate-900/30 dark:!border-[rgba(229,229,229,0.3)]'
+            ? '!border-slate-900/30 dark:!border-white/[0.2]'
             : ''
       }`}
     >
@@ -124,30 +124,30 @@ const StationCard = React.memo(function StationCard({
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-mono text-[11px] leading-none text-slate-400 dark:text-[#686868] tabular-nums shrink-0 w-4 text-left">{rowNum}</span>
+              <span className="font-mono text-[11px] leading-none text-slate-400 dark:text-[#8e8f98] tabular-nums shrink-0 w-4 text-left">{rowNum}</span>
               <div className="flex items-center gap-1 min-w-0 flex-1">
-                <h3 className="font-medium text-slate-900 dark:text-[#ededed] text-[14px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
+                <h3 className="font-medium text-slate-900 dark:text-[#f4f4f5] text-[14px] leading-none truncate tracking-[-0.015em]">{s.brand}</h3>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onToggleFavorite && onToggleFavorite(s.id); }}
                   className="shrink-0 w-6 h-6 inline-flex items-center justify-center rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 touch-manipulation"
                 >
-                  <i className={`text-[11px] leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#686868] hover:text-rose-400'}`}></i>
+                  <i className={`text-[11px] leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#6e707a] hover:text-rose-400'}`}></i>
                 </button>
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-[#c2c2c2]/80 mt-0.5 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
+            <p className="text-[11px] text-slate-500 dark:text-[#a1a1aa] mt-0.5 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
           </div>
 
           <div className="text-right shrink-0 min-w-0">
             <div className="inline-flex items-center gap-1.5 justify-end h-5">
               <span className={`w-1.5 h-1.5 rounded-full ${dotColor} shrink-0`}></span>
-              <span className="font-display text-[19px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] leading-none tabular-nums">
+              <span className="font-display text-[19px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#f4f4f5] leading-none tabular-nums">
                 {s.price.toFixed(3)}
               </span>
-              <span className="text-[10px] leading-none text-slate-400 dark:text-[#686868] font-normal">€</span>
+              <span className="text-[10px] leading-none text-slate-400 dark:text-[#8e8f98] font-normal">€</span>
             </div>
-            <p className="text-[10px] text-slate-400 dark:text-[#686868] mt-1 font-normal whitespace-nowrap tabular-nums">{s.distance.toFixed(1)} km</p>
+            <p className="text-[10px] text-slate-400 dark:text-[#8e8f98] mt-1 font-normal whitespace-nowrap tabular-nums">{s.distance.toFixed(1)} km</p>
           </div>
         </div>
 
@@ -168,7 +168,7 @@ const StationCard = React.memo(function StationCard({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.05] dark:border-[rgba(229,229,229,0.09)]">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
           <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
             <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full shrink-0 ${
               s.isOpen === true
@@ -274,14 +274,14 @@ const StationCard = React.memo(function StationCard({
           </div>
 
           {isLoadingDetails && (
-            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-400">
+            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center gap-2 text-[11px] text-slate-400">
               <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
               <span>Comprobando servicios disponibles...</span>
             </div>
           )}
 
           {!isLoadingDetails && details && !services && (
-            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="mb-3 pb-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center justify-between gap-2 text-[11px] text-slate-500">
               <span className="flex items-center gap-1.5 min-w-0">
                 <i className="fa-solid fa-circle-info text-slate-400 shrink-0"></i>
                 <span className="truncate">Servicios no disponibles ahora mismo.</span>
@@ -682,7 +682,7 @@ export default React.memo(function StationList({
         ) : <div></div>}
 
         {totalStations !== undefined && totalStations > 0 && (
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold bg-transparent border border-slate-200 dark:bg-transparent dark:border-white/10 px-2 py-0.5 rounded-lg">
+          <div className="text-[10px] text-slate-500 dark:text-[#a1a1aa] font-medium bg-transparent border border-black/[0.08] dark:border-white/[0.09] px-2 py-0.5 rounded-full">
             {stations.length < totalStations ? `Mostrando ${stations.length} de ` : ''}{totalStations} gasolineras
           </div>
         )}

@@ -198,15 +198,15 @@ export default React.memo(function Filters({ filters, setFilters }) {
   const customStyles = {
     control: (base, state) => ({
       ...base,
-      backgroundColor: isDark ? '#161616' : '#fff',
-      border: state.isFocused ? `1px solid ${isDark ? 'rgba(229,229,229,0.5)' : '#161616'}` : `1px solid ${isDark ? 'rgba(229,229,229,0.16)' : 'rgba(0,0,0,0.1)'}`,
+      backgroundColor: isDark ? '#1b1c22' : '#fff',
+      border: state.isFocused ? `1px solid ${isDark ? 'rgba(255,255,255,0.35)' : '#161616'}` : `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
       borderRadius: '10px',
       boxShadow: 'none',
       minHeight: '40px',
       fontSize: '0.875rem',
       fontWeight: 500,
       cursor: 'pointer',
-      color: isDark ? '#ededed' : '#161616',
+      color: isDark ? '#f4f4f5' : '#161616',
     }),
     placeholder: (base) => ({
       ...base,
@@ -240,10 +240,10 @@ export default React.memo(function Filters({ filters, setFilters }) {
     menuPortal: base => ({ ...base, zIndex: 9999999 }),
     menu: (base) => ({
       ...base,
-      backgroundColor: isDark ? '#161616' : '#fff',
+      backgroundColor: isDark ? '#16171c' : '#fff',
       borderRadius: '14px',
-      border: `1px solid ${isDark ? 'rgba(229,229,229,0.16)' : 'rgba(0,0,0,0.08)'}`,
-      boxShadow: '0 10px 40px -10px rgba(0,0,0,0.3)',
+      border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'}`,
+      boxShadow: '0 14px 40px -10px rgba(0,0,0,0.55)',
       overflow: 'hidden',
       zIndex: 99999
     })
@@ -316,8 +316,8 @@ export default React.memo(function Filters({ filters, setFilters }) {
           onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}
           className={`w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-colors cursor-pointer border active:scale-[0.98] ${
             sortBy === 'realCost'
-              ? 'bg-emerald-600 text-white border-transparent dark:bg-white dark:text-[#161616]'
-              : 'bg-white/70 dark:bg-white/[0.06] text-emerald-700 dark:text-[#ededed] border-emerald-500/25 dark:border-[rgba(229,229,229,0.16)] hover:bg-emerald-500/10 dark:hover:bg-white/10'
+              ? 'bg-emerald-600 text-white border-transparent dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/35'
+              : 'bg-white/70 dark:bg-[#16171c] text-emerald-700 dark:text-[#d4d4d8] border-emerald-500/25 dark:border-white/[0.08] hover:bg-emerald-500/10 dark:hover:bg-[#1d1e26]'
           }`}
           title="Ordenar por coste total real: precio × depósito + ida y vuelta (6,5 L/100 km)"
         >
@@ -328,7 +328,7 @@ export default React.memo(function Filters({ filters, setFilters }) {
         <button 
           type="button"
           onClick={openModal}
-          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-colors bg-white/70 dark:bg-white/[0.06] text-slate-700 dark:text-[#ededed] border border-black/10 dark:border-[rgba(229,229,229,0.16)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-[0.98]"
+          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full font-medium text-[12px] transition-colors bg-white/70 dark:bg-[#16171c] text-slate-700 dark:text-[#d4d4d8] border border-black/10 dark:border-white/[0.08] hover:bg-black/5 dark:hover:bg-[#1d1e26] cursor-pointer active:scale-[0.98]"
         >
           <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
           <span className="truncate">Filtros</span>
@@ -404,7 +404,7 @@ export default React.memo(function Filters({ filters, setFilters }) {
               transformOrigin: isMobile() ? 'bottom center' : 'center',
               overscrollBehavior: 'contain'
             }}
-            className="relative bg-[#f5f5f7] dark:bg-[#161616] w-full sm:w-[520px] rounded-t-[32px] sm:rounded-[28px] p-5 pt-3 sm:pt-6 border-t sm:border border-black/10 dark:border-[rgba(229,229,229,0.16)] flex flex-col max-h-[88vh] overflow-y-auto overscroll-contain"
+            className="relative bg-[#f5f5f7] dark:bg-[#14151a] w-full sm:w-[520px] rounded-t-[32px] sm:rounded-[28px] p-5 pt-3 sm:pt-6 border-t sm:border border-black/10 dark:border-white/[0.1] flex flex-col max-h-[88vh] overflow-y-auto overscroll-contain shadow-2xl"
           >
             {/* TIRADOR ESTILO IPHONE (SOLO VISIBLE Y DESLIZABLE EN MÓVIL) */}
             <div 

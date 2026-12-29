@@ -161,9 +161,9 @@ export default function SettingsModal({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" onClick={handleClose}></div>
 
       {/* Contenido del modal */}
-      <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all`}>
+      <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all shadow-2xl`}>
         <div className="dimension-violet-line" />
-        <div className="sticky top-0 z-20 bg-[#f5f5f7] dark:bg-[#161616] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]">
+        <div className="sticky top-0 z-20 bg-[#f5f5f7] dark:bg-[#14151a] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
@@ -197,7 +197,7 @@ export default function SettingsModal({
 
         <div className="p-3 sm:p-5 pt-2 pb-4">
           {activeTab === 'settings' && (
-            <div className="border border-black/[0.08] dark:border-[rgba(229,229,229,0.12)] rounded-[22px] overflow-visible flex flex-col bg-white/60 dark:bg-[rgba(212,212,212,0.04)]">
+            <div className="border border-black/[0.08] dark:border-white/[0.08] rounded-[22px] overflow-visible flex flex-col bg-white/60 dark:bg-white/[0.03]">
               
               {/* Refuel Amount Row */}
               <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
@@ -218,7 +218,7 @@ export default function SettingsModal({
                     max="500" 
                     value={settings.refuelAmount !== undefined ? settings.refuelAmount : 20} 
                     onChange={(e) => setSettings({ ...settings, refuelAmount: e.target.value === '' ? '' : Number(e.target.value) })}
-                    className="w-full bg-white dark:bg-[#0a0a0a] border border-black/10 dark:border-[rgba(229,229,229,0.16)] rounded-[10px] px-3.5 py-2 text-sm font-medium text-slate-900 dark:text-[#ededed] focus:outline-none focus:border-slate-900 dark:focus:border-white/50 tabular-nums"
+                    className="w-full bg-white dark:bg-[#1b1c22] border border-black/10 dark:border-white/[0.1] rounded-[10px] px-3.5 py-2 text-sm font-medium text-slate-900 dark:text-[#f4f4f5] focus:outline-none focus:border-slate-900 dark:focus:border-white/40 tabular-nums"
                   />
                 </div>
               </div>
@@ -510,7 +510,7 @@ export default function SettingsModal({
                         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 px-1">Gestión de Usuarios ({usersList.length})</h3>
                         <div className="flex flex-col gap-3">
                           {usersList.map((u, i) => (
-                            <div key={u.id} className="relative group bg-white dark:bg-black border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col gap-4 hover:border-primary/40 transition-all hover:shadow-lg hover:shadow-primary/5">
+                            <div key={u.id} className="relative group bg-white dark:bg-[#1b1c22] border border-slate-200 dark:border-white/[0.08] rounded-2xl p-4 flex flex-col gap-4 hover:border-primary/40 transition-all hover:shadow-lg hover:shadow-primary/5">
                               <div className="flex items-start gap-3">
                                 <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center text-white font-black text-sm shrink-0 shadow-inner">
                                   {((u.name || '').charAt(0) + (u.lastName || '').charAt(0)).toUpperCase() || '?'}
@@ -526,9 +526,9 @@ export default function SettingsModal({
                               <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-200/50 dark:border-white/5">
                                 <div className="flex flex-wrap gap-1.5">
                                   {u.authProvider === 'google' ? (
-                                    <span className="bg-white dark:bg-black border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow-sm" title="Google"><i className="fa-brands fa-google text-blue-500 text-[10px]"></i> Google</span>
+                                    <span className="bg-white dark:bg-[#14151a] border border-slate-200 dark:border-white/[0.1] text-slate-600 dark:text-slate-300 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow-sm" title="Google"><i className="fa-brands fa-google text-blue-500 text-[10px]"></i> Google</span>
                                   ) : (
-                                    <span className="bg-white dark:bg-black border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow-sm" title="Email/Contraseña"><i className="fa-solid fa-envelope text-slate-400 text-[10px]"></i> Email</span>
+                                    <span className="bg-white dark:bg-[#14151a] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow-sm" title="Email/Contraseña"><i className="fa-solid fa-envelope text-slate-400 text-[10px]"></i> Email</span>
                                   )}
                                   {u.role === 'admin' && <span className="bg-primary text-white text-[9px] px-2 py-0.5 rounded-full font-black flex items-center shadow-sm">ADMIN</span>}
                                   {u.subscription === 'pro' && <span className="bg-amber-400 text-amber-900 text-[9px] px-2 py-0.5 rounded-full font-black flex items-center shadow-sm">PRO</span>}
@@ -563,7 +563,7 @@ export default function SettingsModal({
             className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" 
             onClick={() => !updatingRole && setRoleModalUser(null)}
           ></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-black rounded-[32px] border border-slate-200/70 dark:border-white/10 p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
             
             {/* Cabecera con Icono Apple Style */}
             <div className="flex flex-col items-center text-center">
@@ -712,7 +712,7 @@ export default function SettingsModal({
             className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" 
             onClick={() => setDeleteModalUser(null)}
           ></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-black rounded-[32px] border border-slate-200/70 dark:border-white/10 p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
             
             <div className="flex flex-col items-center text-center">
               <div className="w-14 h-14 bg-rose-50 dark:bg-rose-500/10 rounded-2xl flex items-center justify-center mb-3 border border-rose-100 dark:border-rose-500/20 text-rose-500">
