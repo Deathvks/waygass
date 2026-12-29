@@ -1,31 +1,82 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 function ProCard3D() {
+  const wrapRef = useRef(null);
   const cardRef = useRef(null);
-  const [tilt, setTilt] = useState(null); // null = idle float animation
+  const glareRef = useRef(null);
+  const shadowRef = useRef(null);
+  const targetRef = useRef({ active: false, rx: 0, ry: 0, gx: 30, gy: 25 });
+  const currentRef = useRef({ rx: 6, ry: -10, ty: 0, scale: 1, gx: 30, gy: 25 });
+
+  useEffect(() => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let rafId;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const t = (now - start) / 1000;
+      const tgt = targetRef.current;
+      const cur = currentRef.current;
+
+      const idleRx = reduced ? 4 : 5 + Math.sin(t * 0.9) * 5;
+      const idleRy = reduced ? -6 : -8 + Math.cos(t * 0.65) * 11;
+      const idleTy = reduced ? 0 : Math.sin(t * 1.15) * 7;
+
+      const goalRx = tgt.active ? tgt.rx : idleRx;
+      const goalRy = tgt.active ? tgt.ry : idleRy;
+      const goalTy = tgt.active ? idleTy * 0.25 : idleTy;
+      const goalScale = tgt.active ? 1.03 : 1;
+      const goalGx = tgt.active ? tgt.gx : 35 + Math.sin(t * 0.7) * 20;
+      const goalGy = tgt.active ? tgt.gy : 28 + Math.cos(t * 0.55) * 14;
+
+      const ease = tgt.active ? 0.12 : 0.05;
+      cur.rx += (goalRx - cur.rx) * ease;
+      cur.ry += (goalRy - cur.ry) * ease;
+      cur.ty += (goalTy - cur.ty) * ease;
+      cur.scale += (goalScale - cur.scale) * ease;
+      cur.gx += (goalGx - cur.gx) * ease;
+      cur.gy += (goalGy - cur.gy) * ease;
+
+      if (cardRef.current) {
+        cardRef.current.style.transform = `perspective(1000px) translateY(${cur.ty.toFixed(2)}px) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg) scale3d(${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)})`;
+      }
+      if (glareRef.current) {
+        glareRef.current.style.background = `radial-gradient(circle 190px at ${cur.gx.toFixed(1)}% ${cur.gy.toFixed(1)}%, rgba(255,255,255,0.24) 0%, rgba(107,98,242,0.16) 35%, transparent 72%)`;
+      }
+      if (shadowRef.current) {
+        const s = 1 - cur.ty * 0.012;
+        shadowRef.current.style.transform = `translateX(${(-cur.ry * 0.9).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   const handleMove = (clientX, clientY) => {
-    const el = cardRef.current;
+    const el = wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    const rotateY = (px - 0.5) * 34; // -17..+17 deg
-    const rotateX = (0.5 - py) * 26; // -13..+13 deg
-    setTilt({ rotateX, rotateY, gx: px * 100, gy: py * 100 });
+    targetRef.current = {
+      active: true,
+      ry: (px - 0.5) * 36,
+      rx: (0.5 - py) * 26,
+      gx: px * 100,
+      gy: py * 100
+    };
   };
 
-  const resetTilt = () => setTilt(null);
-
-  const transformStyle = tilt
-    ? `perspective(1000px) rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg) scale3d(1.03, 1.03, 1.03)`
-    : undefined;
-
-  const glareX = tilt ? tilt.gx : 30;
-  const glareY = tilt ? tilt.gy : 25;
+  const resetTilt = () => {
+    targetRef.current.active = false;
+  };
 
   return (
     <div
+      ref={wrapRef}
       className="relative flex flex-col items-center justify-center py-4 select-none"
       onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
       onMouseLeave={resetTilt}
@@ -34,13 +85,13 @@ function ProCard3D() {
       }}
       onTouchEnd={resetTilt}
     >
-      {/* Contenedor 3D interactivo */}
+      {/* Contenedor 3D interactivo sin reinicios bruscos */}
       <div
         ref={cardRef}
-        className={`relative w-[264px] h-[162px] ${tilt ? '' : 'pro-card-idle'} transition-transform duration-200 ease-out cursor-grab active:cursor-grabbing`}
+        className="relative w-[264px] h-[162px] cursor-grab active:cursor-grabbing"
         style={{
           transformStyle: 'preserve-3d',
-          transform: transformStyle
+          willChange: 'transform'
         }}
       >
         {/* Capas de grosor metálico real (canto 3D) */}
@@ -79,13 +130,7 @@ function ProCard3D() {
           />
 
           {/* Brillo especular reactivo al cursor */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none transition-opacity duration-200"
-            style={{
-              background: `radial-gradient(circle 190px at ${glareX}% ${glareY}%, rgba(255,255,255,0.22) 0%, rgba(107,98,242,0.16) 35%, transparent 72%)`
-            }}
-          />
+          <div ref={glareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
 
           {/* Franja Dusk Violet superior ultrafina */}
           <div
@@ -100,7 +145,6 @@ function ProCard3D() {
           {/* Fila superior: Chip + NFC + PRO */}
           <div className="relative flex items-center justify-between" style={{ transform: 'translateZ(14px)' }}>
             <div className="flex items-center gap-2.5">
-              {/* Chip metálico grabado */}
               <div
                 className="w-8 h-6 rounded-[5px] border border-white/25 relative overflow-hidden"
                 style={{
@@ -151,13 +195,12 @@ function ProCard3D() {
 
       {/* Sombra de contacto suave */}
       <div
+        ref={shadowRef}
         aria-hidden="true"
-        className="w-[210px] h-5 mt-5 rounded-full blur-xl opacity-35 dark:opacity-65 pointer-events-none transition-transform duration-200"
+        className="w-[210px] h-5 mt-5 rounded-full blur-xl opacity-35 dark:opacity-65 pointer-events-none"
         style={{
           background: 'radial-gradient(ellipse at center, #0a0a0a 0%, transparent 72%)',
-          transform: tilt
-            ? `translateX(${(-tilt.rotateY * 0.9).toFixed(1)}px) scale(${1 + tilt.rotateX * 0.005})`
-            : undefined
+          willChange: 'transform'
         }}
       />
     </div>

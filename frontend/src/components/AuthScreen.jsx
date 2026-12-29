@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { GoogleLogin } from '@react-oauth/google';
+import GasStation3D from './GasStation3D';
 
 export default function AuthScreen({ onLoginSuccess }) {
  const [isLogin, setIsLogin] = useState(true);
@@ -205,12 +206,15 @@ export default function AuthScreen({ onLoginSuccess }) {
  <img src="/logo.png" alt="WayGass" className="w-12 h-12 md:w-16 md:h-16 rounded-2xl border border-white/20" />
  <span className="text-white/90 font-display font-medium tracking-[0.14em] mt-3 text-xs md:text-sm">WAYGASS</span>
  
- <h2 className="hidden md:block font-display text-white text-4xl lg:text-5xl font-medium tracking-[-0.035em] leading-[1.08] mt-10">
+ <h2 className="hidden md:block font-display text-white text-4xl lg:text-5xl font-medium tracking-[-0.035em] leading-[1.08] mt-8">
  Tu combustible,<br/>tu ruta,<br/><span className="text-white/75">al mejor precio.</span>
  </h2>
- <p className="hidden md:block text-[#ededed]/80 mt-5 text-base font-normal max-w-sm leading-relaxed">
+ <p className="hidden md:block text-[#ededed]/80 mt-4 text-base font-normal max-w-sm leading-relaxed">
  Encuentra las estaciones más rentables en tiempo real y optimiza cada repostaje en España.
  </p>
+ <div className="hidden md:block w-full max-w-[440px]">
+ <GasStation3D />
+ </div>
  </div>
  </div>
 
