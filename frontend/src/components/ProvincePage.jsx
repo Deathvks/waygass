@@ -287,45 +287,53 @@ export default function ProvincePage({ slug }) {
 
         {/* RANKING LIST / TABLE */}
         <div className="mb-14">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <i className="fa-solid fa-ranking-star text-amber-500"></i>
-              <span>Top 15 Gasolineras Más Económicas</span>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.025em] text-slate-900 dark:text-[#f4f4f5] flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[10px] bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/[0.1] flex items-center justify-center shrink-0">
+                <i className="fa-solid fa-layer-group text-xs text-slate-700 dark:text-[#e4e4e7]"></i>
+              </span>
+              <span>Top 15 más baratas</span>
             </h2>
-            <span className="text-xs text-slate-500 font-semibold">{activeFuel.label}</span>
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-[#a1a1aa] shrink-0">
+              {activeFuel.label}
+            </span>
           </div>
 
           {loading && (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-20 rounded-2xl bg-slate-200/50 dark:bg-white/5 animate-pulse"></div>
+                <div key={i} className="h-[78px] rounded-[20px] bg-slate-200/50 dark:bg-white/5 animate-pulse"></div>
               ))}
             </div>
           )}
 
           {error && (
-            <div className="p-6 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-center font-medium">
+            <div className="p-6 rounded-[20px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-center font-medium">
               {error}
             </div>
           )}
 
           {!loading && !error && processedData.topStations.length === 0 && (
-            <div className="p-8 text-center text-slate-500 bg-white dark:bg-[#16171c] rounded-2xl border border-slate-200 dark:border-white/[0.08]">
+            <div className="p-8 text-center text-slate-500 bg-white dark:bg-[#16171c] rounded-[20px] border border-black/[0.07] dark:border-white/[0.08]">
               No hay precios reportados para {activeFuel.label} en esta provincia en este momento.
             </div>
           )}
 
           {!loading && !error && processedData.topStations.length > 0 && (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {processedData.topStations.map((st, index) => {
+                const isFirst = index === 0;
                 const isTop3 = index < 3;
-                const badgeColor = index === 0 
-                  ? 'bg-amber-400 text-slate-900 shadow-md shadow-amber-400/30' 
-                  : index === 1 
-                    ? 'bg-slate-300 dark:bg-slate-400 text-slate-900' 
-                    : index === 2 
-                      ? 'bg-amber-700 text-white' 
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-500';
+                const rowNum = String(index + 1).padStart(2, '0');
+                const minNum = parseFloat(processedData.minPrice) || st.price;
+                const diff = st.price - minNum;
+                const dotColor = diff <= 0.03 ? 'bg-emerald-400' : diff > 0.08 ? 'bg-rose-400' : 'bg-amber-400';
+
+                const rankBadgeClass = isFirst
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-[#111217]'
+                  : isTop3
+                    ? 'bg-black/[0.06] text-slate-900 border border-black/[0.09] dark:bg-white/[0.1] dark:text-white dark:border-white/[0.14]'
+                    : 'bg-transparent text-slate-400 dark:text-[#8e8f98]';
 
                 const mapsUrl = (st.lat && st.lng) 
                   ? `https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`
@@ -334,51 +342,64 @@ export default function ProvincePage({ slug }) {
                 return (
                   <article 
                     key={st.id || index}
-                    className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#16171c] border transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      isTop3 
-                        ? 'border-primary/20 dark:border-primary/30 ring-1 ring-primary/10' 
-                        : 'border-slate-200/80 dark:border-white/[0.08]'
+                    className={`px-4 py-3.5 sm:px-5 sm:py-4 rounded-[20px] bg-white dark:bg-[#16171c] border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
+                      isFirst
+                        ? 'border-slate-900/20 dark:border-white/[0.2]'
+                        : 'border-black/[0.07] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.16]'
                     }`}
                   >
-                    <div className="flex items-start gap-3 sm:gap-4">
-                      <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-black flex items-center justify-center text-sm shrink-0 ${badgeColor}`}>
-                        #{index + 1}
+                    <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
+                      <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-[11px] font-mono font-medium flex items-center justify-center text-[12px] tabular-nums shrink-0 ${rankBadgeClass}`}>
+                        {rowNum}
                       </div>
-                      <div className="space-y-1 min-w-0">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
+                          <h3 className="font-display text-[15px] sm:text-[16px] font-medium tracking-[-0.015em] text-slate-900 dark:text-[#f4f4f5] truncate">
                             {st.brand}
                           </h3>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+                          <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-slate-600 dark:text-[#a1a1aa]">
                             {st.city}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 truncate max-w-md">
-                          <i className="fa-solid fa-location-dot text-[10px] mr-1 text-primary"></i>
-                          {st.address} {st.postalCode && `(${st.postalCode})`}
-                        </p>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-2">
-                          <span><i className="fa-regular fa-clock mr-1"></i>{st.schedule}</span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-slate-500 dark:text-[#8e8f98]">
+                          <span className="truncate max-w-md inline-flex items-center gap-1.5">
+                            <i className="fa-solid fa-location-dot text-[9.5px] text-slate-400 dark:text-[#6e707a] shrink-0"></i>
+                            <span className="truncate">{st.address}{st.postalCode ? ` (${st.postalCode})` : ''}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-[#7c7e88] shrink-0">
+                            <i className="fa-regular fa-clock text-[9.5px]"></i>
+                            <span>{st.schedule}</span>
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/[0.08]">
+                    <div className="flex items-center justify-between sm:justify-end gap-3.5 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-black/[0.05] dark:border-white/[0.07] shrink-0">
                       <div className="text-left sm:text-right">
-                        <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                          {st.priceFormatted} <span className="text-xs font-semibold text-slate-500">€/L</span>
+                        <div className="inline-flex items-center gap-1.5 justify-end">
+                          <span className={`w-1.5 h-1.5 rounded-full ${dotColor} shrink-0`}></span>
+                          <span className="font-display text-[19px] sm:text-[21px] font-medium tracking-[-0.03em] text-slate-900 dark:text-[#f4f4f5] leading-none tabular-nums">
+                            {st.priceFormatted}
+                          </span>
+                          <span className="text-[11px] text-slate-400 dark:text-[#8e8f98]">€</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 block font-medium">MITECO oficial</span>
+                        <span className={`block font-mono text-[9.5px] mt-1 tabular-nums ${isFirst ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-400 dark:text-[#7c7e88]'}`}>
+                          {isFirst ? 'Más barata' : `+${diff.toFixed(3).replace('.', ',')} €/L`}
+                        </span>
                       </div>
                       <a
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-primary hover:text-white dark:hover:bg-primary text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0"
+                        className={`px-3.5 py-2 rounded-full text-[11.5px] font-medium transition-colors inline-flex items-center gap-1.5 shrink-0 ${
+                          isFirst
+                            ? 'bg-slate-900 text-white hover:opacity-90 dark:bg-white dark:text-[#111217]'
+                            : 'bg-transparent border border-black/[0.11] text-slate-700 hover:bg-slate-900 hover:text-white hover:border-transparent dark:border-white/[0.14] dark:text-[#e4e4e7] dark:hover:bg-white dark:hover:text-[#111217]'
+                        }`}
                         title="Cómo llegar con Google Maps"
                       >
-                        <i className="fa-solid fa-diamond-turn-right text-xs"></i>
-                        <span className="hidden sm:inline">Cómo llegar</span>
+                        <i className="fa-solid fa-location-arrow text-[10px]"></i>
+                        <span>Cómo llegar</span>
                       </a>
                     </div>
                   </article>
