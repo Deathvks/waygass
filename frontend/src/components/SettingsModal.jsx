@@ -3,6 +3,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { Button, SegmentedControl } from 'glisse';
 import LoyaltyCard3D from './LoyaltyCard3D';
+import SettingsPreview3D from './SettingsPreview3D';
 
 const SniffingPanel = lazy(() => import('./SniffingPanel'));
 
@@ -262,6 +263,11 @@ export default React.memo(function SettingsModal({
                     className="w-full bg-white dark:bg-[#1b1c22] border border-black/10 dark:border-white/[0.1] rounded-[10px] px-3.5 py-2 text-sm font-medium text-slate-900 dark:text-[#f4f4f5] focus:outline-none focus:border-slate-900 dark:focus:border-white/40 tabular-nums"
                   />
                 </div>
+              </div>
+
+              {/* Live 3D Appearance Preview */}
+              <div className="px-4 pt-3 pb-2 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)]">
+                <SettingsPreview3D draft={draft} isProPlan={isProPlan} />
               </div>
 
               {/* Theme Row */}
