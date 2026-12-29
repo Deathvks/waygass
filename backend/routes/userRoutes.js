@@ -6,6 +6,7 @@ const { Favorite, Validation } = db;
 const User = db.users;
 const { verifyToken } = require('../middlewares/authMiddleware');
 const JWT_SECRET = require('../config/jwtSecret');
+const { getAllStations } = require('../services/fuelDataService');
 
 
 router.get('/ranking', async (req, res) => {
@@ -132,13 +133,31 @@ router.post('/stations/:id/validate', async (req, res) => {
 
 // Obtener favoritos del usuario
 router.get('/favorites', verifyToken, async (req, res) => {
-    try {
-      const uid = parseInt(req.user.id, 10);
-      const favorites = await Favorite.findAll({ where: { userId: uid } });
-    const favoriteIds = favorites.map(f => f.stationId);
+  try {
+    const uid = parseInt(req.user.id, 10);
+    const favorites = await Favorite.findAll({ where: { userId: uid } });
+    const favoriteIds = favorites.map(f => String(f.stationId));
     res.json(favoriteIds);
   } catch (error) {
-    res.status(500).json({ error: "Error obteniendo favoritos." });
+    res.status(500).json({ error: 'Error obteniendo favoritos.' });
+  }
+});
+
+// Obtener datos completos de las gasolineras favoritas (cualquier provincia)
+router.get('/favorites/stations', verifyToken, async (req, res) => {
+  try {
+    const uid = parseInt(req.user.id, 10);
+    const favorites = await Favorite.findAll({ where: { userId: uid } });
+    const favSet = new Set(favorites.map(f => String(f.stationId).trim()));
+    if (favSet.size === 0) return res.json([]);
+
+    const { data } = await getAllStations();
+    const list = Array.isArray(data) ? data : (data?.ListaEESSPrecio || []);
+    const matched = list.filter(s => s && s['IDEESS'] !== undefined && favSet.has(String(s['IDEESS']).trim()));
+    res.json(matched);
+  } catch (error) {
+    console.error('Error obteniendo estaciones favoritas:', error);
+    res.status(500).json({ error: 'Error obteniendo estaciones favoritas.' });
   }
 });
 
@@ -214,6 +233,7 @@ router.get('/settings', verifyToken, async (req, res) => {
 
 const ALLOWED_THEMES = new Set(['light', 'dark', 'system']);
 const ALLOWED_GPS_APPS = new Set(['gmaps', 'waze', 'apple']);
+const ALLOWED_FUEL_TYPES = new Set(['g95', 'g98', 'diesel', 'dieselPremium', 'glp', 'gnc']);
 const MAX_GARAGE_ITEMS = 10;
 const MAX_GARAGE_BYTES = 4096;
 
@@ -310,7 +330,7 @@ router.put('/settings', verifyToken, async (req, res) => {
 
     // VULNERABILIDAD CORREGIDA: Solo permitimos actualizar campos específicos (Whitelisting)
     // y validamos estrictamente tipo, rango y tamaño de cada campo.
-    const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, refuelAmount, gpsApp, cardWaylet, cardCepsa } = req.body;
+    const { name, lastName, garage, activeGarageId, vehicleName, theme, tankSize, refuelAmount, gpsApp, cardWaylet, cardCepsa, fuelType, radius } = req.body;
 
     const updateData = {};
 
@@ -418,6 +438,21 @@ router.put('/settings', verifyToken, async (req, res) => {
         return res.status(400).json({ error: 'cardCepsa debe ser booleano.' });
       }
       updateData.cardCepsa = planTier === 'free' ? false : cardCepsa;
+    }
+
+    if (fuelType !== undefined) {
+      if (typeof fuelType !== 'string' || !ALLOWED_FUEL_TYPES.has(fuelType)) {
+        return res.status(400).json({ error: 'fuelType inválido.' });
+      }
+      updateData.fuelType = fuelType;
+    }
+
+    if (radius !== undefined) {
+      const parsedRadius = parseStrictIntInRange(radius, 0, 200);
+      if (parsedRadius === null) {
+        return res.status(400).json({ error: 'radius debe ser un entero entre 0 y 200.' });
+      }
+      updateData.radius = parsedRadius;
     }
 
     if (Object.keys(updateData).length > 0) {

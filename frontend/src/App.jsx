@@ -150,19 +150,14 @@ function App({ initialAuth = false }) {
 
 
  const safeSetItem = (key, value) => {
-  if (key === 'waygas_token' || key === 'waygas_user') {
+  try {
     localStorage.setItem(key, value);
-    return;
-  }
-  if (cookieConsent === 'accepted') {
-    localStorage.setItem(key, value);
-  }
+  } catch (_) {}
 };
 
  const handleRejectCookies = () => {
  setCookieConsent('rejected');
  setShowCookiesBanner(false);
- ['waygas_filters', 'waygas_viewMode', 'waygas_province', 'waygas_location'].forEach(k => localStorage.removeItem(k));
  };
 
  const handleAcceptCookies = () => {
@@ -357,29 +352,53 @@ function App({ initialAuth = false }) {
   }, [activeTab]);
  const [viewMode, setViewMode] = useState(() => localStorage.getItem('waygas_viewMode') || 'explore');
  const [favoriteIds, setFavoriteIds] = useState([]);
+ const [favoriteStations, setFavoriteStations] = useState([]);
  const [selectedStationId, setSelectedStationId] = useState(null);
+ const skipNextFilterSyncRef = useRef(false);
 
- // Persistir estado (solo campos fijos para los filtros)
+ // Persistir estado (siempre en almacenamiento funcional local)
  useEffect(() => { 
  safeSetItem('waygas_filters', JSON.stringify({
  fuelType: filters.fuelType,
  radius: filters.radius
  })); 
- }, [filters.fuelType, filters.radius, cookieConsent]);
- useEffect(() => { safeSetItem('waygas_viewMode', viewMode); }, [viewMode, cookieConsent]);
- useEffect(() => { safeSetItem('waygas_province', currentProvince); }, [currentProvince, cookieConsent]);
- useEffect(() => { safeSetItem('waygas_location', JSON.stringify(userLocation)); }, [userLocation, cookieConsent]);
+ }, [filters.fuelType, filters.radius]);
 
- // Fetch Favoritos
+ // Sincronizar combustible y radio con la cuenta en backend
+ useEffect(() => {
+   if (!authToken || !profileLoadedRef.current) return;
+   if (skipNextFilterSyncRef.current) {
+     skipNextFilterSyncRef.current = false;
+     return;
+   }
+   const timer = setTimeout(() => {
+     const payload = { fuelType: filters.fuelType };
+     if (filters.province === 'auto' && !queryParamProvince) {
+       payload.radius = filters.radius;
+     }
+     axios.put(SETTINGS_API, payload, {
+       headers: { Authorization: `Bearer ${authToken}` }
+     }).catch(() => {});
+   }, 400);
+   return () => clearTimeout(timer);
+ }, [filters.fuelType, filters.radius, filters.province, authToken]);
+
+ useEffect(() => { safeSetItem('waygas_viewMode', viewMode); }, [viewMode]);
+ useEffect(() => { safeSetItem('waygas_province', currentProvince); }, [currentProvince]);
+ useEffect(() => { safeSetItem('waygas_location', JSON.stringify(userLocation)); }, [userLocation]);
+
+ // Fetch Favoritos (IDs + estaciones completas de cualquier provincia)
  const fetchFavorites = async () => {
  if (!authToken) return;
  try {
- const res = await axios.get('/api/favorites', {
- headers: { Authorization: `Bearer ${authToken}` }
- });
- setFavoriteIds(res.data);
+   const [idsRes, stRes] = await Promise.all([
+     axios.get('/api/favorites', { headers: { Authorization: `Bearer ${authToken}` } }),
+     axios.get('/api/favorites/stations', { headers: { Authorization: `Bearer ${authToken}` } }).catch(() => ({ data: [] }))
+   ]);
+   setFavoriteIds(Array.isArray(idsRes.data) ? idsRes.data.map(String) : []);
+   if (Array.isArray(stRes.data)) setFavoriteStations(stRes.data);
  } catch (e) {
- console.error(e);
+   console.error(e);
  }
  };
 
@@ -406,9 +425,18 @@ function App({ initialAuth = false }) {
       });
       if (res.data.action === 'added') {
         setFavoriteIds(prev => (prev.includes(sid) ? prev : [...prev, sid]));
+        const addedRaw = stationsData.find(s => String(s['IDEESS']) === sid);
+        if (addedRaw) {
+          setFavoriteStations(prev => (prev.some(s => String(s['IDEESS']) === sid) ? prev : [...prev, addedRaw]));
+        } else {
+          axios.get('/api/favorites/stations', { headers: { Authorization: `Bearer ${authToken}` } })
+            .then(r => { if (Array.isArray(r.data)) setFavoriteStations(r.data); })
+            .catch(() => {});
+        }
         toast.success("Gasolinera añadida a favoritos");
       } else {
         setFavoriteIds(prev => prev.filter(id => id !== sid));
+        setFavoriteStations(prev => prev.filter(s => String(s['IDEESS']) !== sid));
         toast.success("Gasolinera eliminada de favoritos");
       }
     } catch (e) {
@@ -463,6 +491,17 @@ function App({ initialAuth = false }) {
         cardWaylet: typeof res.data.cardWaylet === 'boolean' ? res.data.cardWaylet : prev.cardWaylet,
         cardCepsa: typeof res.data.cardCepsa === 'boolean' ? res.data.cardCepsa : prev.cardCepsa
       }));
+
+      if (res.data.fuelType || (typeof res.data.radius === 'number' && !queryParamProvince)) {
+        skipNextFilterSyncRef.current = true;
+        setFilters(prev => ({
+          ...prev,
+          fuelType: res.data.fuelType || prev.fuelType,
+          radius: !queryParamProvince && typeof res.data.radius === 'number' && res.data.radius >= 0
+            ? res.data.radius
+            : prev.radius
+        }));
+      }
     }
  } catch (e) {
  console.error("Error cargando perfil", e);
@@ -1017,10 +1056,41 @@ function App({ initialAuth = false }) {
 
  if (minP === Infinity) minP = 0;
 
- // Filtrar por favoritos si estamos en la vista de favoritos
+ // Filtrar por favoritos si estamos en la vista de favoritos (incluye favoritas de otras provincias)
  if (viewMode === 'favorites') {
-   const favSet = new Set(favoriteIds);
-   processed = processed.filter(s => favSet.has(s.id));
+   const favSet = new Set(favoriteIds.map(String));
+   processed = processed.filter(s => favSet.has(String(s.id)));
+   const presentIds = new Set(processed.map(s => String(s.id)));
+   for (let i = 0; i < favoriteStations.length; i++) {
+     const s = favoriteStations[i];
+     const sid = String(s['IDEESS']);
+     if (!favSet.has(sid) || presentIds.has(sid)) continue;
+     const lat = parseCoord(s['Latitud']);
+     const lng = parseCoord(s['Longitud (WGS84)']);
+     let price = getFuelPrice(s, filters.fuelType);
+     if (lat === null || lng === null || price === null) continue;
+     if (applyWaylet || applyCepsa) {
+       const brandLower = (s['Rótulo'] || '').toLowerCase();
+       if (applyWaylet && brandLower.includes('repsol')) price = Math.max(0.1, price - 0.05);
+       if (applyCepsa && (brandLower.includes('cepsa') || brandLower.includes('moeve'))) price = Math.max(0.1, price - 0.05);
+     }
+     const schedule = s['Horario'] || 'Horario no disponible';
+     processed.push({
+       id: sid,
+       brand: s['Rótulo'] || 'Gasolinera',
+       address: s['Dirección'],
+       town: s['Municipio'],
+       city: s['Municipio'],
+       priceFormatted: price ? price.toFixed(3) : '',
+       schedule,
+       lat,
+       lng,
+       price,
+       distance: calculateDistance(userLat, userLng, lat, lng),
+       isOpen: getCachedOpen(schedule)
+     });
+     presentIds.add(sid);
+   }
  } else {
    // Estos filtros solo aplican en modo explorar
    if (filters.radius > 0) {
@@ -1107,7 +1177,7 @@ function App({ initialAuth = false }) {
  else if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
  return processed;
- }, [stationsData, filters, servicesMap, userLocation.lat, userLocation.lng, settings.tankSize, settings.garage, settings.activeGarageId, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
+ }, [stationsData, filters, servicesMap, userLocation.lat, userLocation.lng, settings.tankSize, settings.garage, settings.activeGarageId, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds, favoriteStations]);
 
  const deferredMapStations = useDeferredValue(processedStations);
 
@@ -1243,14 +1313,8 @@ function App({ initialAuth = false }) {
  sessionStorage.removeItem('waygas_token');
  sessionStorage.removeItem('waygas_user');
  
- // User preferences
- // localStorage.removeItem('waygas_settings'); // Do not delete settings on logout to preserve theme
- localStorage.removeItem('waygas_filters');
- localStorage.removeItem('waygas_province');
- localStorage.removeItem('waygas_location');
- localStorage.removeItem('waygas_viewMode');
- 
  // Hard reload to completely wipe React memory state for the next user
+ // Functional preferences remain saved and sync with the next account on login
  window.location.reload();
  };
 

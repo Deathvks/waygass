@@ -81,6 +81,14 @@ module.exports = (sequelize, Sequelize) => {
     cardCepsa: {
       type: Sequelize.BOOLEAN,
       defaultValue: false
+    },
+    fuelType: {
+      type: Sequelize.STRING,
+      defaultValue: 'g95'
+    },
+    radius: {
+      type: Sequelize.INTEGER,
+      defaultValue: 10
     }
   });
 

@@ -114,15 +114,23 @@ app.use((req, res, next) => {
 db.sequelize.sync().then(async () => {
   console.log("Conectado a la base de datos SQLite.");
 
-  // Migración segura para añadir refuelAmount si no existe en BD existente
+  // Migración segura para añadir refuelAmount, fuelType y radius si no existen en BD existente
   try {
     const [cols] = await db.sequelize.query("PRAGMA table_info(users);");
     if (!cols.some(c => c.name === 'refuelAmount')) {
       await db.sequelize.query("ALTER TABLE users ADD COLUMN refuelAmount INTEGER DEFAULT 20;");
       console.log("[INIT] Columna 'refuelAmount' añadida a la tabla users.");
     }
+    if (!cols.some(c => c.name === 'fuelType')) {
+      await db.sequelize.query("ALTER TABLE users ADD COLUMN fuelType TEXT DEFAULT 'g95';");
+      console.log("[INIT] Columna 'fuelType' añadida a la tabla users.");
+    }
+    if (!cols.some(c => c.name === 'radius')) {
+      await db.sequelize.query("ALTER TABLE users ADD COLUMN radius INTEGER DEFAULT 10;");
+      console.log("[INIT] Columna 'radius' añadida a la tabla users.");
+    }
   } catch (e) {
-    console.error("Error asegurando columna refuelAmount:", e.message);
+    console.error("Error asegurando columnas de preferencias en users:", e.message);
   }
 
   // Migración segura para añadir nuevos combustibles en PriceHistories
