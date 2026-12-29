@@ -790,3 +790,98 @@ textarea {
   }
 }
 
+/* Premium GPU-only Landing Motion (120 FPS compositor-safe) */
+@keyframes wgHeroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wgPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes wgCtaSheen {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  }
+  55%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+  }
+}
+
+.wg-hero-in {
+  animation: wgHeroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.wg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.wg-reveal.wg-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.wg-live-ping {
+  position: relative;
+}
+.wg-live-ping::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.6;
+  animation: wgPulseRing 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.wg-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.wg-cta-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  animation: wgCtaSheen 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-hero-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .wg-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .wg-live-ping::after,
+  .wg-cta-sheen::after {
+    animation: none;
+    display: none;
+  }
+}
+
