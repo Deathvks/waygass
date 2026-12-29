@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import SEOHead from './SEOHead.jsx';
 import WayGassLogo from './WayGassLogo';
+import ProvinceMapCta3D from './ProvinceMapCta3D';
 import { getProvinceBySlug, PROVINCES_DATA } from '../data/provincesData.js';
 
 const FUELS = [
@@ -275,25 +276,14 @@ export default function ProvincePage({ slug }) {
           </div>
         </div>
 
-        {/* CTA TO INTERACTIVE MAP */}
-        <div className="mb-10 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center md:text-left">
-            <h2 className="text-xl sm:text-2xl font-black flex items-center justify-center md:justify-start gap-2">
-              <i className="fa-solid fa-map-location-dot text-primary"></i>
-              <span>¿Quieres verlas en el mapa interactivo?</span>
-            </h2>
-            <p className="text-slate-300 text-xs sm:text-sm max-w-xl">
-              Explora las {processedData.totalCount || ''} estaciones de {province.name} con filtros por radio, marcas favoritas y rutas personalizadas.
-            </p>
-          </div>
-          <a
-            href={`/?provincia=${province.id}`}
-            className="px-6 py-3.5 bg-primary hover:bg-primary-dark text-white font-black rounded-xl text-sm transition-transform hover:scale-105 shadow-lg shadow-primary/30 shrink-0 flex items-center gap-2 cursor-pointer"
-          >
-            <span>Abrir Mapa de {province.name}</span>
-            <i className="fa-solid fa-arrow-right text-xs"></i>
-          </a>
-        </div>
+        {/* CTA TO INTERACTIVE MAP (3D Diorama) */}
+        <ProvinceMapCta3D
+          provinceId={province.id}
+          provinceName={province.name}
+          totalCount={processedData.totalCount}
+          cheapestPrice={processedData.minPrice}
+          avgPrice={processedData.avgPrice}
+        />
 
         {/* RANKING LIST / TABLE */}
         <div className="mb-14">
