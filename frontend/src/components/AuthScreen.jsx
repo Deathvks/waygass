@@ -250,7 +250,7 @@ export default function AuthScreen({ onLoginSuccess }) {
  setError("");
  setResendMessage("");
  }}
- className="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-90 transition-opacity mb-4"
+ className="w-full py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium text-sm hover:opacity-90 transition-opacity mb-4"
  >
  Ya lo he verificado, Iniciar sesión
  </button>
@@ -266,10 +266,10 @@ export default function AuthScreen({ onLoginSuccess }) {
  </div>
  ) : (
  <>
- <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-2">
+ <h1 className="font-display text-2xl md:text-4xl font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed] mb-2">
  {isLogin ? 'Iniciar Sesión' : 'Bienvenido'}
  </h1>
- <div className="w-12 h-1 bg-primary rounded-full mb-4 md:mb-6"></div>
+ <div className="dimension-violet-line mb-5 md:mb-6"></div>
 
  {error && (
  <div className="text-rose-500 text-sm font-medium mb-3 bg-rose-50 dark:bg-rose-500/10 p-3 rounded-lg border border-rose-100 dark:border-rose-500/20">
@@ -397,14 +397,14 @@ export default function AuthScreen({ onLoginSuccess }) {
  type="checkbox" 
  checked={rememberMe}
  onChange={(e) => setRememberMe(e.target.checked)}
- className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-600 appearance-none bg-white dark:bg-slate-800 checked:bg-primary checked:border-primary transition-colors cursor-pointer" 
+ className="w-4 h-4 rounded-full border border-slate-300 dark:border-white/25 appearance-none bg-white dark:bg-[#0a0a0a] checked:bg-slate-900 dark:checked:bg-white checked:border-transparent transition-colors cursor-pointer" 
  />
- <i className={`fa-solid fa-check absolute text-[9px] text-white pointer-events-none transition-opacity ${rememberMe ? 'opacity-100' : 'opacity-0'}`}></i>
+ <i className={`fa-solid fa-check absolute text-[9px] text-white dark:text-[#161616] pointer-events-none transition-opacity ${rememberMe ? 'opacity-100' : 'opacity-0'}`}></i>
  </div>
- <span className="font-medium group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors">Recordar sesión</span>
+ <span className="font-normal group-hover:text-slate-900 dark:group-hover:text-[#ededed] transition-colors">Recordar sesión</span>
  </label>
  {isLogin && (
- <button type="button" className="font-bold text-primary hover:text-primary-dark">
+ <button type="button" className="font-medium text-slate-700 dark:text-[#c2c2c2] hover:text-slate-900 dark:hover:text-[#ededed]">
  ¿Olvidaste la contraseña?
  </button>
  )}
@@ -414,23 +414,23 @@ export default function AuthScreen({ onLoginSuccess }) {
  <button 
  type="submit" 
  disabled={loading}
- className="w-full py-3.5 rounded-xl bg-slate-900 dark:bg-primary text-white font-bold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+ className="w-full py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-[#161616] font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
  >
  {loading ? (
  <span className="flex items-center justify-center gap-2">
- <i className="fa-solid fa-circle-notch fa-spin text-white text-sm"></i>
+ <i className="fa-solid fa-circle-notch fa-spin text-current text-sm"></i>
  Procesando...
  </span>
  ) : (isLogin ? 'Entrar' : 'Crear Cuenta')}
  </button>
 
- <div className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2">
+ <div className="text-center text-xs text-slate-500 dark:text-[#686868] mt-2">
  <span>{isLogin ? "¿No tienes una cuenta?" : "¿Ya tienes cuenta?"}</span>
  <span className="mx-1"></span>
  <button 
  type="button"
  onClick={() => { setIsLogin(!isLogin); setError(''); setFormData({ name:'', lastName:'', email:'', password:'' }); }}
- className="font-bold text-primary hover:text-primary-dark transition"
+ className="font-medium text-slate-900 dark:text-[#ededed] hover:opacity-80 transition underline underline-offset-4 decoration-white/25"
  >
  {isLogin ? 'Regístrate' : 'Inicia sesión'}
  </button>

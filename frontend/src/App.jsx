@@ -181,7 +181,7 @@ function App({ initialAuth = false }) {
  });
  
  const [settings, setSettings] = useState(() => {
-    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'dark', appColor: 'red' };
+    const base = { tankSize: 50, refuelAmount: 20, gpsApp: 'gmaps', isPro: false, cardWaylet: false, cardCepsa: false, theme: 'dark', appColor: 'mono' };
     if (localStorage.getItem('waygass_cookie_consent_v2') !== 'accepted') {
       return base;
     }
@@ -189,7 +189,12 @@ function App({ initialAuth = false }) {
     if (!saved) return base;
     try {
       const parsed = JSON.parse(saved);
-      return { ...base, ...parsed, theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'dark' };
+      return {
+        ...base,
+        ...parsed,
+        theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : 'dark',
+        appColor: !parsed.appColor || parsed.appColor === 'red' ? 'mono' : parsed.appColor
+      };
     } catch {
       return base;
     }
@@ -219,19 +224,25 @@ function App({ initialAuth = false }) {
   }, []);
 
   useEffect(() => {
+    const shouldBeDark = document.documentElement.classList.contains('dark');
+    const colorKey = !settings.appColor || settings.appColor === 'red' ? 'mono' : settings.appColor;
+    document.documentElement.classList.toggle('theme-mono', colorKey === 'mono');
     const colors = {
+      mono: shouldBeDark
+        ? { primary: '#ffffff', dark: '#ededed', container: '#d4d4d4', secondary: '#c2c2c2' }
+        : { primary: '#161616', dark: '#0a0a0a', container: '#404040', secondary: '#6b62f2' },
       red: { primary: '#ff3b30', dark: '#c71a10', container: '#ff6961', secondary: '#ff2d55' },
       blue: { primary: '#007aff', dark: '#0056b3', container: '#4aa0ff', secondary: '#5856d6' },
       green: { primary: '#34c759', dark: '#248a3d', container: '#65d581', secondary: '#32ade6' },
-      purple: { primary: '#af52de', dark: '#893bb0', container: '#c57aeb', secondary: '#ff2d55' },
+      purple: { primary: '#6b62f2', dark: '#544cd6', container: '#8e87f7', secondary: '#6b62f2' },
       orange: { primary: '#ff9500', dark: '#cc7700', container: '#ffad33', secondary: '#ffcc00' }
     };
-    const c = colors[settings.appColor] || colors.red;
+    const c = colors[colorKey] || colors.mono;
     document.documentElement.style.setProperty('--app-primary', c.primary);
     document.documentElement.style.setProperty('--app-primary-dark', c.dark);
     document.documentElement.style.setProperty('--app-primary-container', c.container);
     document.documentElement.style.setProperty('--app-secondary', c.secondary);
-  }, [settings.appColor]);
+  }, [settings.appColor, settings.theme]);
 
   const profileLoadedRef = useRef(false);
   const skipNextSyncRef = useRef(false);
@@ -1206,16 +1217,16 @@ function App({ initialAuth = false }) {
       {gpsModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xl transition-opacity" onClick={() => setGpsModal(null)}></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-black rounded-[32px] border border-slate-200/50 dark:border-white/10 p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center">
-              <div className="w-14 h-14 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-3 text-amber-500">
-                <i className="fa-solid fa-triangle-exclamation text-2xl"></i>
+              <div className="w-12 h-12 bg-amber-500/10 rounded-[14px] flex items-center justify-center mb-3 text-amber-400">
+                <i className="fa-solid fa-triangle-exclamation text-xl"></i>
               </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">{gpsModal.title}</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 mb-6 leading-relaxed">{gpsModal.message}</p>
+              <h3 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em]">{gpsModal.title}</h3>
+              <p className="text-[13px] text-slate-500 dark:text-[#c2c2c2] mt-2 mb-6 leading-relaxed">{gpsModal.message}</p>
               <button
                 onClick={() => setGpsModal(null)}
-                className="w-full py-3.5 rounded-2xl font-bold text-sm bg-primary text-white hover:opacity-90 transition-opacity"
+                className="w-full py-3 rounded-full font-medium text-[14px] bg-slate-900 dark:bg-white text-white dark:text-[#161616] hover:opacity-90 transition-opacity"
               >
                 Entendido
               </button>

@@ -39,12 +39,12 @@ const rootElement = document.getElementById('root');
 
 
 const applyThemeAndColor = () => {
-  let settings = { theme: 'dark', appColor: 'red' };
+  let settings = { theme: 'dark', appColor: 'mono' };
   if (localStorage.getItem('waygass_cookie_consent_v2') === 'accepted') {
     const saved = localStorage.getItem('waygas_settings');
     if (saved) {
       try {
-        settings = { theme: 'dark', appColor: 'red', ...JSON.parse(saved) };
+        settings = { theme: 'dark', appColor: 'mono', ...JSON.parse(saved) };
       } catch (e) {}
     }
   }
@@ -53,15 +53,20 @@ const applyThemeAndColor = () => {
   const shouldBeDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
   document.documentElement.classList.toggle('dark', Boolean(shouldBeDark));
 
-  // Apply Color
+  // Apply Color (Dimension monocromo por defecto)
+  const colorKey = !settings.appColor || settings.appColor === 'red' ? 'mono' : settings.appColor;
+  document.documentElement.classList.toggle('theme-mono', colorKey === 'mono');
   const colors = {
+    mono: shouldBeDark
+      ? { primary: '#ffffff', dark: '#ededed', container: '#d4d4d4', secondary: '#c2c2c2' }
+      : { primary: '#161616', dark: '#0a0a0a', container: '#404040', secondary: '#6b62f2' },
     red: { primary: '#ff3b30', dark: '#c71a10', container: '#ff6961', secondary: '#ff2d55' },
     blue: { primary: '#007aff', dark: '#0056b3', container: '#4aa0ff', secondary: '#5856d6' },
     green: { primary: '#34c759', dark: '#248a3d', container: '#65d581', secondary: '#32ade6' },
-    purple: { primary: '#af52de', dark: '#893bb0', container: '#c57aeb', secondary: '#ff2d55' },
+    purple: { primary: '#6b62f2', dark: '#544cd6', container: '#8e87f7', secondary: '#6b62f2' },
     orange: { primary: '#ff9500', dark: '#cc7700', container: '#ffad33', secondary: '#ffcc00' }
   };
-  const c = colors[settings.appColor] || colors.red;
+  const c = colors[colorKey] || colors.mono;
   document.documentElement.style.setProperty('--app-primary', c.primary);
   document.documentElement.style.setProperty('--app-primary-dark', c.dark);
   document.documentElement.style.setProperty('--app-primary-container', c.container);

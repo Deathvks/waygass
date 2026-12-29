@@ -252,7 +252,7 @@ export default function SettingsModal({
                 </label>
                 <div className="flex justify-between px-2 py-1">
                   {[
-                    { id: 'red', color: '#ff3b30' },
+                    { id: 'mono', color: '#ededed', border: true },
                     { id: 'blue', color: '#007aff' },
                     { id: 'green', color: '#34c759' },
                     { id: 'purple', color: '#6b62f2' },
@@ -261,11 +261,12 @@ export default function SettingsModal({
                     <button 
                       key={c.id} 
                       onClick={() => setSettings({ ...settings, appColor: c.id })}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${(!settings.appColor && c.id === 'red') || settings.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-[#161616] ring-slate-900 dark:ring-white scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${c.border ? 'border border-black/20 dark:border-white/30' : ''} ${((!settings.appColor || settings.appColor === 'red' || settings.appColor === 'mono') && c.id === 'mono') || settings.appColor === c.id ? 'ring-2 ring-offset-2 dark:ring-offset-[#161616] ring-slate-900 dark:ring-white scale-110' : 'hover:scale-110 opacity-60 hover:opacity-100'}`}
                       style={{ backgroundColor: c.color }}
+                      title={c.id === 'mono' ? 'Monocromo (Dimension)' : c.id}
                     >
-                      {((!settings.appColor && c.id === 'red') || settings.appColor === c.id) && (
-                        <i className="fa-solid fa-check text-[10px] text-white"></i>
+                      {(((!settings.appColor || settings.appColor === 'red' || settings.appColor === 'mono') && c.id === 'mono') || settings.appColor === c.id) && (
+                        <i className={`fa-solid fa-check text-[10px] ${c.id === 'mono' ? 'text-[#161616]' : 'text-white'}`}></i>
                       )}
                     </button>
                   ))}

@@ -5,10 +5,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: var(--app-primary, #ff3b30);
-  --color-primary-container: var(--app-primary-container, #ff6961);
-  --color-primary-dark: var(--app-primary-dark, #c71a10);
-  --color-secondary: var(--app-secondary, #ff2d55);
+  --color-primary: var(--app-primary, #161616);
+  --color-primary-container: var(--app-primary-container, #404040);
+  --color-primary-dark: var(--app-primary-dark, #0a0a0a);
+  --color-secondary: var(--app-secondary, #6b62f2);
 
   /* Dimension tokens */
   --color-void-canvas: #0a0a0a;
@@ -42,6 +42,26 @@
   html.dark body {
     background-color: #0a0a0a;
     color: #ededed;
+  }
+
+  /* Disciplina tipográfica y monocroma de Dimension en modo oscuro */
+  html.dark .font-black,
+  html.dark .font-extrabold {
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  html.dark.theme-mono {
+    --app-primary: #ffffff;
+    --app-primary-dark: #ededed;
+    --app-primary-container: #d4d4d4;
+    --app-secondary: #c2c2c2;
+  }
+
+  html.dark.theme-mono .bg-primary.text-white,
+  html.dark.theme-mono button.bg-primary,
+  html.dark.theme-mono a.bg-primary {
+    color: #161616 !important;
   }
 
   /* Interactive elements pointer cursor */
