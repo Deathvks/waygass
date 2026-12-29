@@ -27,10 +27,9 @@ export default function SubscriptionModal({ isOpen, onClose, onActivatePro }) {
 
  <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
  
- <div className="relative mb-7 mt-3">
- <div className="absolute inset-0 bg-[#6b62f2]/40 blur-2xl rounded-full"></div>
- <div className="w-16 h-16 rounded-[18px] bg-slate-900 dark:bg-white text-white dark:text-[#161616] flex items-center justify-center relative z-10 border border-black/10 dark:border-white/20">
- <i className="fa-solid fa-bolt text-2xl"></i>
+ <div className="mb-7 mt-3">
+ <div className="w-16 h-16 rounded-[18px] bg-slate-900 dark:bg-white text-white dark:text-[#161616] flex items-center justify-center border border-black/10 dark:border-white/20">
+ <i className="fa-solid fa-gauge-high text-2xl"></i>
  </div>
  </div>
 

@@ -290,7 +290,7 @@ export default function StationList({ stations, totalStations, minPrice, avgPric
  >
  {isRecommended && !isSelected && (
  <div className="absolute top-0 right-0 bg-slate-900 dark:bg-white text-white dark:text-[#161616] text-[10px] font-medium px-3 py-1 rounded-bl-[14px] z-10 flex items-center gap-1.5">
- <i className="fa-solid fa-star text-[9px] opacity-80"></i>
+ <i className="fa-solid fa-circle-check text-[9px] opacity-85"></i>
  <span className="tracking-[0.02em]">Recomendada</span>
  </div>
  )}

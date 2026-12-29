@@ -109,7 +109,7 @@ const KeyTakeawaysBox = ({ points }) => (
   <aside aria-label="Puntos clave del artículo" className="my-8 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 dark:from-primary/10 dark:to-primary/5 border border-primary/20 backdrop-blur-sm shadow-sm">
     <div className="flex items-center gap-2.5 mb-4 text-primary font-black text-xs uppercase tracking-wider">
       <div className="w-6 h-6 rounded-lg bg-primary text-white flex items-center justify-center text-xs shadow-sm">
-        <i className="fa-solid fa-bolt"></i>
+        <i className="fa-solid fa-list-check"></i>
       </div>
       <span>En 30 segundos: Claves del reportaje</span>
     </div>
