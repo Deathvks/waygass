@@ -57,7 +57,7 @@ export default function ProvincesDirectory() {
           href="/" 
           className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black font-bold rounded-xl text-xs sm:text-sm transition-transform hover:scale-105 shadow-sm flex items-center gap-1.5"
         >
-          <i className="fa-solid fa-map-location-dot text-xs text-primary"></i>
+          <i className="fa-solid fa-map-location-dot text-xs"></i>
           <span>Ir al mapa</span>
         </a>
       </header>
