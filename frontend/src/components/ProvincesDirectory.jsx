@@ -108,7 +108,10 @@ export default function ProvincesDirectory() {
           </div>
 
           <div className="lg:col-span-5">
-            <SpainAtlas3D totalProvinces={PROVINCES_DATA.length} />
+            <SpainAtlas3D
+              matchedSlugs={filteredProvinces.map((p) => p.slug)}
+              hasSearch={Boolean(searchTerm.trim())}
+            />
           </div>
         </div>
 

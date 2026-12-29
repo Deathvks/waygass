@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { PROVINCES_DATA } from '../data/provincesData.js';
 
 // Natural Earth 50m simplified real geographic contours (projected to viewBox 0 0 286 184)
 const SPAIN_PATHS = [
@@ -12,7 +13,6 @@ const SPAIN_PATHS = [
 const PRT_PATH =
   'M 33.5 51.4 L 42.4 47.5 L 44.8 49.9 L 43.3 51.6 L 43.1 52.3 L 43.9 53.4 L 44 53.7 L 44.4 53.9 L 45.4 53.9 L 47.2 53.1 L 48.5 52.5 L 57.5 53.5 L 62 50.6 L 71.2 51.3 L 72.5 56.6 L 73.5 56.8 L 75.2 56.8 L 76.6 57.2 L 77.8 58 L 78.1 58.8 L 78.3 59.4 L 65.8 69.6 L 67.9 82.7 L 64 86.1 L 64.1 86.6 L 66 88.3 L 66.4 89 L 66.1 90.7 L 65 93.4 L 63.9 95 L 63.7 95.2 L 62.5 95.7 L 56.6 95.7 L 55.2 96.1 L 58.7 99.9 L 59.2 102.4 L 61.5 106.4 L 63.8 106.9 L 64.6 107.9 L 64.4 109.3 L 63.7 110.8 L 62.3 112.4 L 60.7 113.5 L 59.6 114.6 L 58.5 119.7 L 62.7 125.1 L 65 124.8 L 65.3 124.9 L 64.9 126.2 L 64.1 127.7 L 63.3 128 L 61.3 128.5 L 59.4 130.5 L 57.9 132.8 L 56.8 133.9 L 55.7 136.7 L 55.9 138 L 56.4 139.8 L 57.4 144.7 L 55.9 144.9 L 50 148.1 L 36.6 145.8 L 29.6 147.6 L 30.9 145 L 32.9 139.8 L 32.8 136.6 L 33.2 133.9 L 32.7 131.1 L 31.7 129.4 L 33.1 125 L 32.9 122.7 L 31.7 119.9 L 35.4 120.3 L 34.3 119.2 L 33.1 118.5 L 26.3 120 L 25.9 119.8 L 26.1 118.1 L 25.2 115.7 L 26.5 115.1 L 28 115 L 29.2 114 L 30 112.9 L 29.6 110.9 L 30.7 109.1 L 33.2 107.5 L 31.9 107.7 L 30.4 108.7 L 28 112.3 L 27.2 114.1 L 21.3 114.3 L 23.1 102.4 L 24 101.4 L 25.2 100.7 L 27 98.4 L 29.5 92.9 L 32.4 87.2 L 32.2 86.4 L 31.6 85.9 L 31.8 84.3 L 33.6 77.5 L 34.3 76.7 L 35.1 74.7 L 35.3 71.5 L 35.6 69.2 L 35.5 68.1 L 35.3 66.8 L 34.2 64.2 L 33 58.8 L 32.9 57 L 33.9 56.1 L 32.3 56 L 31.6 54.8 L 31.7 53.5 L 33.5 51.4 Z';
 
-// Canary Islands rendered inside a neat bottom-right inset (shifted +182, -7 from raw coords)
 const CANARY_OFFSET_X = 182;
 const CANARY_OFFSET_Y = -7;
 const CANARY_PATHS = [
@@ -25,36 +25,96 @@ const CANARY_PATHS = [
   'M 18.9 162.8 L 18.5 162.9 L 18.1 161.7 L 16.3 158.7 L 17.4 157.4 L 19.4 157.3 L 20.2 158.3 L 20.5 159.2 L 20.1 159.8 L 20.2 160.9 L 20 161.7 L 18.9 162.8 Z',
 ];
 
-const HUBS = [
-  { name: 'Madrid', slug: 'madrid', x: 122.1, y: 81.3 },
-  { name: 'Barcelona', slug: 'barcelona', x: 224.8, y: 62.2 },
-  { name: 'Valencia', slug: 'valencia', x: 180.2, y: 99.8 },
-  { name: 'Sevilla', slug: 'sevilla', x: 82.3, y: 140.6 },
-  { name: 'Bilbao', slug: 'vizcaya', x: 135.5, y: 25.5 },
-  { name: 'Zaragoza', slug: 'zaragoza', x: 171.3, y: 57.1 },
-  { name: 'Málaga', slug: 'malaga', x: 109.6, y: 153.7 },
-  { name: 'A Coruña', slug: 'a-coruna', x: 39.9, y: 23.5 },
-  { name: 'Palma', slug: 'baleares', x: 233.1, y: 97.9 },
-  { name: 'Las Palmas', slug: 'las-palmas', x: 55.9 + CANARY_OFFSET_X, y: 168.6 + CANARY_OFFSET_Y },
-  { name: 'Tenerife', slug: 'santa-cruz-de-tenerife', x: 43.3 + CANARY_OFFSET_X, y: 163.3 + CANARY_OFFSET_Y },
-];
+// All 52 Spanish province capitals/centers in real WGS84 [lng, lat]
+const PROVINCE_COORDS = {
+  '01': [-2.68, 42.85], '02': [-1.85, 38.99], '03': [-0.49, 38.34], '04': [-2.46, 36.84],
+  '05': [-4.69, 40.65], '06': [-6.97, 38.87], '07': [2.65, 39.57], '08': [2.17, 41.39],
+  '09': [-3.70, 42.34], '10': [-6.37, 39.47], '11': [-6.29, 36.52], '12': [-0.04, 39.98],
+  '13': [-3.92, 38.98], '14': [-4.77, 37.88], '15': [-8.41, 43.36], '16': [-2.13, 40.07],
+  '17': [2.82, 41.98], '18': [-3.59, 37.17], '19': [-3.16, 40.63], '20': [-1.98, 43.31],
+  '21': [-6.95, 37.26], '22': [-0.40, 42.14], '23': [-3.78, 37.77], '24': [-5.56, 42.59],
+  '25': [0.62, 41.61], '26': [-2.44, 42.46], '27': [-7.55, 43.01], '28': [-3.70, 40.42],
+  '29': [-4.42, 36.72], '30': [-1.13, 37.99], '31': [-1.64, 42.81], '32': [-7.86, 42.33],
+  '33': [-5.84, 43.36], '34': [-4.53, 42.01], '35': [-15.43, 28.12], '36': [-8.64, 42.43],
+  '37': [-5.66, 40.97], '38': [-16.25, 28.46], '39': [-3.80, 43.46], '40': [-4.11, 40.94],
+  '41': [-5.98, 37.39], '42': [-2.46, 41.76], '43': [1.25, 41.11], '44': [-1.10, 40.34],
+  '45': [-4.02, 39.86], '46': [-0.38, 39.47], '47': [-4.72, 41.65], '48': [-2.93, 43.26],
+  '49': [-5.74, 41.50], '50': [-0.89, 41.65], '51': [-5.32, 35.89], '52': [-2.94, 35.29],
+};
 
-const EXTRUSION_SLICES = [-12, -8, -5, -2, 1, 4];
+const COS_MAIN = Math.cos((40 * Math.PI) / 180);
+const COS_CAN = Math.cos((28.3 * Math.PI) / 180);
 
-export default function SpainAtlas3D({ totalProvinces = 52 }) {
+function projectProvince(id) {
+  const pair = PROVINCE_COORDS[id];
+  if (!pair) return null;
+  const [lng, lat] = pair;
+  if (id === '35' || id === '38') {
+    return {
+      x: 14 + (lng - -18.15) * COS_CAN * 17.5 + CANARY_OFFSET_X,
+      y: 148 + (29.45 - lat) * 15.5 + CANARY_OFFSET_Y,
+      isCanary: true,
+    };
+  }
+  return {
+    x: 20 + (lng - -9.55) * COS_MAIN * 22.8,
+    y: 12 + (43.95 - lat) * 19.6,
+    isCanary: false,
+  };
+}
+
+const EXTRUSION_SLICES = [-11, -7, -4, -1, 2];
+
+export default function SpainAtlas3D({ matchedSlugs = null, hasSearch = false }) {
   const uid = useId().replace(/:/g, '');
   const mapGradId = `wg-atlas-map-${uid}`;
   const glowGradId = `wg-atlas-glow-${uid}`;
 
+  const provinces = useMemo(
+    () =>
+      PROVINCES_DATA.map((p) => {
+        const pt = projectProvince(p.id);
+        return pt ? { ...p, x: pt.x, y: pt.y, isCanary: pt.isCanary } : null;
+      }).filter(Boolean),
+    []
+  );
+
+  const bySlug = useMemo(() => {
+    const m = {};
+    provinces.forEach((p) => { m[p.slug] = p; });
+    return m;
+  }, [provinces]);
+
+  const initialProvince = useMemo(() => {
+    if (typeof window !== 'undefined') {
+      const savedId = localStorage.getItem('waygas_province');
+      const found = provinces.find((p) => p.id === savedId);
+      if (found) return found;
+    }
+    return provinces.find((p) => p.id === '35') || provinces[0];
+  }, [provinces]);
+
+  const [activeProv, setActiveProv] = useState(initialProvince);
+
+  // When searching in the directory, focus the first matching province automatically
+  useEffect(() => {
+    if (hasSearch && matchedSlugs && matchedSlugs.length > 0) {
+      const first = bySlug[matchedSlugs[0]];
+      if (first) setActiveProv(first);
+    }
+  }, [hasSearch, matchedSlugs, bySlug]);
+
+  const matchedSet = useMemo(() => {
+    if (!hasSearch || !matchedSlugs) return null;
+    return new Set(matchedSlugs);
+  }, [hasSearch, matchedSlugs]);
+
   const wrapRef = useRef(null);
   const cardRef = useRef(null);
-  const mapRef = useRef(null);
   const glareRef = useRef(null);
   const shadowRef = useRef(null);
   const targetRef = useRef({ active: false, rx: 0, ry: 0, gx: 50, gy: 50 });
-  const currentRef = useRef({ rx: 7, ry: -7, ty: 0, gx: 50, gy: 50, gAlpha: 0 });
-
-  const [activeHub, setActiveHub] = useState(HUBS[0]);
+  const currentRef = useRef({ rx: 3, ry: -3, ty: 0, gx: 50, gy: 50, gAlpha: 0 });
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -77,16 +137,17 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
       const tgt = targetRef.current;
       const cur = currentRef.current;
 
-      const idleRx = reduced ? 6 : 6 + Math.sin(t * 0.7) * 3.0;
-      const idleRy = reduced ? -6 : -6 + Math.cos(t * 0.5) * 7.5;
-      const idleTy = reduced ? 0 : Math.sin(t * 1.1) * 3.5;
+      // Very gentle idle float; settles still on hover so clicking small pins is effortless
+      const idleRx = reduced ? 2.5 : 2.5 + Math.sin(t * 0.55) * 1.4;
+      const idleRy = reduced ? -2.5 : -2.5 + Math.cos(t * 0.42) * 3.0;
+      const idleTy = reduced ? 0 : Math.sin(t * 0.9) * 2.5;
 
       const goalRx = tgt.active ? tgt.rx : idleRx;
       const goalRy = tgt.active ? tgt.ry : idleRy;
-      const goalTy = tgt.active ? idleTy * 0.2 : idleTy;
+      const goalTy = tgt.active ? 0 : idleTy;
       const goalAlpha = tgt.active ? 1 : 0;
 
-      const ease = 1 - Math.exp(-(tgt.active ? 8.0 : 3.2) * dt);
+      const ease = 1 - Math.exp(-(tgt.active ? 7.5 : 3.2) * dt);
       const alphaEase = 1 - Math.exp(-5.0 * dt);
       const glareEase = 1 - Math.exp(-9.0 * dt);
 
@@ -100,17 +161,14 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
       }
 
       if (cardRef.current) {
-        cardRef.current.style.transform = `perspective(960px) translate3d(0, ${cur.ty.toFixed(2)}px, 0) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`;
-      }
-      if (mapRef.current) {
-        mapRef.current.style.transform = `translateZ(18px) rotateX(${(12 + cur.rx * 0.35).toFixed(2)}deg) rotateY(${(cur.ry * 0.25).toFixed(2)}deg)`;
+        cardRef.current.style.transform = `perspective(1050px) translate3d(0, ${cur.ty.toFixed(2)}px, 0) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`;
       }
       if (shadowRef.current) {
-        shadowRef.current.style.transform = `translate3d(${(-cur.ry * 0.85).toFixed(1)}px, ${(cur.ty * 0.55).toFixed(1)}px, 0) scale(${(1 - cur.ty * 0.012).toFixed(3)})`;
+        shadowRef.current.style.transform = `translate3d(${(-cur.ry * 0.7).toFixed(1)}px, ${(cur.ty * 0.45).toFixed(1)}px, 0) scale(${(1 - cur.ty * 0.01).toFixed(3)})`;
       }
       if (glareRef.current) {
         glareRef.current.style.opacity = cur.gAlpha.toFixed(3);
-        glareRef.current.style.transform = `translate3d(${((cur.gx - 50) * 2.2).toFixed(1)}px, ${((cur.gy - 50) * 1.5).toFixed(1)}px, 0)`;
+        glareRef.current.style.transform = `translate3d(${((cur.gx - 50) * 1.9).toFixed(1)}px, ${((cur.gy - 50) * 1.2).toFixed(1)}px, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -144,10 +202,11 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
     const rect = el.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    // Gentle, stable tilt so every province pin stays easy to hit
     targetRef.current = {
       active: true,
-      ry: (px - 0.5) * 22,
-      rx: (0.5 - py) * 16,
+      ry: (px - 0.5) * 9,
+      rx: (0.5 - py) * 7,
       gx: px * 100,
       gy: py * 100,
     };
@@ -162,18 +221,27 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
     else window.location.href = `/gasolineras/${slug}`;
   };
 
+  // Neighbor links radiate dynamically from the currently active province (neutral, not Madrid-centric)
+  const activeNeighbors = useMemo(() => {
+    if (!activeProv?.nearbySlugs?.length) return [];
+    return activeProv.nearbySlugs
+      .map((slug) => bySlug[slug])
+      .filter((n) => n && n.isCanary === activeProv.isCanary);
+  }, [activeProv, bySlug]);
+
+  const activeNeighborSet = useMemo(
+    () => new Set(activeNeighbors.map((n) => n.slug)),
+    [activeNeighbors]
+  );
+
   return (
     <div
       ref={wrapRef}
       onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
       onMouseLeave={resetTilt}
-      onTouchMove={(e) => {
-        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
-      }}
-      onTouchEnd={resetTilt}
-      className="relative w-full max-w-[460px] mx-auto py-3 select-none"
-      style={{ contain: 'layout', touchAction: 'pan-y' }}
-      aria-label="Mapa 3D interactivo de provincias de España"
+      className="relative w-full max-w-[468px] mx-auto py-3 select-none"
+      style={{ contain: 'layout' }}
+      aria-label={`Atlas 3D interactivo con las ${provinces.length} provincias de España`}
     >
       {/* Pre-blurred ambient ground shadow */}
       <div
@@ -181,17 +249,17 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
         aria-hidden="true"
         className="w-[86%] h-7 rounded-full pointer-events-none will-change-transform absolute bottom-0 left-1/2 -ml-[43%]"
         style={{
-          background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.42) 0%, rgba(107,98,242,0.22) 44%, transparent 74%)',
+          background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.40) 0%, rgba(107,98,242,0.18) 44%, transparent 74%)',
         }}
       />
 
       {/* 3D Extruded Obsidian Atlas Card */}
       <div
         ref={cardRef}
-        className="relative w-full h-[292px] sm:h-[308px] will-change-transform"
+        className="relative w-full h-[300px] sm:h-[316px] will-change-transform"
         style={{
           transformStyle: 'preserve-3d',
-          transform: 'perspective(960px) rotateX(7deg) rotateY(-7deg)',
+          transform: 'perspective(1050px) rotateX(3deg) rotateY(-3deg)',
         }}
       >
         {/* Solid metallic back depth layers */}
@@ -228,13 +296,13 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
-            style={{ background: 'radial-gradient(ellipse at 52% 46%, rgba(107,98,242,0.24) 0%, rgba(52,211,153,0.07) 40%, transparent 72%)' }}
+            style={{ background: 'radial-gradient(ellipse at 52% 46%, rgba(107,98,242,0.22) 0%, rgba(52,211,153,0.06) 40%, transparent 72%)' }}
           />
 
-          {/* Perspective grid backdrop */}
+          {/* Subtle grid backdrop */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-[0.09]"
+            className="absolute inset-0 pointer-events-none opacity-[0.08]"
             style={{
               backgroundImage:
                 'linear-gradient(to right, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.5) 1px, transparent 1px)',
@@ -251,7 +319,7 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
             className="absolute top-1/2 left-1/2 -ml-[160px] -mt-[130px] w-[320px] h-[260px] rounded-full pointer-events-none will-change-transform z-10"
             style={{
               opacity: 0,
-              background: 'radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 44%, transparent 72%)',
+              background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 44%, transparent 72%)',
             }}
           />
 
@@ -260,7 +328,7 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
               <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-white/65 truncate">
-                ATLAS 3D · {totalProvinces} PROVINCIAS
+                {matchedSet ? `${matchedSet.size} coincidencias` : `ATLAS 3D · ${provinces.length} PROVINCIAS`}
               </span>
             </div>
             <span className="font-mono text-[9px] tracking-[0.08em] uppercase px-2 py-0.5 rounded-full border border-indigo-400/35 bg-indigo-500/15 text-indigo-200 shrink-0">
@@ -268,14 +336,13 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
             </span>
           </div>
 
-          {/* 3D Extruded Real Natural Earth Map of Spain */}
+          {/* 3D Extruded Real Natural Earth Map — aligned flat with card plane for accurate clicking */}
           <div className="relative flex-1 flex items-center justify-center my-1" style={{ transformStyle: 'preserve-3d' }}>
             <div
-              ref={mapRef}
-              className="relative w-full max-w-[330px] h-[196px] will-change-transform"
+              className="relative w-full max-w-[338px] h-[204px]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: 'translateZ(18px) rotateX(12deg)',
+                transform: 'translateZ(14px)',
               }}
             >
               {EXTRUSION_SLICES.map((z, idx) => {
@@ -289,7 +356,7 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
                   <svg
                     key={z}
                     viewBox="0 0 286 184"
-                    className="absolute inset-0 w-full h-full overflow-visible"
+                    className={`absolute inset-0 w-full h-full overflow-visible ${isTop ? 'pointer-events-auto' : 'pointer-events-none'}`}
                     style={{ transform: `translateZ(${z}px)` }}
                   >
                     {isTop && (
@@ -306,7 +373,7 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
                       </defs>
                     )}
 
-                    {/* Subtle Portugal silhouette for instant Iberian recognition */}
+                    {/* Subtle Portugal silhouette */}
                     {isTop && (
                       <path
                         d={PRT_PATH}
@@ -356,45 +423,58 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
                       ))}
                     </g>
 
-                    {/* Connection arcs from Madrid hub on top layer */}
+                    {/* Neighbor links centered on the currently hovered province (zero Madrid bias) */}
                     {isTop &&
-                      HUBS.slice(1, 9).map((h) => (
+                      activeProv &&
+                      activeNeighbors.map((nb) => (
                         <line
-                          key={h.slug}
-                          x1={HUBS[0].x}
-                          y1={HUBS[0].y}
-                          x2={h.x}
-                          y2={h.y}
-                          stroke={activeHub?.slug === h.slug ? '#34d399' : '#818cf8'}
-                          strokeOpacity={activeHub?.slug === h.slug ? 0.78 : 0.25}
-                          strokeWidth={activeHub?.slug === h.slug ? 1.1 : 0.6}
-                          strokeDasharray="2 3"
+                          key={nb.slug}
+                          x1={activeProv.x}
+                          y1={activeProv.y}
+                          x2={nb.x}
+                          y2={nb.y}
+                          stroke="#34d399"
+                          strokeOpacity="0.48"
+                          strokeWidth="0.8"
+                          strokeDasharray="2 2.5"
                         />
                       ))}
 
-                    {/* Interactive Province Beacon Pins */}
+                    {/* All 52 Spanish Provinces */}
                     {isTop &&
-                      HUBS.map((hub) => {
-                        const isActive = activeHub?.slug === hub.slug;
+                      provinces.map((prov) => {
+                        const isActive = activeProv?.slug === prov.slug;
+                        const isNeighbor = activeNeighborSet.has(prov.slug);
+                        const isMatched = !matchedSet || matchedSet.has(prov.slug);
                         return (
                           <g
-                            key={hub.slug}
-                            onMouseEnter={() => setActiveHub(hub)}
-                            onClick={() => goToProvince(hub.slug)}
+                            key={prov.slug}
+                            onMouseEnter={() => setActiveProv(prov)}
+                            onClick={() => goToProvince(prov.slug)}
                             className="cursor-pointer"
                           >
                             {isActive && (
-                              <circle cx={hub.x} cy={hub.y} r="10.5" fill={`url(#${glowGradId})`} />
+                              <circle cx={prov.x} cy={prov.y} r="10" fill={`url(#${glowGradId})`} />
                             )}
                             <circle
-                              cx={hub.x}
-                              cy={hub.y}
-                              r={isActive ? 4.2 : 2.6}
-                              fill={isActive ? '#34d399' : '#a5a0ff'}
-                              stroke="#0b0c12"
+                              cx={prov.x}
+                              cy={prov.y}
+                              r={isActive ? 4.1 : isNeighbor ? 2.8 : isMatched ? 2.0 : 1.3}
+                              fill={
+                                isActive
+                                  ? '#34d399'
+                                  : isNeighbor
+                                    ? '#a5f3fc'
+                                    : isMatched
+                                      ? '#a5a0ff'
+                                      : 'rgba(255,255,255,0.18)'
+                              }
+                              fillOpacity={isActive ? 1 : isMatched ? 0.9 : 0.35}
+                              stroke={isActive ? '#0b0c12' : 'none'}
                               strokeWidth="1.2"
                             />
-                            <circle cx={hub.x} cy={hub.y} r="9" fill="transparent" />
+                            {/* Larger invisible hit area for effortless clicking */}
+                            <circle cx={prov.x} cy={prov.y} r="6.5" fill="transparent" />
                           </g>
                         );
                       })}
@@ -404,41 +484,31 @@ export default function SpainAtlas3D({ totalProvinces = 52 }) {
             </div>
           </div>
 
-          {/* Bottom Interactive Hub Strip */}
+          {/* Bottom Interactive Province Readout */}
           <div className="relative z-20 flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
             <button
               type="button"
-              onClick={() => goToProvince(activeHub.slug)}
+              onClick={() => activeProv && goToProvince(activeProv.slug)}
               className="flex items-center gap-2 min-w-0 text-left group cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
               <div className="min-w-0 leading-tight">
-                <span className="font-display text-[13px] font-medium text-white group-hover:text-emerald-300 transition-colors block truncate">
-                  {activeHub.name}
+                <span className="font-display text-[13.5px] font-medium text-white group-hover:text-emerald-300 transition-colors block truncate">
+                  {activeProv?.name || 'España'}
                 </span>
-                <span className="font-mono text-[9px] text-white/45 uppercase tracking-[0.06em]">
-                  Abrir comparador →
+                <span className="font-mono text-[9px] text-white/45 uppercase tracking-[0.06em] truncate block">
+                  {activeProv?.region} · {activeProv?.capital}
                 </span>
               </div>
             </button>
 
-            <div className="flex items-center gap-1 shrink-0">
-              {HUBS.slice(0, 3).map((hub) => (
-                <button
-                  key={hub.slug}
-                  type="button"
-                  onMouseEnter={() => setActiveHub(hub)}
-                  onClick={() => goToProvince(hub.slug)}
-                  className={`px-2 py-1 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
-                    activeHub?.slug === hub.slug
-                      ? 'bg-white text-[#111217]'
-                      : 'bg-white/[0.07] text-white/75 hover:bg-white/[0.14]'
-                  }`}
-                >
-                  {hub.name === 'Barcelona' ? 'BCN' : hub.name === 'Valencia' ? 'VLC' : 'MAD'}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => activeProv && goToProvince(activeProv.slug)}
+              className="px-3 py-1 rounded-full text-[10.5px] font-medium bg-white text-[#111217] hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+            >
+              Ver →
+            </button>
           </div>
         </div>
       </div>
