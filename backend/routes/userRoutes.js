@@ -151,8 +151,8 @@ router.get('/favorites/stations', verifyToken, async (req, res) => {
     const favSet = new Set(favorites.map(f => String(f.stationId).trim()));
     if (favSet.size === 0) return res.json([]);
 
-    const { data } = await getAllStations();
-    const list = Array.isArray(data) ? data : (data?.ListaEESSPrecio || []);
+    const payload = await getAllStations();
+    const list = Array.isArray(payload) ? payload : (payload?.ListaEESSPrecio || payload?.data?.ListaEESSPrecio || []);
     const matched = list.filter(s => s && s['IDEESS'] !== undefined && favSet.has(String(s['IDEESS']).trim()));
     res.json(matched);
   } catch (error) {
