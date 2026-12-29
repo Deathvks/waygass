@@ -4,9 +4,10 @@ function ProCard3D() {
   const wrapRef = useRef(null);
   const cardRef = useRef(null);
   const glareRef = useRef(null);
+  const ambientGlareRef = useRef(null);
   const shadowRef = useRef(null);
-  const targetRef = useRef({ active: false, rx: 0, ry: 0, gx: 30, gy: 25 });
-  const currentRef = useRef({ rx: 6, ry: -10, ty: 0, scale: 1, gx: 30, gy: 25 });
+  const targetRef = useRef({ active: false, rx: 0, ry: 0, gx: 50, gy: 50 });
+  const currentRef = useRef({ rx: 6, ry: -10, ty: 0, scale: 1, gx: 50, gy: 50, gAlpha: 0 });
 
   useEffect(() => {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -26,22 +27,31 @@ function ProCard3D() {
       const goalRy = tgt.active ? tgt.ry : idleRy;
       const goalTy = tgt.active ? idleTy * 0.25 : idleTy;
       const goalScale = tgt.active ? 1.03 : 1;
-      const goalGx = tgt.active ? tgt.gx : 35 + Math.sin(t * 0.7) * 20;
-      const goalGy = tgt.active ? tgt.gy : 28 + Math.cos(t * 0.55) * 14;
+      const goalAlpha = tgt.active ? 1 : 0;
 
-      const ease = tgt.active ? 0.12 : 0.05;
+      const ease = tgt.active ? 0.1 : 0.055;
       cur.rx += (goalRx - cur.rx) * ease;
       cur.ry += (goalRy - cur.ry) * ease;
       cur.ty += (goalTy - cur.ty) * ease;
       cur.scale += (goalScale - cur.scale) * ease;
-      cur.gx += (goalGx - cur.gx) * ease;
-      cur.gy += (goalGy - cur.gy) * ease;
+      cur.gAlpha += (goalAlpha - cur.gAlpha) * 0.07;
+      if (tgt.active) {
+        cur.gx += (tgt.gx - cur.gx) * 0.12;
+        cur.gy += (tgt.gy - cur.gy) * 0.12;
+      }
+
+      const ambX = 50 + Math.sin(t * 0.65) * 28;
+      const ambY = 38 + Math.cos(t * 0.5) * 18;
 
       if (cardRef.current) {
         cardRef.current.style.transform = `perspective(1000px) translateY(${cur.ty.toFixed(2)}px) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg) scale3d(${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)}, ${cur.scale.toFixed(4)})`;
       }
+      if (ambientGlareRef.current) {
+        ambientGlareRef.current.style.background = `radial-gradient(circle 210px at ${ambX.toFixed(1)}% ${ambY.toFixed(1)}%, rgba(255,255,255,0.16) 0%, rgba(107,98,242,0.13) 40%, transparent 74%)`;
+      }
       if (glareRef.current) {
-        glareRef.current.style.background = `radial-gradient(circle 190px at ${cur.gx.toFixed(1)}% ${cur.gy.toFixed(1)}%, rgba(255,255,255,0.24) 0%, rgba(107,98,242,0.16) 35%, transparent 72%)`;
+        glareRef.current.style.opacity = cur.gAlpha.toFixed(3);
+        glareRef.current.style.background = `radial-gradient(circle 190px at ${cur.gx.toFixed(1)}% ${cur.gy.toFixed(1)}%, rgba(255,255,255,0.24) 0%, rgba(107,98,242,0.18) 38%, transparent 72%)`;
       }
       if (shadowRef.current) {
         const s = 1 - cur.ty * 0.012;
@@ -56,15 +66,15 @@ function ProCard3D() {
   }, []);
 
   const handleMove = (clientX, clientY) => {
-    const el = wrapRef.current;
+    const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
     targetRef.current = {
       active: true,
-      ry: (px - 0.5) * 36,
-      rx: (0.5 - py) * 26,
+      ry: (px - 0.5) * 34,
+      rx: (0.5 - py) * 24,
       gx: px * 100,
       gy: py * 100
     };
@@ -77,7 +87,7 @@ function ProCard3D() {
   return (
     <div
       ref={wrapRef}
-      className="relative flex flex-col items-center justify-center py-4 select-none"
+      className="relative flex flex-col items-center justify-center px-10 py-7 -mx-10 -my-3 select-none"
       onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
       onMouseLeave={resetTilt}
       onTouchMove={(e) => {
@@ -129,8 +139,11 @@ function ProCard3D() {
             }}
           />
 
-          {/* Brillo especular reactivo al cursor */}
-          <div ref={glareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
+          {/* Luz ambiental continua (nunca salta ni se reinicia) */}
+          <div ref={ambientGlareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
+
+          {/* Brillo especular reactivo al cursor (se funde suavemente) */}
+          <div ref={glareRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ opacity: 0 }} />
 
           {/* Franja Dusk Violet superior ultrafina */}
           <div
