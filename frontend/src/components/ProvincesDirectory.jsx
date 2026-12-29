@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import SEOHead from './SEOHead.jsx';
 import WayGassLogo from './WayGassLogo';
+import SpainAtlas3D from './SpainAtlas3D';
 import { PROVINCES_DATA } from '../data/provincesData.js';
 
 export default function ProvincesDirectory() {
@@ -70,38 +71,44 @@ export default function ProvincesDirectory() {
           <span className="text-slate-900 dark:text-white font-bold">Gasolineras por Provincia</span>
         </nav>
 
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-wider border border-primary/20">
-            <i className="fa-solid fa-location-crosshairs"></i>
-            Directorio Nacional Completo
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white">
-            Gasolineras Baratas en España por <span className="text-primary">Provincia</span>
-          </h1>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-            Selecciona tu provincia para consultar en tiempo real las estaciones de servicio más baratas, el precio medio y los mejores lugares para repostar Gasolina 95, Diésel y GLP.
-          </p>
-
-          {/* BUSCADOR RÁPIDO */}
-          <div className="pt-4 max-w-md mx-auto">
-            <div className="relative">
-              <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input 
-                type="text"
-                placeholder="Buscar tu provincia o ciudad..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#1b1c22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
-              />
-              {searchTerm && (
-                <button 
-                  onClick={() => setSearchTerm('')} 
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs"
-                >
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
-              )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
+          <div className="lg:col-span-7 text-center lg:text-left space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-wider border border-primary/20">
+              <i className="fa-solid fa-location-crosshairs"></i>
+              Directorio Nacional Completo
             </div>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+              Gasolineras Baratas en España por <span className="text-primary">Provincia</span>
+            </h1>
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Selecciona tu provincia para consultar en tiempo real las estaciones de servicio más baratas, el precio medio y los mejores lugares para repostar Gasolina 95, Diésel y GLP.
+            </p>
+
+            {/* BUSCADOR RÁPIDO */}
+            <div className="pt-2 max-w-md mx-auto lg:mx-0">
+              <div className="relative">
+                <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input 
+                  type="text"
+                  placeholder="Buscar tu provincia o ciudad..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#1b1c22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                />
+                {searchTerm && (
+                  <button 
+                    onClick={() => setSearchTerm('')} 
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <SpainAtlas3D totalProvinces={PROVINCES_DATA.length} />
           </div>
         </div>
 
