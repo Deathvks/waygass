@@ -221,16 +221,32 @@ export default React.memo(function Filters({ filters, setFilters }) {
       scrollbarWidth: 'none',
       msOverflowStyle: 'none'
     }),
-    option: (base, { isFocused, isSelected }) => ({
+    option: (base, { isFocused, isSelected }) => {
+      const isMonoDark = isDark && typeof document !== 'undefined' && document.documentElement.classList.contains('theme-mono');
+      return {
+        ...base,
+        backgroundColor: isSelected
+          ? (isMonoDark ? 'rgba(255,255,255,0.16)' : 'var(--color-primary)')
+          : isFocused
+            ? (isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)')
+            : 'transparent',
+        color: isSelected
+          ? (isMonoDark ? '#f4f4f5' : '#fff')
+          : (isDark ? '#e4e4e7' : '#0f172a'),
+        fontSize: '0.875rem',
+        fontWeight: isSelected ? 600 : 500,
+        cursor: 'pointer',
+        padding: '10px 14px',
+        borderRadius: '0.5rem',
+        marginBottom: '2px',
+        '&:active': {
+          backgroundColor: isMonoDark ? 'rgba(255,255,255,0.22)' : 'var(--color-primary)'
+        }
+      };
+    },
+    input: (base) => ({
       ...base,
-      backgroundColor: isSelected ? 'var(--color-primary)' : isFocused ? (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)') : 'transparent',
-      color: isSelected ? '#fff' : (isDark ? '#fff' : '#0f172a'),
-      fontSize: '0.875rem',
-      fontWeight: 500,
-      cursor: 'pointer',
-      padding: '10px 14px',
-      borderRadius: '0.5rem',
-      marginBottom: '2px'
+      color: isDark ? '#f4f4f5' : '#161616'
     }),
     singleValue: (base) => ({
       ...base,
