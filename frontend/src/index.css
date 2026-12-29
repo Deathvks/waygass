@@ -208,6 +208,28 @@
   }
 }
 
+/* Mantiene las gotas elevadas de glisse siempre por encima de fondos y contenedores vecinos (unlayered para prevalecer sobre glisse/styles.css) */
+.lg-tab-bar,
+.lg-segmented,
+.lg-switch,
+.lg-slider {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+}
+
+:is(.lg-tab-bar, .lg-segmented) > .lg-tab-bar-glass {
+  z-index: 0;
+}
+
+:is(.lg-tab-bar, .lg-segmented):is([data-lifted], [data-lensing]),
+.lg-switch:active,
+.lg-switch:focus-visible,
+.lg-slider:active,
+.lg-slider:focus-within {
+  z-index: 40;
+}
+
 .liquid-bg {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1;
   background: #f5f5f7;

@@ -294,7 +294,7 @@ export default function Filters({ filters, setFilters }) {
   return (
     <div className="flex flex-col gap-2">
       {/* DIMENSION + GLISSE FUEL SEGMENTED CONTROL — centrado en PC, deslizable en móvil */}
-      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 py-1 flex">
+      <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 overflow-x-auto lg:overflow-visible no-scrollbar -mx-3 px-3 py-4 -my-3 flex">
         <SegmentedControl
           size="md"
           className="mx-auto shrink-0"
@@ -309,7 +309,7 @@ export default function Filters({ filters, setFilters }) {
       </div>
 
       {/* ACCIÓN RÁPIDA + BOTÓN FILTROS (ligeros para evitar lag por múltiples filtros SVG) */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="relative z-10 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => handleChange('sortBy', sortBy === 'realCost' ? 'price' : 'realCost')}

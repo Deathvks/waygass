@@ -1074,7 +1074,7 @@ function App({ initialAuth = false }) {
  }
 
  return (
- <div data-glisse-refraction="off" className="min-h-[100dvh] lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row antialiased text-slate-900 dark:text-slate-100 relative">
+ <div className="min-h-[100dvh] lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row antialiased text-slate-900 dark:text-slate-100 relative">
  <div className="liquid-bg"></div>
 
       {/* MOBILE FLOATING SEARCH BAR (Only on Map) */}
@@ -1202,7 +1202,7 @@ function App({ initialAuth = false }) {
    onSavingsClick={() => setSavingsProOpen(true)}
  />
  <Filters filters={filters} setFilters={setFilters} />
- <div className="flex justify-center">
+ <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 flex justify-center">
  <SegmentedControl
    style={{ '--lg-tab-width': '140px' }}
    size="md"

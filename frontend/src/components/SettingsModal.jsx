@@ -163,7 +163,7 @@ export default function SettingsModal({
       {/* Contenido del modal */}
       <div className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#161616] rounded-[28px] border border-black/10 dark:border-[rgba(229,229,229,0.16)] overflow-y-auto overflow-x-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 no-scrollbar transition-all`}>
         <div className="dimension-violet-line" />
-        <div className="sticky top-0 z-10 bg-[#f5f5f7] dark:bg-[#161616] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]">
+        <div className="sticky top-0 z-20 bg-[#f5f5f7] dark:bg-[#161616] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.12)]">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
@@ -190,7 +190,7 @@ export default function SettingsModal({
 
         <div className="p-3 sm:p-5 pt-2 pb-4">
           {activeTab === 'settings' && (
-            <div className="border border-black/[0.08] dark:border-[rgba(229,229,229,0.12)] rounded-[22px] overflow-hidden flex flex-col bg-white/60 dark:bg-[rgba(212,212,212,0.04)]">
+            <div className="border border-black/[0.08] dark:border-[rgba(229,229,229,0.12)] rounded-[22px] overflow-visible flex flex-col bg-white/60 dark:bg-[rgba(212,212,212,0.04)]">
               
               {/* Refuel Amount Row */}
               <div className="flex flex-col p-4 border-b border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] gap-2">
