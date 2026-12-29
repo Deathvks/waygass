@@ -34,6 +34,8 @@ const StationCard = React.memo(function StationCard({
   planTier,
   openSub,
   onLogExpense,
+  onOpenAlert,
+  stationAlert,
   validation,
   userVote,
   details,
@@ -138,6 +140,20 @@ const StationCard = React.memo(function StationCard({
                 >
                   <i className={`text-[11px] leading-none transition-colors ${isFav ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-slate-300 dark:text-[#6e707a] hover:text-rose-400'}`}></i>
                 </button>
+                {stationAlert && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onOpenAlert && onOpenAlert(s); }}
+                    className={`shrink-0 w-5 h-5 inline-flex items-center justify-center rounded-full transition-transform active:scale-75 cursor-pointer relative z-10 ${
+                      stationAlert.isTriggered
+                        ? 'text-emerald-500 dark:text-emerald-300'
+                        : 'text-indigo-500 dark:text-indigo-300'
+                    }`}
+                    title={stationAlert.isTriggered ? `¡Alerta alcanzada! ≤ ${Number(stationAlert.targetPrice).toFixed(3)} €` : `Alerta activa ≤ ${Number(stationAlert.targetPrice).toFixed(3)} €`}
+                  >
+                    <i className="fa-solid fa-bell text-[10px]"></i>
+                  </button>
+                )}
               </div>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-[#a1a1aa] mt-0.5 pl-6 leading-snug truncate">{s.address}, {s.town}</p>
@@ -265,6 +281,23 @@ const StationCard = React.memo(function StationCard({
                 <span className="truncate">{s.schedule || 'Horario no disponible'}</span>
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
+                {onOpenAlert && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onOpenAlert(s); }}
+                    className={`shrink-0 bg-transparent border px-2.5 py-1 rounded-full transition text-[11px] inline-flex items-center gap-1 font-medium cursor-pointer ${
+                      stationAlert?.isTriggered
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : stationAlert
+                          ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                          : 'border-indigo-500/25 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/10'
+                    }`}
+                    title={isPro ? 'Crear o editar alerta de precio' : 'Alertas de precio (WayGass Pro)'}
+                  >
+                    <i className={`fa-solid ${isPro ? 'fa-bell' : 'fa-lock'} text-[9px]`}></i>
+                    <span>{stationAlert ? `${Number(stationAlert.targetPrice).toFixed(2)}€` : 'Alerta'}</span>
+                  </button>
+                )}
                 {onLogExpense && (
                   <button
                     type="button"
@@ -555,6 +588,11 @@ export default React.memo(function StationList({
   planTier = 'free',
   openSub,
   onLogExpense,
+  onOpenAlert,
+  alertsByStation = {},
+  servicesStatus = null,
+  activeServicesFilter = [],
+  onClearServiceFilters,
   lastUpdate,
   dataSource,
   refuelAmount = 20,
@@ -766,11 +804,33 @@ export default React.memo(function StationList({
   const priceUnit = String(activeFuelLabel || '').trim().toUpperCase() === 'GNC' ? '€/kg' : '€/L';
 
   if (!stations || stations.length === 0) {
+    const hasServiceFilter = isPro && Array.isArray(activeServicesFilter) && activeServicesFilter.length > 0;
     return (
       <div className="mt-8 lg:mt-16 mb-auto flex flex-col items-center justify-center text-center p-8 text-slate-500 dark:text-slate-400">
-        <i className="fa-solid fa-gas-pump text-5xl text-slate-300 dark:text-slate-700 mb-4"></i>
-        <h3 className="text-xl font-medium text-slate-800 dark:text-slate-200 mb-2">No hay estaciones</h3>
-        <p>Prueba a ampliar el radio de búsqueda o cambiar los filtros.</p>
+        {hasServiceFilter && servicesStatus?.warming ? (
+          <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+        ) : (
+          <i className="fa-solid fa-gas-pump text-5xl text-slate-300 dark:text-slate-700 mb-4"></i>
+        )}
+        <h3 className="text-xl font-medium text-slate-800 dark:text-slate-200 mb-2">
+          {hasServiceFilter && servicesStatus?.warming ? 'Indexando servicios...' : 'No hay estaciones'}
+        </h3>
+        <p className="text-sm">
+          {hasServiceFilter && servicesStatus?.warming
+            ? `Consultando servicios de la provincia (${servicesStatus.cached || 0}/${servicesStatus.total || 0}). Aparecerán en unos segundos.`
+            : hasServiceFilter && servicesStatus?.unavailable
+              ? 'El Geoportal de servicios no responde ahora mismo. Prueba a quitar el filtro de servicios.'
+              : 'Prueba a ampliar el radio de búsqueda o cambiar los filtros.'}
+        </p>
+        {hasServiceFilter && onClearServiceFilters && (
+          <button
+            type="button"
+            onClick={onClearServiceFilters}
+            className="mt-4 px-4 py-2 rounded-full text-xs font-medium bg-slate-900 dark:bg-white text-white dark:text-[#14151a] hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Quitar filtro de servicios
+          </button>
+        )}
       </div>
     );
   }
@@ -798,6 +858,24 @@ export default React.memo(function StationList({
         </div>
       )}
 
+      {isPro && Array.isArray(activeServicesFilter) && activeServicesFilter.length > 0 && servicesStatus?.warming && (
+        <div className="px-3 py-2 rounded-[14px] bg-indigo-500/[0.08] border border-indigo-500/20 flex items-center gap-2 text-[11px] text-indigo-700 dark:text-indigo-200">
+          <div className="w-3 h-3 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
+          <span>Indexando servicios de la provincia ({servicesStatus.cached || 0}/{servicesStatus.total || 0})...</span>
+        </div>
+      )}
+
+      {isPro && Array.isArray(activeServicesFilter) && activeServicesFilter.length > 0 && servicesStatus?.unavailable && (
+        <div className="px-3 py-2 rounded-[14px] bg-amber-500/[0.08] border border-amber-500/25 flex items-center justify-between gap-2 text-[11px] text-amber-800 dark:text-amber-200">
+          <span>Geoportal de servicios no disponible temporalmente.</span>
+          {onClearServiceFilters && (
+            <button type="button" onClick={onClearServiceFilters} className="underline font-medium shrink-0 cursor-pointer">
+              Quitar filtro
+            </button>
+          )}
+        </div>
+      )}
+
       {sortedStations.slice(0, visibleCount).map((s, idx) => (
         <StationCard
           key={s.id}
@@ -819,6 +897,8 @@ export default React.memo(function StationList({
           planTier={planTier}
           openSub={openSub}
           onLogExpense={onLogExpense}
+          onOpenAlert={onOpenAlert}
+          stationAlert={alertsByStation[s.id] || null}
           validation={globalValidations[s.id]}
           userVote={userVotes[s.id]}
           details={detailsMap[s.id]}

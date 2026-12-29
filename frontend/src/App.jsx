@@ -14,6 +14,7 @@ const MapView = lazy(() => import('./components/MapView'));
 const SettingsModal = lazy(() => import('./components/SettingsModal'));
 const GarageView = lazy(() => import('./components/GarageView'));
 const FleetView = lazy(() => import('./components/FleetView'));
+const AlertsModal = lazy(() => import('./components/AlertsModal'));
 const SecurityPanel = lazy(() => import('./components/SecurityPanel'));
 const SubscriptionModal = lazy(() => import('./components/SubscriptionModal'));
 const SavingsProModal = lazy(() => import('./components/SavingsProModal'));
@@ -334,6 +335,12 @@ function App({ initialAuth = false }) {
  const [isSubOpen, setSubOpen] = useState(false);
  const [subInitialPlan, setSubInitialPlan] = useState('pro');
  const [fleetPrefill, setFleetPrefill] = useState(null);
+ const [isAlertsOpen, setAlertsOpen] = useState(false);
+ const [alertPrefill, setAlertPrefill] = useState(null);
+ const [priceAlerts, setPriceAlerts] = useState([]);
+ const [dismissedAlertBanner, setDismissedAlertBanner] = useState(false);
+ const [servicesMap, setServicesMap] = useState({});
+ const [servicesStatus, setServicesStatus] = useState({ total: 0, cached: 0, warming: false, unavailable: false, province: null });
  const [isSavingsProOpen, setSavingsProOpen] = useState(false);
  const [isLogoutOpen, setLogoutOpen] = useState(false);
  const [isProfileOpen, setProfileOpen] = useState(false);
@@ -627,6 +634,70 @@ function App({ initialAuth = false }) {
  fetchFavorites();
  }
  }, [authToken]);
+
+ // Cargar alertas de precio (Pro / Flota)
+ useEffect(() => {
+   if (!authToken || !isProUser) {
+     setPriceAlerts([]);
+     return;
+   }
+   let cancelled = false;
+   axios.get('/api/alerts', { headers: { Authorization: `Bearer ${authToken}` } })
+     .then((res) => {
+       if (!cancelled) setPriceAlerts(Array.isArray(res.data) ? res.data : []);
+     })
+     .catch(() => {
+       if (!cancelled) setPriceAlerts([]);
+     });
+   return () => { cancelled = true; };
+ }, [authToken, isProUser]);
+
+ // Cachear y consultar servicios de toda la provincia (solo Pro cuando hay filtro de servicios activo)
+ const activeServicesFilterKey = Array.isArray(filters.services) ? [...filters.services].sort().join(',') : '';
+ const serviceProvCode = (filters.province !== 'auto' && filters.province !== 'all') ? filters.province : currentProvince;
+ useEffect(() => {
+   if (!authToken || !isProUser || !activeServicesFilterKey || !serviceProvCode) {
+     setServicesStatus(prev => (prev.warming ? { ...prev, warming: false } : prev));
+     return;
+   }
+   let cancelled = false;
+   let pollTimer = null;
+
+   const fetchSnapshot = async () => {
+     try {
+       const res = await axios.get(`/api/services/province/${serviceProvCode}`, {
+         headers: { Authorization: `Bearer ${authToken}` }
+       });
+       if (cancelled || !res.data) return;
+       setServicesMap(res.data.servicesById || {});
+       setServicesStatus({
+         province: res.data.province || serviceProvCode,
+         total: Number(res.data.total) || 0,
+         cached: Number(res.data.cached) || 0,
+         warming: Boolean(res.data.warming),
+         unavailable: Boolean(res.data.unavailable)
+       });
+       if (res.data.warming) {
+         pollTimer = setTimeout(fetchSnapshot, 2500);
+       }
+     } catch (_) {
+       if (cancelled) return;
+       setServicesStatus({
+         province: serviceProvCode,
+         total: 0,
+         cached: 0,
+         warming: false,
+         unavailable: true
+       });
+     }
+   };
+
+   fetchSnapshot();
+   return () => {
+     cancelled = true;
+     if (pollTimer) clearTimeout(pollTimer);
+   };
+ }, [authToken, isProUser, activeServicesFilterKey, serviceProvCode]);
 
   const handleSearch = async (query) => {
   setLoading(true);
@@ -966,6 +1037,14 @@ function App({ initialAuth = false }) {
      processed = processed.filter(s => s.isOpen === true);
    }
 
+   if (isProUser && Array.isArray(filters.services) && filters.services.length > 0) {
+     processed = processed.filter(s => {
+       const srv = servicesMap[s.id];
+       if (!srv) return false;
+       return filters.services.every(key => srv[key] === true);
+     });
+   }
+
    if (filters.priceCategory === 'cheap') {
      processed = processed.filter(s => s.price - minP <= 0.03);
    } else if (filters.priceCategory === 'cheap_avg') {
@@ -1031,7 +1110,7 @@ function App({ initialAuth = false }) {
  else if (filters.sortBy === 'distance') processed.sort((a, b) => a.distance - b.distance);
 
  return processed;
- }, [stationsData, filters, userLocation.lat, userLocation.lng, settings.tankSize, settings.garage, settings.activeGarageId, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
+ }, [stationsData, filters, servicesMap, userLocation.lat, userLocation.lng, settings.tankSize, settings.garage, settings.activeGarageId, isProUser, settings.cardWaylet, settings.cardCepsa, viewMode, favoriteIds]);
 
  const deferredMapStations = useDeferredValue(processedStations);
 
@@ -1085,6 +1164,30 @@ function App({ initialAuth = false }) {
    setFleetPrefill(prefill);
    setActiveTab('fleet');
  }, [planTier, openSub]);
+ const openAlerts = useCallback((station = null) => {
+   if (!isProUser) {
+     openSub('pro');
+     return;
+   }
+   setAlertPrefill(station ? { ...station, fuelType: filters.fuelType } : null);
+   setAlertsOpen(true);
+ }, [isProUser, openSub, filters.fuelType]);
+ const clearServiceFilters = useCallback(() => {
+   setFilters(prev => ({ ...prev, services: [] }));
+ }, []);
+ const alertsByStation = useMemo(() => {
+   const map = {};
+   for (const a of priceAlerts) {
+     const sid = String(a.stationId);
+     if (!map[sid] || a.fuelType === filters.fuelType) {
+       map[sid] = a;
+     }
+   }
+   return map;
+ }, [priceAlerts, filters.fuelType]);
+ const triggeredAlerts = useMemo(() => (
+   priceAlerts.filter(a => a.active && a.isTriggered)
+ ), [priceAlerts]);
  const openSettings = useCallback(() => setSettingsOpen(true), []);
  const openProfile = useCallback(() => setProfileOpen(true), []);
  const openSavingsPro = useCallback(() => setSavingsProOpen(true), []);
@@ -1236,6 +1339,25 @@ function App({ initialAuth = false }) {
  />
  </Suspense>
  )}
+ {isAlertsOpen && (
+ <Suspense fallback={null}>
+ <AlertsModal
+   isOpen={true}
+   onClose={() => { setAlertsOpen(false); setAlertPrefill(null); }}
+   authToken={authToken}
+   alerts={priceAlerts}
+   onAlertsChange={(next) => { setPriceAlerts(next); setDismissedAlertBanner(false); }}
+   prefillStation={alertPrefill}
+   activeFuelType={filters.fuelType}
+   provinceCode={serviceProvCode}
+   planTier={planTier}
+   onJumpToStation={(sid) => {
+     setSelectedStationId(String(sid));
+     setActiveTab('list');
+   }}
+ />
+ </Suspense>
+ )}
  {isProfileOpen && (
  <Suspense fallback={null}>
  <ProfileModal isOpen={true} 
@@ -1247,6 +1369,7 @@ function App({ initialAuth = false }) {
           openSettings={openSettings}
           openGarage={openGarage}
           openFleet={openFleet}
+          openAlerts={() => openAlerts(null)}
         />
  </Suspense>
  )}
@@ -1322,6 +1445,8 @@ function App({ initialAuth = false }) {
        openSub={openSub}
        openGarage={openGarage}
        openFleet={openFleet}
+       openAlerts={() => openAlerts(null)}
+       triggeredAlertsCount={triggeredAlerts.length}
        user={authUser}
        openProfile={openProfile}
      />
@@ -1341,7 +1466,31 @@ function App({ initialAuth = false }) {
    isPro={isProUser}
    onSavingsClick={openSavingsPro}
  />
- <Filters filters={filters} setFilters={setFilters} isPro={isProUser} openSub={openSub} />
+ <Filters filters={filters} setFilters={setFilters} isPro={isProUser} openSub={openSub} servicesStatus={servicesStatus} />
+ {isProUser && triggeredAlerts.length > 0 && !dismissedAlertBanner && (
+   <div className="rounded-[18px] px-3.5 py-2.5 bg-emerald-500/[0.1] border border-emerald-500/30 flex items-center justify-between gap-2.5">
+     <button
+       type="button"
+       onClick={() => openAlerts(null)}
+       className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+     >
+       <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+       <span className="text-[11.5px] font-medium text-emerald-800 dark:text-emerald-200 truncate">
+         {triggeredAlerts.length === 1
+           ? `¡Alerta! ${triggeredAlerts[0].stationName} bajó a ${Number(triggeredAlerts[0].currentPrice).toFixed(3)} €`
+           : `${triggeredAlerts.length} alertas de precio han alcanzado tu objetivo`}
+       </span>
+     </button>
+     <button
+       type="button"
+       onClick={() => setDismissedAlertBanner(true)}
+       className="w-6 h-6 rounded-full flex items-center justify-center text-emerald-700/70 dark:text-emerald-300/70 hover:bg-emerald-500/15 shrink-0 cursor-pointer"
+       aria-label="Ocultar aviso"
+     >
+       <i className="fa-solid fa-xmark text-[10px]"></i>
+     </button>
+   </div>
+ )}
  <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 flex justify-center">
  <SegmentedControl
    style={{ '--lg-tab-width': '140px' }}
@@ -1377,6 +1526,11 @@ function App({ initialAuth = false }) {
  isPro={isProUser}
  planTier={planTier}
  openSub={openSub}
+ onOpenAlert={openAlerts}
+ alertsByStation={alertsByStation}
+ servicesStatus={servicesStatus}
+ activeServicesFilter={Array.isArray(filters.services) ? filters.services : []}
+ onClearServiceFilters={clearServiceFilters}
  onLogExpense={(station) => openFleet({
    stationName: station.brand,
    fuelType: activeFuelLabel,
@@ -1496,7 +1650,7 @@ function App({ initialAuth = false }) {
  })()}
 
  {/* MOBILE BOTTOM TAB BAR — se oculta mientras haya un modal abierto para no componer filtros SVG detrás */}
- <div className={`mobile-dock-wrap lg:hidden fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none ${isSettingsOpen || isSubOpen || isSavingsProOpen || isProfileOpen || isLogoutOpen ? 'hidden' : 'flex'}`}>
+ <div className={`mobile-dock-wrap lg:hidden fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none ${isSettingsOpen || isSubOpen || isSavingsProOpen || isAlertsOpen || isProfileOpen || isLogoutOpen ? 'hidden' : 'flex'}`}>
  <div className="pointer-events-auto w-full flex justify-center">
  <NavigationDock activeTab={activeTab} setActiveTab={setActiveTab} isAdmin={authUser?.role === 'admin'} />
  </div>

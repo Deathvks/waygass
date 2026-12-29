@@ -1,5 +1,6 @@
 const db = require('../models');
 const { getAllStations } = require('./fuelDataService');
+const { evaluatePriceAlerts } = require('./alertService');
 
 let lastCronError = null;
 
@@ -79,6 +80,15 @@ const fetchAndStoreDailyPrices = async () => {
       lastCronError = null;
 
       console.log(`[CRON] Histórico guardado (${allData._source || 'miteco'}). ${inserted} gasolineras procesadas.`);
+
+      try {
+        const alertRes = await evaluatePriceAlerts(allData);
+        if (alertRes.checked > 0) {
+          console.log(`[CRON] Alertas evaluadas: ${alertRes.checked} activas, ${alertRes.triggered} alcanzadas, ${alertRes.emailed} emails enviados.`);
+        }
+      } catch (alertErr) {
+        console.warn('[CRON] Error evaluando alertas tras actualizar precios:', alertErr.message);
+      }
 
       success = true;
       message = `${inserted} gasolineras guardadas (${allData._source || 'miteco'}).`;

@@ -4,7 +4,7 @@ const db = require('../models');
 const { PriceHistory } = db;
 const User = db.users;
 const { verifyToken } = require('../middlewares/authMiddleware');
-const { getAllStations, getStationsByProvince, getStationDetails } = require('../services/fuelDataService');
+const { getAllStations, getStationsByProvince, getStationDetails, getProvinceServicesSnapshot } = require('../services/fuelDataService');
 
 const requirePro = async (req, res, next) => {
   try {
@@ -52,6 +52,24 @@ router.get(['/gas', '/gas/'], async (req, res) => {
     return res.status(503).json({
       error: "Servicio de precios de carburantes temporalmente no disponible",
       ListaEESSPrecio: []
+    });
+  }
+});
+
+router.get('/services/province/:provincia', verifyToken, requirePro, async (req, res) => {
+  try {
+    const snapshot = await getProvinceServicesSnapshot(req.params.provincia);
+    res.set('Cache-Control', 'private, no-cache');
+    return res.json(snapshot);
+  } catch (error) {
+    console.error(`Error obteniendo servicios para provincia ${req.params.provincia}:`, error.message);
+    return res.status(503).json({
+      province: req.params.provincia,
+      total: 0,
+      cached: 0,
+      warming: false,
+      unavailable: true,
+      servicesById: {}
     });
   }
 });

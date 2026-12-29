@@ -35,7 +35,7 @@ export const BRAND_OPTIONS = [
   { value: 'Otras', label: 'Otras marcas independientes' }
 ];
 
-export default React.memo(function Filters({ filters, setFilters, isPro = false, openSub }) {
+export default React.memo(function Filters({ filters, setFilters, isPro = false, openSub, servicesStatus = null }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -299,6 +299,27 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
   const dynamicBackdropOpacity = isAnimating ? Math.max(0, 1 - dragProgress * 0.8) : 0;
   const dynamicScale = isAnimating ? Math.max(0.92, 1 - (dragY / 1800)) : 0.95;
 
+  const SERVICE_META = {
+    lavado: { label: 'Lavado', icon: 'fa-soap' },
+    aguaAire: { label: 'Agua y aire', icon: 'fa-wind' },
+    tienda: { label: 'Tienda', icon: 'fa-store' },
+    cafeteria: { label: 'Cafetería', icon: 'fa-mug-hot' }
+  };
+  const selectedServices = isPro && Array.isArray(filters.services) ? filters.services : [];
+
+  const removeService = (sVal) => {
+    setFilters(prev => ({
+      ...prev,
+      services: (Array.isArray(prev.services) ? prev.services : []).filter(x => x !== sVal)
+    }));
+  };
+
+  const clearAllServices = () => {
+    setFilters(prev => ({ ...prev, services: [] }));
+  };
+
+  const activeFilterCount = selectedBrands.length + selectedServices.length;
+
   const FUEL_SHORT_LABELS = {
     g95: '95',
     g98: '98',
@@ -348,9 +369,9 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
         >
           <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
           <span className="truncate">Filtros</span>
-          {selectedBrands.length > 0 && (
+          {activeFilterCount > 0 && (
             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
-              {selectedBrands.length}
+              {activeFilterCount}
             </span>
           )}
         </button>
@@ -382,6 +403,39 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
           <button
             type="button"
             onClick={clearAllBrands}
+            className="text-[10px] font-bold text-slate-400 hover:text-rose-500 underline ml-1 cursor-pointer transition-colors"
+          >
+            Limpiar
+          </button>
+        </div>
+      )}
+
+      {/* CHIPS DE SERVICIOS ACTIVOS */}
+      {selectedServices.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1 py-0.5 animate-in fade-in duration-200">
+          <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+            <i className="fa-solid fa-soap text-[10px] text-indigo-400"></i>
+            <span>Servicios:</span>
+          </span>
+          {selectedServices.map(sVal => (
+            <span
+              key={sVal}
+              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/12 text-indigo-700 dark:text-indigo-200 border border-indigo-500/25"
+            >
+              <span>{SERVICE_META[sVal]?.label || sVal}</span>
+              <button
+                type="button"
+                onClick={() => removeService(sVal)}
+                className="w-3.5 h-3.5 rounded-full hover:bg-indigo-500/20 flex items-center justify-center text-[9px] transition-colors cursor-pointer"
+                title={`Quitar ${SERVICE_META[sVal]?.label || sVal}`}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            onClick={clearAllServices}
             className="text-[10px] font-bold text-slate-400 hover:text-rose-500 underline ml-1 cursor-pointer transition-colors"
           >
             Limpiar
@@ -592,7 +646,15 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
                         )}
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-[#8e8f98]">
-                        {isPro ? 'Filtra estaciones por servicios disponibles' : 'Filtra gasolineras con lavado, agua y aire o tienda'}
+                        {!isPro
+                          ? 'Filtra gasolineras con lavado, agua y aire o tienda'
+                          : servicesStatus?.warming
+                            ? `Indexando provincia: ${servicesStatus.cached || 0}/${servicesStatus.total || 0} estaciones...`
+                            : servicesStatus?.unavailable
+                              ? 'Servicios no disponibles temporalmente'
+                              : selectedServices.length > 0 && servicesStatus?.total > 0
+                                ? `Filtrando sobre ${servicesStatus.cached}/${servicesStatus.total} estaciones cacheadas`
+                                : 'Filtra toda la provincia por servicios disponibles'}
                       </span>
                     </div>
                   </div>

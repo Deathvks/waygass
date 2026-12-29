@@ -15,6 +15,7 @@ const stationRoutes = require('./routes/stationRoutes');
 const userRoutes = require('./routes/userRoutes');
 const blogRoutes = require('./routes/blogRoutes');
 const fleetRoutes = require('./routes/fleetRoutes');
+const alertRoutes = require('./routes/alertRoutes');
 const blogAutomationService = require('./services/blogAutomationService');
 
 const app = express();
@@ -169,6 +170,7 @@ app.use('/api', authRoutes);
 app.use('/api', stationRoutes); // includes /api/gas/FiltroProvincia and /api/history/:id
 app.use('/api', userRoutes);    // includes /api/ranking, /api/validations, /api/favorites, /api/settings
 app.use('/api', fleetRoutes);   // includes /api/fleet/expenses and CSV export
+app.use('/api', alertRoutes);   // includes /api/alerts price alert CRUD
 app.use('/api', blogRoutes);     // includes /api/blog, /api/blog/:slug, /api/admin/blog/*
 app.use('/api/admin', adminRoutes);
 

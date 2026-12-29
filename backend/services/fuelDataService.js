@@ -139,6 +139,112 @@ async function getStationDetails(stationId) {
   }
 }
 
+const provinceWarmWorkers = {}; // { [provCode]: { running, attempted: Set, resetAt } }
+
+async function warmProvinceServices(provCode, stationIds) {
+  const now = Date.now();
+  let state = provinceWarmWorkers[provCode];
+  if (!state || now >= (state.resetAt || 0)) {
+    state = { running: false, attempted: new Set(), resetAt: now + 30 * 60 * 1000, lastError: null };
+    provinceWarmWorkers[provCode] = state;
+  }
+  if (state.running) return;
+  if (now < geoportalDownUntil) return;
+
+  const cache = loadDetailsCache();
+  const missingIds = stationIds.filter((id) => {
+    if (state.attempted.has(id)) return false;
+    const entry = cache[id];
+    return !entry || (now - (entry.updatedAt || 0) >= DETAILS_TTL_MS);
+  });
+
+  if (missingIds.length === 0) return;
+
+  state.running = true;
+  console.log(`[FuelData] Indexando servicios en segundo plano para provincia ${provCode}: ${missingIds.length} estaciones pendientes.`);
+
+  (async () => {
+    const CONCURRENCY = 5;
+    let consecutiveErrors = 0;
+
+    try {
+      for (let i = 0; i < missingIds.length; i += CONCURRENCY) {
+        if (Date.now() < geoportalDownUntil) {
+          state.lastError = 'cooldown';
+          break;
+        }
+        const batch = missingIds.slice(i, i + CONCURRENCY);
+        batch.forEach((id) => state.attempted.add(id));
+        const results = await Promise.all(
+          batch.map(async (id) => {
+            try {
+              const res = await getStationDetails(id);
+              return res && res.services ? 'ok' : (res?.stale ? 'stale' : 'empty');
+            } catch (_) {
+              return 'err';
+            }
+          })
+        );
+
+        const batchOk = results.some((r) => r === 'ok' || r === 'empty');
+        if (batchOk) {
+          consecutiveErrors = 0;
+        } else {
+          consecutiveErrors++;
+          if (consecutiveErrors >= 3) {
+            state.lastError = 'geoportal_unavailable';
+            break;
+          }
+        }
+
+        // Pausa cortés para no saturar geoportalgasolineras.es
+        await new Promise((resolve) => setTimeout(resolve, 90));
+      }
+    } finally {
+      state.running = false;
+    }
+  })();
+}
+
+async function getProvinceServicesSnapshot(provincia) {
+  const provCode = normalizeProvCode(provincia);
+  const provData = await getStationsByProvince(provCode);
+  const list = Array.isArray(provData?.ListaEESSPrecio) ? provData.ListaEESSPrecio : [];
+  const stationIds = list
+    .map((s) => String(s?.IDEESS || '').replace(/\D/g, ''))
+    .filter(Boolean);
+
+  const cache = loadDetailsCache();
+  const now = Date.now();
+  const servicesById = {};
+  let cachedCount = 0;
+
+  for (const id of stationIds) {
+    const entry = cache[id];
+    if (entry && entry.services) {
+      servicesById[id] = entry.services;
+      if (now - (entry.updatedAt || 0) < DETAILS_TTL_MS) {
+        cachedCount++;
+      }
+    }
+  }
+
+  const unavailable = Date.now() < geoportalDownUntil;
+  const missingCount = Math.max(0, stationIds.length - cachedCount);
+  if (missingCount > 0 && !unavailable) {
+    warmProvinceServices(provCode, stationIds);
+  }
+
+  return {
+    province: provCode,
+    total: stationIds.length,
+    cached: cachedCount,
+    warming: Boolean(provinceWarmWorkers[provCode]?.running),
+    unavailable: unavailable && cachedCount === 0,
+    servicesById
+  };
+}
+
 // Deduplicación de peticiones en vuelo
 const inFlight = {
   all_spain: null,
@@ -539,5 +645,6 @@ module.exports = {
   getAllStations,
   getStationsByProvince,
   getStationDetails,
+  getProvinceServicesSnapshot,
   normalizeProvCode
 };
