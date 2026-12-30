@@ -3,4 +3,3 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://waygass.es/sitemap.xml
-Sitemap: https://waygass.es/rss.xml
