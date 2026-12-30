@@ -39,14 +39,10 @@ export default function ProvincesDirectory() {
   }, [searchTerm, zone]);
 
   // Agrupar por Comunidad Autónoma
-  const groupedByRegion = useMemo(() => {
-    const map = {};
-    filteredProvinces.forEach(p => {
-      if (!map[p.region]) map[p.region] = [];
-      map[p.region].push(p);
-    });
-    return map;
-  }, [filteredProvinces]);
+  const groupedByRegion = useMemo(
+    () => Object.groupBy(filteredProvinces, (p) => p.region),
+    [filteredProvinces]
+  );
 
   const pageTitle = "Gasolineras Baratas por Provincia | WayGass";
   const pageDescription = "Directorio de las 52 provincias de España con los precios más bajos de Gasolina 95, Diésel y GLP actualizados hoy con datos oficiales de MITECO.";
