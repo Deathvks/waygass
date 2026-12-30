@@ -46,8 +46,10 @@ export default function ModalDialog({
     };
 
     const handleClose = () => {
+      // Ignore stale queued 'close' events fired after React StrictMode remounts & re-opens the dialog
+      if (dialog.open || closingFromCleanupRef.current) return;
       dialog.returnValue = '';
-      if (!closingFromCleanupRef.current && onCloseRef.current) {
+      if (onCloseRef.current) {
         onCloseRef.current();
       }
     };

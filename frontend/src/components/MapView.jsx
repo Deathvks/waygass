@@ -12,14 +12,18 @@ import { Glass } from 'glisse';
 function OpenFreeMapLayer({ styleUrl }) {
   const map = useMap();
   useEffect(() => {
-    const glLayer = L.maplibreGL({
-      style: styleUrl,
-      interactive: false,
-      pane: 'tilePane',
-      antialias: false,
-      fadeDuration: 100
-    }).addTo(map);
+    let glLayer = null;
+    try {
+      glLayer = L.maplibreGL({
+        style: styleUrl,
+        interactive: false,
+        pane: 'tilePane',
+        antialias: false,
+        fadeDuration: 100
+      }).addTo(map);
+    } catch (_) {}
     return () => {
+      if (!glLayer) return;
       try {
         map.removeLayer(glLayer);
       } catch (_) {}
@@ -52,26 +56,51 @@ const getDesktopSidebarInset = () => {
   return 0;
 };
 
+const isValidLatLng = (latlng) => {
+  if (!latlng) return false;
+  const lat = Array.isArray(latlng) ? latlng[0] : latlng.lat;
+  const lng = Array.isArray(latlng) ? latlng[1] : latlng.lng;
+  return Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
+};
+
 const getOffsetCenter = (map, latlng, zoom) => {
+  if (!isValidLatLng(latlng)) return latlng;
   const inset = getDesktopSidebarInset();
-  if (!inset) return latlng;
-  const targetPoint = map.project(latlng, zoom);
-  return map.unproject(L.point(targetPoint.x - inset / 2, targetPoint.y), zoom);
+  const size = map?.getSize?.();
+  if (!inset || !size || size.x <= inset + 80 || size.y <= 0 || !Number.isFinite(zoom)) {
+    return latlng;
+  }
+  try {
+    const targetPoint = map.project(latlng, zoom);
+    if (!Number.isFinite(targetPoint.x) || !Number.isFinite(targetPoint.y)) return latlng;
+    const shifted = map.unproject(L.point(targetPoint.x - inset / 2, targetPoint.y), zoom);
+    return isValidLatLng(shifted) ? shifted : latlng;
+  } catch {
+    return latlng;
+  }
 };
 
 const getVisibleCenter = (map) => {
   const center = map.getCenter();
   const inset = getDesktopSidebarInset();
-  if (!inset) return center;
-  const zoom = map.getZoom();
-  const centerPoint = map.project(center, zoom);
-  return map.unproject(L.point(centerPoint.x + inset / 2, centerPoint.y), zoom);
+  const size = map?.getSize?.();
+  if (!inset || !size || size.x <= inset + 80 || size.y <= 0) return center;
+  try {
+    const zoom = map.getZoom();
+    const centerPoint = map.project(center, zoom);
+    const shifted = map.unproject(L.point(centerPoint.x + inset / 2, centerPoint.y), zoom);
+    return isValidLatLng(shifted) ? shifted : center;
+  } catch {
+    return center;
+  }
 };
 
-const getFitBoundsOptions = () => {
+const getFitBoundsOptions = (map) => {
   const inset = getDesktopSidebarInset();
+  const size = map?.getSize?.();
+  const canApplyInset = inset > 0 && size && size.x > inset + 120 && size.y > 120;
   return {
-    paddingTopLeft: [inset + 24, 30],
+    paddingTopLeft: canApplyInset ? [inset + 24, 30] : [24, 24],
     paddingBottomRight: [30, 30],
     maxZoom: 14
   };
@@ -80,8 +109,12 @@ const getFitBoundsOptions = () => {
 function FlyToUser({ center, trigger }) {
   const map = useMap();
   useEffect(() => {
-    if (trigger > 0 && center) {
-      map.flyTo(getOffsetCenter(map, center, 15), 15, { animate: true, duration: 1 });
+    if (trigger > 0 && isValidLatLng(center)) {
+      const size = map?.getSize?.();
+      if (!size || size.x <= 0 || size.y <= 0) return;
+      try {
+        map.flyTo(getOffsetCenter(map, center, 15), 15, { animate: true, duration: 1 });
+      } catch (_) {}
     }
   }, [trigger, map]); // Only run when trigger changes
   return null;
@@ -97,11 +130,18 @@ function MapUpdater({ center, zoom, bounds, activeTab }) {
  activeTabRef.current = activeTab;
 
  useEffect(() => {
- if (bounds && bounds.length > 0) {
- map.fitBounds(bounds, getFitBoundsOptions());
- } else if (center) {
- map.setView(getOffsetCenter(map, center, zoom), zoom);
- }
+ const container = map.getContainer();
+ if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
+ try {
+   if (bounds && bounds.length > 0) {
+     const validBounds = bounds.filter(isValidLatLng);
+     if (validBounds.length > 0) {
+       map.fitBounds(validBounds, getFitBoundsOptions(map));
+     }
+   } else if (isValidLatLng(center)) {
+     map.setView(getOffsetCenter(map, center, zoom), zoom);
+   }
+ } catch (_) {}
  }, [center?.[0], center?.[1], zoom, bounds, map]);
 
  useEffect(() => {
@@ -109,10 +149,16 @@ function MapUpdater({ center, zoom, bounds, activeTab }) {
  if (!container) return;
  
  const resizeObserver = new ResizeObserver(() => {
- map.invalidateSize();
- if (boundsRef.current && boundsRef.current.length > 0 && activeTabRef.current === 'map') {
- map.fitBounds(boundsRef.current, getFitBoundsOptions());
- }
+   if (container.clientWidth === 0 || container.clientHeight === 0) return;
+   try {
+     map.invalidateSize();
+     if (boundsRef.current && boundsRef.current.length > 0 && activeTabRef.current === 'map') {
+       const validBounds = boundsRef.current.filter(isValidLatLng);
+       if (validBounds.length > 0) {
+         map.fitBounds(validBounds, getFitBoundsOptions(map));
+       }
+     }
+   } catch (_) {}
  });
  
  resizeObserver.observe(container);

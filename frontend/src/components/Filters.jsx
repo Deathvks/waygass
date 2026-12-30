@@ -330,10 +330,10 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
   return (
     <div className="flex flex-col gap-2">
       {/* DIMENSION + GLISSE FUEL SEGMENTED CONTROL — centrado en PC, deslizable en móvil */}
-      <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 overflow-x-auto lg:overflow-visible no-scrollbar -mx-3 px-3 py-4 -my-3 flex">
+      <div className="relative z-20 has-[[data-lifted]]:z-40 has-[[data-lensing]]:z-40 overflow-x-auto lg:overflow-visible no-scrollbar -mx-3 px-3 py-4 -my-3 flex pointer-events-none">
         <SegmentedControl
           size="md"
-          className="mx-auto shrink-0"
+          className="mx-auto shrink-0 pointer-events-auto"
           style={{ '--lg-tab-width': '62px' }}
           value={fuelType}
           onValueChange={(val) => handleChange('fuelType', val)}
