@@ -203,6 +203,13 @@ function App({ initialAuth = false }) {
       const shouldBeDark = theme === 'dark' || (theme === 'system' && Boolean(media?.matches));
       document.documentElement.classList.toggle('dark', shouldBeDark);
       document.documentElement.dataset.theme = shouldBeDark ? 'dark' : 'light';
+      let schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (!schemeMeta) {
+        schemeMeta = document.createElement('meta');
+        schemeMeta.setAttribute('name', 'color-scheme');
+        document.head.appendChild(schemeMeta);
+      }
+      schemeMeta.setAttribute('content', theme === 'dark' || theme === 'light' ? theme : 'light dark');
     };
     apply();
     if (theme === 'system' && media?.addEventListener) {
