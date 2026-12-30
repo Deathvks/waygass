@@ -45,7 +45,7 @@ const staticPages = [
     title: "Blog de Ahorro y Combustible | WayGass",
     description: "Guías de conducción eficiente, análisis de gasolineras low-cost y trucos probados para reducir tu gasto anual en combustible en España.",
     canonical: "https://waygass.es/blog",
-    image: "https://waygass.es/logo.png",
+    image: "https://waygass.es/og-cover.png",
     type: "website"
   },
   {
@@ -53,7 +53,7 @@ const staticPages = [
     title: "Gasolineras Baratas por Provincia | WayGass",
     description: "Directorio de las 52 provincias de España con los precios más bajos de Gasolina 95, Diésel y GLP actualizados hoy con datos oficiales de MITECO.",
     canonical: "https://waygass.es/gasolineras",
-    image: "https://waygass.es/logo.png",
+    image: "https://waygass.es/og-cover.png",
     type: "website",
     isDirectory: true
   },
@@ -62,7 +62,7 @@ const staticPages = [
     title: "Sobre Nosotros y Metodología | WayGass",
     description: "Conoce WayGass: comparador independiente de gasolina y diésel en España con datos oficiales de MITECO actualizados y total transparencia.",
     canonical: "https://waygass.es/sobre-nosotros",
-    image: "https://waygass.es/logo.png",
+    image: "https://waygass.es/og-cover.png",
     type: "website",
     isAboutPage: true
   },
@@ -71,7 +71,7 @@ const staticPages = [
     title: "Preguntas Frecuentes (FAQ) | WayGass",
     description: "Respuestas sobre precios de gasolina, diésel, gasolineras low-cost, aditivos y cómo sincronizamos los datos oficiales de MITECO en España.",
     canonical: "https://waygass.es/faq",
-    image: "https://waygass.es/logo.png",
+    image: "https://waygass.es/og-cover.png",
     type: "website",
     isAboutPage: true
   },
@@ -123,7 +123,7 @@ const provincePages = PROVINCES_DATA.map(prov => ({
     156
   ),
   canonical: `https://waygass.es/gasolineras/${prov.slug}`,
-  image: "https://waygass.es/logo.png",
+  image: "https://waygass.es/og-cover.png",
   type: "website",
   isProvince: true,
   province: prov

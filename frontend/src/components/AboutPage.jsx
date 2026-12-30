@@ -79,7 +79,7 @@ export default function AboutPage() {
         title="Sobre Nosotros y Metodología | WayGass"
         description="Conoce WayGass: comparador independiente de gasolina y diésel en España con datos oficiales de MITECO actualizados y total transparencia."
         canonical={canonicalUrl}
-        image="https://waygass.es/logo.png"
+        image="https://waygass.es/og-cover.png"
         type="website"
         breadcrumbs={[
           { name: "Inicio", url: "https://waygass.es/" },

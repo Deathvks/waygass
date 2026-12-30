@@ -25,7 +25,7 @@ export default function SEOHead({
   title,
   description,
   canonical,
-  image = "https://waygass.es/logo.png",
+  image = "https://waygass.es/og-cover.png",
   type = "website",
   publishedTime,
   modifiedTime,
