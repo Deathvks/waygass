@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Select from 'react-select';
 import { Button, SegmentedControl, Switch } from 'glisse';
+import ServiceTiles3D from './ServiceTiles3D';
 
 export const FUELS = [
   { id: 'g95', label: 'Gasolina 95' },
@@ -675,43 +676,22 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { id: 'lavado', label: 'Lavado', icon: 'fa-soap' },
-                      { id: 'aguaAire', label: 'Agua y aire', icon: 'fa-wind' },
-                      { id: 'tienda', label: 'Tienda', icon: 'fa-store' },
-                      { id: 'cafeteria', label: 'Cafetería', icon: 'fa-mug-hot' }
-                    ].map((srv) => {
+                  <ServiceTiles3D
+                    activeServices={Array.isArray(filters.services) ? filters.services : []}
+                    isPro={isPro}
+                    isDark={isDark}
+                    onLockedClick={() => {
+                      closeModal();
+                      if (openSub) openSub('pro');
+                    }}
+                    onToggleService={(serviceId, isActive) => {
                       const activeServices = Array.isArray(filters.services) ? filters.services : [];
-                      const isActive = isPro && activeServices.includes(srv.id);
-                      return (
-                        <button
-                          key={srv.id}
-                          type="button"
-                          onClick={() => {
-                            if (!isPro) {
-                              closeModal();
-                              if (openSub) openSub('pro');
-                              return;
-                            }
-                            const next = isActive
-                              ? activeServices.filter((x) => x !== srv.id)
-                              : [...activeServices, srv.id];
-                            handleChange('services', next);
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
-                            isActive
-                              ? 'bg-slate-900 text-white border-transparent dark:bg-white dark:text-[#14151a]'
-                              : 'bg-white/70 dark:bg-[#1b1c22] text-slate-600 dark:text-[#d4d4d8] border-black/[0.08] dark:border-white/[0.1] hover:border-black/20 dark:hover:border-white/25'
-                          }`}
-                        >
-                          <i className={`fa-solid ${srv.icon} text-[10px]`}></i>
-                          <span>{srv.label}</span>
-                          {!isPro && <i className="fa-solid fa-lock text-[8px] opacity-55 ml-0.5"></i>}
-                        </button>
-                      );
-                    })}
-                  </div>
+                      const next = isActive
+                        ? activeServices.filter((x) => x !== serviceId)
+                        : [...activeServices, serviceId];
+                      handleChange('services', next);
+                    }}
+                  />
                </div>
 
                <div className="flex items-center justify-between bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.06] dark:border-[rgba(229,229,229,0.1)] px-4 py-3 rounded-[20px]">
