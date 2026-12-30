@@ -48,8 +48,8 @@ export default function ProvincesDirectory() {
     return map;
   }, [filteredProvinces]);
 
-  const pageTitle = "Gasolineras Baratas por Provincia en España - Directorio Oficial | WayGass";
-  const pageDescription = "Directorio de gasolineras más baratas de España por provincias y comunidades autónomas. Compara precios actualizados hoy de Gasolina 95, Diésel y GLP.";
+  const pageTitle = "Gasolineras Baratas por Provincia | WayGass";
+  const pageDescription = "Directorio de las 52 provincias de España con los precios más bajos de Gasolina 95, Diésel y GLP actualizados hoy con datos oficiales de MITECO.";
   const canonicalUrl = "https://waygass.es/gasolineras";
 
   return (

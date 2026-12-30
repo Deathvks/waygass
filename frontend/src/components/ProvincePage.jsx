@@ -120,8 +120,10 @@ export default function ProvincePage({ slug }) {
     );
   }
 
-  const pageTitle = `Gasolineras Más Baratas en ${province.name} Hoy - Precios Diésel y Gasolina 95 | WayGass`;
-  const pageDescription = `Compara y encuentra las gasolineras más baratas de ${province.name} en tiempo real. Precios actualizados hoy de Gasolina 95, Diésel y GLP con datos oficiales de MITECO. Ahorra hasta 15€ por depósito.`;
+  const pageTitle = province.name.length > 16
+    ? `Gasolineras Baratas en ${province.name} | WayGass`
+    : `Gasolineras Baratas en ${province.name} Hoy | WayGass`;
+  const pageDescription = `Encuentra las gasolineras más baratas de ${province.name} hoy. Precios oficiales de MITECO para 95, Diésel y GLP. Ahorra hasta 15€ por depósito.`;
   const canonicalUrl = `https://waygass.es/gasolineras/${province.slug}`;
 
   const nearbyProvinces = (province.nearbySlugs || [])

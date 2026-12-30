@@ -615,8 +615,8 @@ export const BlogIndex = () => {
   return (
     <BlogLayout>
       <SEOHead 
-        title="WayGass Motor & Energía | Noticias, Análisis de Precios y Guías"
-        description="Consejos prácticos, guías de conducción eficiente, análisis de gasolineras low-cost y trucos probados para reducir tu consumo de gasolina o diésel en España."
+        title="Blog de Ahorro y Combustible | WayGass"
+        description="Guías de conducción eficiente, análisis de gasolineras low-cost y trucos probados para reducir tu gasto anual en combustible en España."
         canonical="https://waygass.es/blog"
         breadcrumbs={[
           { name: "Inicio", url: "https://waygass.es/" },

@@ -18,19 +18,40 @@ if (!fs.existsSync(templatePath)) {
 
 const template = fs.readFileSync(templatePath, "utf8");
 
+const trimAtWord = (text, maxLen) => {
+  if (!text) return "";
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;.\-–—\s]+$/, "")}…`;
+};
+
+const formatSeoTitle = (rawTitle) => {
+  if (!rawTitle) return "";
+  const clean = String(rawTitle).replace(/\s+/g, " ").trim();
+  if (clean.length <= 60) return clean;
+  const base = clean.replace(/\s*\|\s*WayGass(?:\s+Motor)?$/i, "").trim();
+  const suffix = " | WayGass";
+  if (base.length + suffix.length <= 60) return `${base}${suffix}`;
+  const head = base.split(":")[0].trim();
+  if (head.length >= 18 && head.length + suffix.length <= 60) return `${head}${suffix}`;
+  return trimAtWord(base, 60 - suffix.length) + suffix;
+};
+
 const staticPages = [
   {
     path: "/blog",
-    title: "Blog de Ahorro y Combustible | Guías y Consejos WayGass",
-    description: "Consejos prácticos, guías de conducción eficiente, análisis de gasolineras low-cost y trucos para reducir tu gasto anual en combustible en España.",
+    title: "Blog de Ahorro y Combustible | WayGass",
+    description: "Guías de conducción eficiente, análisis de gasolineras low-cost y trucos probados para reducir tu gasto anual en combustible en España.",
     canonical: "https://waygass.es/blog",
     image: "https://waygass.es/logo.png",
     type: "website"
   },
   {
     path: "/gasolineras",
-    title: "Gasolineras Baratas por Provincia en España - Directorio Oficial | WayGass",
-    description: "Directorio de gasolineras más baratas de España por provincias y comunidades autónomas. Compara precios actualizados hoy de Gasolina 95, Diésel y GLP.",
+    title: "Gasolineras Baratas por Provincia | WayGass",
+    description: "Directorio de las 52 provincias de España con los precios más bajos de Gasolina 95, Diésel y GLP actualizados hoy con datos oficiales de MITECO.",
     canonical: "https://waygass.es/gasolineras",
     image: "https://waygass.es/logo.png",
     type: "website",
@@ -38,8 +59,8 @@ const staticPages = [
   },
   {
     path: "/sobre-nosotros",
-    title: "Sobre Nosotros y Preguntas Frecuentes (FAQ) | WayGass",
-    description: "Conoce WayGass: plataforma independiente de precios de gasolina y diésel en España en tiempo real con datos oficiales de MITECO. Metodología, transparencia y FAQ completa.",
+    title: "Sobre Nosotros y Metodología | WayGass",
+    description: "Conoce WayGass: comparador independiente de gasolina y diésel en España con datos oficiales de MITECO actualizados y total transparencia.",
     canonical: "https://waygass.es/sobre-nosotros",
     image: "https://waygass.es/logo.png",
     type: "website",
@@ -47,8 +68,8 @@ const staticPages = [
   },
   {
     path: "/faq",
-    title: "Preguntas Frecuentes sobre Combustibles y Precios | WayGass FAQ",
-    description: "Respuestas oficiales a dudas sobre precios de gasolina, diésel, gasolineras low-cost, aditivos de combustible y metodología de datos de MITECO en España.",
+    title: "Preguntas Frecuentes (FAQ) | WayGass",
+    description: "Respuestas sobre precios de gasolina, diésel, gasolineras low-cost, aditivos y cómo sincronizamos los datos oficiales de MITECO en España.",
     canonical: "https://waygass.es/faq",
     image: "https://waygass.es/logo.png",
     type: "website",
@@ -77,11 +98,11 @@ const staticPages = [
   }
 ];
 
-// Generar las páginas de los 14 artículos del blog
+// Generar las páginas de los artículos del blog (títulos y descripciones ajustados a Google SERP)
 const blogPages = BLOG_POSTS.map(post => ({
   path: `/blog/${post.slug}`,
-  title: `${post.title} | WayGass`,
-  description: post.excerpt,
+  title: formatSeoTitle(`${post.title} | WayGass`),
+  description: trimAtWord(post.excerpt, 156),
   canonical: `https://waygass.es/blog/${post.slug}`,
   image: `https://waygass.es${post.image}`,
   type: "article",
@@ -91,11 +112,16 @@ const blogPages = BLOG_POSTS.map(post => ({
   post
 }));
 
-// Generar las páginas de las 52 provincias para SEO Programático
+// Generar las páginas de las 52 provincias para SEO Programático (≤ 60 chars título, ≤ 156 chars descripción)
 const provincePages = PROVINCES_DATA.map(prov => ({
   path: `/gasolineras/${prov.slug}`,
-  title: `Gasolineras Más Baratas en ${prov.name} Hoy - Precios Diésel y Gasolina 95 | WayGass`,
-  description: `Compara y encuentra las gasolineras más baratas de ${prov.name} en tiempo real. Precios actualizados hoy de Gasolina 95, Diésel y GLP con datos oficiales de MITECO. Ahorra hasta 15€ por depósito.`,
+  title: prov.name.length > 16
+    ? `Gasolineras Baratas en ${prov.name} | WayGass`
+    : `Gasolineras Baratas en ${prov.name} Hoy | WayGass`,
+  description: trimAtWord(
+    `Encuentra las gasolineras más baratas de ${prov.name} hoy. Precios oficiales de MITECO para 95, Diésel y GLP. Ahorra hasta 15€ por depósito.`,
+    156
+  ),
   canonical: `https://waygass.es/gasolineras/${prov.slug}`,
   image: "https://waygass.es/logo.png",
   type: "website",

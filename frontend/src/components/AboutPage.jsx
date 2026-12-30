@@ -76,8 +76,8 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b0c10] text-slate-900 dark:text-slate-100 font-sans selection:bg-primary selection:text-white">
       <SEOHead 
-        title="Sobre Nosotros y Preguntas Frecuentes (FAQ) | WayGass"
-        description="Conoce WayGass: plataforma independiente de precios de gasolina y diésel en España en tiempo real con datos oficiales de MITECO. Metodología, transparencia y FAQ completa."
+        title="Sobre Nosotros y Metodología | WayGass"
+        description="Conoce WayGass: comparador independiente de gasolina y diésel en España con datos oficiales de MITECO actualizados y total transparencia."
         canonical={canonicalUrl}
         image="https://waygass.es/logo.png"
         type="website"
