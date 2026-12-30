@@ -369,7 +369,7 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
           <i className="fa-solid fa-sliders text-[10px] text-slate-500 dark:text-[#c2c2c2]"></i>
           <span className="truncate">Filtros</span>
           {activeFilterCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
+            <span className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[10px] font-semibold leading-none tabular-nums bg-slate-900 text-white dark:bg-white dark:text-[#161616] shrink-0">
               {activeFilterCount}
             </span>
           )}
