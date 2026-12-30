@@ -6,6 +6,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'glisse/styles.css';
 
 import CookiesBanner from './components/CookiesBanner.jsx';
+import PwaManager from './components/PwaManager.jsx';
 
 const App = lazy(() => import('./App.jsx'));
 const PrivacyPage = lazy(() => import('./components/LegalPages.jsx').then(m => ({ default: m.PrivacyPage })));
@@ -135,11 +136,13 @@ const WrappedPage = ({ children, useOverlayScroll = true }) => {
       <Suspense fallback={<PageLoader />}>
         {children}
       </Suspense>
-      {showCookiesBanner && (
+      {showCookiesBanner ? (
         <CookiesBanner 
           onAccept={handleAcceptCookies} 
           onReject={handleRejectCookies} 
         />
+      ) : (
+        <PwaManager />
       )}
     </>
   );
