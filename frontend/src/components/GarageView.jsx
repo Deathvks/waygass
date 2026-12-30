@@ -325,7 +325,7 @@ export default function GarageView({ settings, setSettings, planTier = 'free', o
                       className="bg-white dark:bg-[#16171c] border border-slate-200/50 dark:border-white/[0.08] p-4 rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-[#1d1e26] transition-colors"
                     >
                       <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center">
-                        <img src={brand.logo} alt={brand.name} className="w-6 h-6 object-contain dark:invert" />
+                        <img src={brand.logo} alt={brand.name} loading="lazy" decoding="async" className="w-6 h-6 object-contain dark:invert" />
                       </div>
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{brand.name}</span>
                     </button>

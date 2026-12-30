@@ -262,6 +262,8 @@ export default function LoyaltyCard3D({
                 <img
                   src={repsolLogo}
                   alt="Repsol"
+                  loading="lazy"
+                  decoding="async"
                   className="h-[17px] w-auto object-contain select-none pointer-events-none"
                   draggable="false"
                 />

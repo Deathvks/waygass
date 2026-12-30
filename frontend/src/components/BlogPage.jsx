@@ -272,7 +272,7 @@ const AuthorBioCard = ({ author }) => {
   return (
     <div className="my-10 p-6 rounded-2xl bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center gap-4">
       <div className="w-14 h-14 rounded-2xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center p-2 shrink-0 overflow-hidden shadow-sm">
-        <img src="/logo.png" alt="WayGass" className="w-full h-full object-contain" />
+        <img src="/logo.png" alt="WayGass" loading="lazy" decoding="async" className="w-full h-full object-contain" />
       </div>
       <div>
         <div className="text-[10px] uppercase font-black tracking-widest text-primary flex items-center gap-1.5">
@@ -344,7 +344,7 @@ const RelatedArticles = ({ currentSlug }) => {
             className="group block bg-white dark:bg-[#16171c] rounded-2xl border border-slate-200 dark:border-white/[0.08] overflow-hidden shadow-sm hover:shadow-lg transition-all"
           >
             <div className="aspect-[16/9] overflow-hidden relative">
-              <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img src={p.image} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <span className="absolute bottom-2.5 left-2.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-black/70 text-white backdrop-blur-sm">
                 {p.category}
               </span>
@@ -455,7 +455,7 @@ export const BlogPostPage = ({ slug }) => {
         <div className="flex items-center justify-between flex-wrap gap-4 py-4 border-t border-slate-200 dark:border-white/10 my-4 text-xs">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/10 p-1 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-              <img src="/logo.png" alt="WayGass" className="w-full h-full object-contain" />
+              <img src="/logo.png" alt="WayGass" loading="lazy" decoding="async" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="font-black text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -485,6 +485,8 @@ export const BlogPostPage = ({ slug }) => {
             alt={post.imageAlt || post.title} 
             width="1200" 
             height="675" 
+            fetchPriority="high"
+            decoding="async"
             className="w-full aspect-[16/9] object-cover" 
           />
           {post.imageCaption && (
@@ -641,6 +643,8 @@ export const BlogIndex = () => {
               <img 
                 src={featuredPost.image} 
                 alt={featuredPost.title} 
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
               />
               <span className="absolute top-4 left-4 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-primary text-white shadow-lg">
@@ -663,7 +667,7 @@ export const BlogIndex = () => {
               <div className="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between">
                 <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
                   <div className="w-6 h-6 rounded-lg bg-white dark:bg-white/10 p-0.5 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-                    <img src="/logo.png" alt="WayGass" className="w-full h-full object-contain" />
+                    <img src="/logo.png" alt="WayGass" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                   </div>
                   <span className="font-bold text-slate-700 dark:text-slate-300">Redacción WayGass</span>
                   <span>&bull;</span>
@@ -763,6 +767,7 @@ export const BlogIndex = () => {
                 src={post.image} 
                 alt={post.imageAlt || post.title} 
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -788,7 +793,7 @@ export const BlogIndex = () => {
 
               <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-bold">
-                  <img src="/logo.png" alt="WayGass" className="w-3.5 h-3.5 object-contain inline-block" />
+                  <img src="/logo.png" alt="WayGass" loading="lazy" decoding="async" className="w-3.5 h-3.5 object-contain inline-block" />
                   <span>Redacción WayGass</span>
                 </span>
                 <span className="text-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">

@@ -711,6 +711,7 @@ export default function LandingPage({ onEnterApp }) {
                         src={post.image}
                         alt={post.imageAlt || post.title}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <span className="absolute bottom-2.5 left-2.5 font-mono text-[9px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-full bg-black/75 text-white border border-white/15">

@@ -250,6 +250,8 @@ export default function EditorialPanel() {
                 <img 
                   src={lastRun.article.image} 
                   alt={lastRun.article.title} 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -350,7 +352,7 @@ export default function EditorialPanel() {
                 className="py-2.5 flex items-center gap-3 transition-colors hover:opacity-80 group first:pt-0 last:pb-0"
               >
                 <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-100 dark:bg-white/5">
-                  <img src={art.image} alt={art.title} className="w-full h-full object-cover" />
+                  <img src={art.image} alt={art.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[9px] font-bold text-primary uppercase block truncate">{art.category}</span>

@@ -243,6 +243,8 @@ export default function GarageCar3D({
             <img
               src={isEmpty ? touringImg : meta.img}
               alt=""
+              loading="lazy"
+              decoding="async"
               draggable={false}
               className={`w-full h-full object-cover ${isEmpty ? 'object-[center_68%] opacity-[0.34] saturate-[0.35]' : `${meta.pos} opacity-100`} transition-opacity duration-300`}
             />

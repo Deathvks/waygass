@@ -192,7 +192,7 @@ export default function AuthScreen({ onLoginSuccess }) {
  <div className="min-h-[100dvh] bg-[#f5f5f7] dark:bg-[#0a0a0a] flex flex-col md:flex-row relative overflow-hidden">
  {/* Fondo Superior Curvo (Móvil) / Panel Izquierdo (PC) — Dimension Gradient */}
  <div className="relative w-full h-[32vh] sm:h-[35vh] auth-banner-notch md:h-auto md:min-h-screen md:w-1/2 lg:w-[55%] shrink-0 bg-[#0a0a0a] dimension-hero-gradient flex flex-col justify-center md:z-20">
- <img src="/auth_bg.jpg" alt="WayGass Map" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-15" />
+ <img src="/auth_bg.jpg" alt="WayGass Map" decoding="async" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-15" />
  <div className="absolute inset-0 bg-gradient-to-br from-amber-500/25 via-indigo-600/20 to-blue-600/35"></div>
  
  {/* Curva SVG en la base (SOLO MÓVIL) */}
