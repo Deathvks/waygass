@@ -24,6 +24,7 @@ export const BRAND_OPTIONS = [
   { value: 'BALLENOIL', label: 'Ballenoil' },
   { value: 'AVIA', label: 'Avia' },
   { value: 'DISA', label: 'Disa' },
+  { value: 'CANARY OIL', label: 'Canary Oil' },
   { value: 'CAMPSA', label: 'Campsa' },
   { value: 'PETRONOR', label: 'Petronor' },
   { value: 'BONAREA', label: 'BonÀrea' },
@@ -221,29 +222,26 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
       scrollbarWidth: 'none',
       msOverflowStyle: 'none'
     }),
-    option: (base, { isFocused, isSelected }) => {
-      const isMonoDark = isDark && typeof document !== 'undefined' && document.documentElement.classList.contains('theme-mono');
-      return {
-        ...base,
-        backgroundColor: isSelected
-          ? (isMonoDark ? 'rgba(255,255,255,0.16)' : 'var(--color-primary)')
-          : isFocused
-            ? (isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)')
-            : 'transparent',
-        color: isSelected
-          ? (isMonoDark ? '#f4f4f5' : '#fff')
-          : (isDark ? '#e4e4e7' : '#0f172a'),
-        fontSize: '0.875rem',
-        fontWeight: isSelected ? 600 : 500,
-        cursor: 'pointer',
-        padding: '10px 14px',
-        borderRadius: '0.5rem',
-        marginBottom: '2px',
-        '&:active': {
-          backgroundColor: isMonoDark ? 'rgba(255,255,255,0.22)' : 'var(--color-primary)'
-        }
-      };
-    },
+    option: (base, { isFocused, isSelected }) => ({
+      ...base,
+      backgroundColor: isSelected
+        ? (isDark ? 'rgba(107, 98, 242, 0.22)' : 'rgba(107, 98, 242, 0.12)')
+        : isFocused
+          ? (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)')
+          : 'transparent',
+      color: isSelected
+        ? (isDark ? '#e0e7ff' : '#3730a3')
+        : (isDark ? '#e4e4e7' : '#0f172a'),
+      fontSize: '0.875rem',
+      fontWeight: isSelected ? 600 : 500,
+      cursor: 'pointer',
+      padding: '10px 14px',
+      borderRadius: '0.5rem',
+      marginBottom: '2px',
+      '&:active': {
+        backgroundColor: isDark ? 'rgba(107, 98, 242, 0.28)' : 'rgba(107, 98, 242, 0.16)'
+      }
+    }),
     input: (base) => ({
       ...base,
       color: isDark ? '#f4f4f5' : '#161616'
@@ -318,7 +316,7 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
     setFilters(prev => ({ ...prev, services: [] }));
   };
 
-  const activeFilterCount = selectedBrands.length + selectedServices.length;
+  const activeFilterCount = selectedBrands.length + selectedServices.length + (openNow ? 1 : 0);
 
   const FUEL_SHORT_LABELS = {
     g95: '95',
@@ -410,36 +408,55 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
         </div>
       )}
 
-      {/* CHIPS DE SERVICIOS ACTIVOS */}
-      {selectedServices.length > 0 && (
+      {/* CHIPS DE SERVICIOS Y ABIERTO AHORA ACTIVOS */}
+      {(selectedServices.length > 0 || openNow) && (
         <div className="flex flex-wrap items-center gap-1.5 px-1 py-0.5 animate-in fade-in duration-200">
-          <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-            <i className="fa-solid fa-soap text-[10px] text-indigo-400"></i>
-            <span>Servicios:</span>
-          </span>
-          {selectedServices.map(sVal => (
-            <span
-              key={sVal}
-              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/12 text-indigo-700 dark:text-indigo-200 border border-indigo-500/25"
-            >
-              <span>{SERVICE_META[sVal]?.label || sVal}</span>
+          {openNow && (
+            <span className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span>Abierto ahora</span>
               <button
                 type="button"
-                onClick={() => removeService(sVal)}
-                className="w-3.5 h-3.5 rounded-full hover:bg-indigo-500/20 flex items-center justify-center text-[9px] transition-colors cursor-pointer"
-                title={`Quitar ${SERVICE_META[sVal]?.label || sVal}`}
+                onClick={() => handleChange('openNow', false)}
+                className="w-3.5 h-3.5 rounded-full hover:bg-emerald-500/20 flex items-center justify-center text-[9px] transition-colors cursor-pointer"
+                title="Quitar filtro Abierto ahora"
+                aria-label="Quitar filtro Abierto ahora"
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </span>
-          ))}
-          <button
-            type="button"
-            onClick={clearAllServices}
-            className="text-[10px] font-bold text-slate-400 hover:text-rose-500 underline ml-1 cursor-pointer transition-colors"
-          >
-            Limpiar
-          </button>
+          )}
+          {selectedServices.length > 0 && (
+            <>
+              <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                <i className="fa-solid fa-soap text-[10px] text-indigo-400"></i>
+                <span>Servicios:</span>
+              </span>
+              {selectedServices.map(sVal => (
+                <span
+                  key={sVal}
+                  className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/12 text-indigo-700 dark:text-indigo-200 border border-indigo-500/25"
+                >
+                  <span>{SERVICE_META[sVal]?.label || sVal}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeService(sVal)}
+                    className="w-3.5 h-3.5 rounded-full hover:bg-indigo-500/20 flex items-center justify-center text-[9px] transition-colors cursor-pointer"
+                    title={`Quitar ${SERVICE_META[sVal]?.label || sVal}`}
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={clearAllServices}
+                className="text-[10px] font-bold text-slate-400 hover:text-rose-500 underline ml-1 cursor-pointer transition-colors"
+              >
+                Limpiar
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -540,7 +557,7 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
                     {selectedBrands.map(bVal => (
                       <span
                         key={bVal}
-                        className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-bold bg-primary text-white shadow-sm shadow-primary/20 transition-all hover:scale-105 active:scale-95 animate-in zoom-in-90 duration-150"
+                        className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-[#14151a] shadow-sm transition-all hover:scale-105 active:scale-95 animate-in zoom-in-90 duration-150"
                       >
                         <span>{getBrandLabel(bVal)}</span>
                         <button
@@ -549,7 +566,7 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
                             e.stopPropagation();
                             removeBrand(bVal);
                           }}
-                          className="w-4 h-4 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-[10px] transition-colors cursor-pointer"
+                          className="w-4 h-4 rounded-full bg-white/20 hover:bg-white/30 dark:bg-black/15 dark:hover:bg-black/25 flex items-center justify-center text-[10px] transition-colors cursor-pointer"
                           title={`Quitar ${getBrandLabel(bVal)}`}
                         >
                           <i className="fa-solid fa-xmark"></i>
@@ -586,19 +603,19 @@ export default React.memo(function Filters({ filters, setFilters, isPro = false,
                     if (option.value === 'all') {
                       return (
                         <div className="flex items-center justify-between w-full">
-                          <span className="font-bold text-slate-700 dark:text-slate-200">{option.label}</span>
-                          {selectedBrands.length === 0 && <i className="fa-solid fa-check text-primary text-xs"></i>}
+                          <span className="font-semibold text-slate-800 dark:text-slate-100">{option.label}</span>
+                          {selectedBrands.length === 0 && <i className="fa-solid fa-check text-indigo-600 dark:text-indigo-300 text-xs"></i>}
                         </div>
                       );
                     }
                     const isSelected = selectedBrands.includes(option.value);
                     return (
                       <div className="flex items-center justify-between w-full">
-                        <span className={isSelected ? 'font-bold text-primary' : 'text-slate-800 dark:text-slate-200'}>
+                        <span className={isSelected ? 'font-semibold text-indigo-700 dark:text-indigo-200' : 'text-slate-800 dark:text-slate-100'}>
                           {option.label}
                         </span>
                         {isSelected && (
-                          <span className="flex items-center gap-1.5 text-xs text-primary font-bold">
+                          <span className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-300 font-bold">
                             <i className="fa-solid fa-check"></i>
                           </span>
                         )}

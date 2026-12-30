@@ -294,10 +294,14 @@ function App({ initialAuth = false }) {
      const saved = localStorage.getItem('waygas_filters');
      if (saved) {
        const parsed = JSON.parse(saved);
+       const savedBrands = Array.isArray(parsed.brands) ? parsed.brands : [];
        return { 
          ...defaultFilters, 
          fuelType: parsed.fuelType || defaultFilters.fuelType,
-         radius: parsed.radius !== undefined ? parsed.radius : defaultFilters.radius
+         radius: parsed.radius !== undefined ? parsed.radius : defaultFilters.radius,
+         openNow: Boolean(parsed.openNow),
+         brands: savedBrands,
+         brand: savedBrands.length === 1 ? savedBrands[0] : (savedBrands.length === 0 ? 'all' : 'multi')
        };
      }
      return defaultFilters;
@@ -367,9 +371,11 @@ function App({ initialAuth = false }) {
  useEffect(() => { 
  safeSetItem('waygas_filters', JSON.stringify({
  fuelType: filters.fuelType,
- radius: filters.radius
+ radius: filters.radius,
+ openNow: Boolean(filters.openNow),
+ brands: Array.isArray(filters.brands) ? filters.brands : []
  })); 
- }, [filters.fuelType, filters.radius]);
+ }, [filters.fuelType, filters.radius, filters.openNow, filters.brands]);
 
  // Sincronizar combustible y radio con la cuenta en backend
  useEffect(() => {
@@ -1136,7 +1142,7 @@ function App({ initialAuth = false }) {
        CEPSA: ['CEPSA', 'MOEVE'],
        MOEVE: ['CEPSA', 'MOEVE']
      };
-     const mains = ['REPSOL', 'CEPSA', 'MOEVE', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PLENERGY', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
+     const mains = ['REPSOL', 'CEPSA', 'MOEVE', 'BP', 'GALP', 'SHELL', 'PLENOIL', 'PLENERGY', 'PETROPRIX', 'BALLENOIL', 'AVIA', 'DISA', 'CANARY OIL', 'BONAREA', 'ESCLATOIL', 'Q8', 'CARREFOUR', 'ALCAMPO', 'EROSKI', 'CAMPSA', 'PETRONOR'];
      processed = processed.filter(s => {
        const b = (s.brand || '').toUpperCase();
        return selectedBrands.some(brandKey => {
