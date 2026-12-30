@@ -8,7 +8,8 @@ import Filters, { FUELS } from './components/Filters';
 import StationList from './components/StationList';
 import NavigationDock from './components/NavigationDock';
 import { Button, Glass, SegmentedControl } from 'glisse';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
+import TopLayerToaster from './components/TopLayerToaster';
 
 const MapView = lazy(() => import('./components/MapView'));
 const SettingsModal = lazy(() => import('./components/SettingsModal'));
@@ -1359,7 +1360,7 @@ function App({ initialAuth = false }) {
       
 
 
- <Toaster 
+ <TopLayerToaster 
           position="bottom-center"
           toastOptions={{
             duration: 3500,

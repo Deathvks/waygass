@@ -77,6 +77,7 @@ export default function ModalDialog({
 
     if (!dialog.open) {
       dialog.showModal();
+      window.dispatchEvent(new Event('wg-dialog-open'));
       if (initialFocusRef?.current) {
         initialFocusRef.current.focus();
       }
