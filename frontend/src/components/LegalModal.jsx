@@ -1,18 +1,25 @@
-import React from 'react';
+import React, { useId } from 'react';
+import ModalDialog from './ModalDialog';
 
 export default function LegalModal({ type, onClose }) {
+ const titleId = useId();
  if (!type) return null;
 
  const isTerms = type === 'terms';
 
  return (
- <div className="fixed inset-0 z-[10000] bg-black/60 flex items-end sm:items-center justify-center p-4">
- <div style={{ contain: 'layout paint', transform: 'translateZ(0)' }} className="bg-white dark:bg-[#16171c] text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-2xl rounded-3xl max-h-[85vh] flex flex-col relative border border-black/10 dark:border-white/[0.1] shadow-2xl">
+ <ModalDialog
+  isOpen={Boolean(type)}
+  onClose={onClose}
+  labelledBy={titleId}
+  style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+  className="mt-auto mb-4 mx-auto w-[calc(100%-2rem)] sm:m-auto sm:max-w-2xl bg-white dark:bg-[#16171c] text-slate-900 dark:text-[#f4f4f5] rounded-3xl max-h-[85vh] overflow-hidden border border-black/10 dark:border-white/[0.1] shadow-2xl"
+ >
  <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center shrink-0">
- <h2 className="font-black text-xl">
+ <h1 id={titleId} className="font-black text-xl">
  {isTerms ? 'Términos de Servicio' : 'Política de Privacidad y Cookies'}
- </h2>
- <button onClick={onClose} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-800 dark:hover:text-white transition">
+ </h1>
+ <button type="button" onClick={onClose} aria-label="Cerrar" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-800 dark:hover:text-white transition">
  <i className="fa-solid fa-xmark text-sm"></i>
  </button>
  </div>
@@ -49,7 +56,6 @@ export default function LegalModal({ type, onClose }) {
  </>
  )}
  </div>
- </div>
- </div>
+ </ModalDialog>
  );
 }

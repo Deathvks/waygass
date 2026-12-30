@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { Button } from 'glisse';
+import ModalDialog from './ModalDialog';
 
 function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
   const wrapRef = useRef(null);
@@ -279,13 +280,7 @@ function SavingsCompare3D({ avgPrice, minPrice, maxSavings, tankSize }) {
 }
 
 export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOpenPro }) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [isOpen]);
-
+  const titleId = useId();
   if (!isOpen) return null;
 
   const perTank = stats?.maxSavings > 0 ? stats.maxSavings : 0;
@@ -310,41 +305,43 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
   ];
 
   return (
-    <div className="fixed inset-0 z-[110] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div
-          style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-          className="bg-white dark:bg-[#16171c] text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-white/[0.1] shadow-2xl"
-        >
-          <div className="dimension-violet-line absolute top-0 inset-x-0" />
-          <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy={titleId}
+      backdrop="deep"
+      style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+      className="mt-auto mb-0 mx-auto w-full sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md bg-white dark:bg-[#16171c] text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 overflow-hidden relative border border-black/10 dark:border-white/[0.1] shadow-2xl"
+    >
+      <div className="dimension-violet-line absolute top-0 inset-x-0" />
+      <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto -mt-1 mb-3 sm:hidden" />
 
-          <div className="absolute top-4 right-4 z-20">
-            <Button
-              type="button"
-              variant="glass"
-              size="sm"
-              onClick={onClose}
-              className="!w-8 !h-8 !min-w-0 !p-0"
-              aria-label="Cerrar"
-              title="Cerrar"
-              icon={<i className="fa-solid fa-xmark text-xs"></i>}
-            />
-          </div>
+      <div className="absolute top-4 right-4 z-20">
+        <Button
+          type="button"
+          variant="glass"
+          size="sm"
+          onClick={onClose}
+          className="!w-8 !h-8 !min-w-0 !p-0"
+          aria-label="Cerrar"
+          title="Cerrar"
+          icon={<i className="fa-solid fa-xmark text-xs"></i>}
+        />
+      </div>
 
-          <SavingsCompare3D
-            avgPrice={stats?.avg || 0}
-            minPrice={stats?.min || 0}
-            maxSavings={perTank}
-            tankSize={tankSize || 50}
-          />
+      <SavingsCompare3D
+        avgPrice={stats?.avg || 0}
+        minPrice={stats?.min || 0}
+        maxSavings={perTank}
+        tankSize={tankSize || 50}
+      />
 
-          <div className="text-center mt-1 mb-4">
-            <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed]">
-              {perYear >= 10
-                ? `Podrías ahorrar ~${Math.round(perYear)} € al año`
-                : 'Calcula tu ahorro real con Pro'}
-            </h3>
+      <div className="text-center mt-1 mb-4">
+        <h1 id={titleId} className="font-display text-2xl font-medium tracking-[-0.03em] text-slate-900 dark:text-[#ededed]">
+          {perYear >= 10
+            ? `Podrías ahorrar ~${Math.round(perYear)} € al año`
+            : 'Calcula tu ahorro real con Pro'}
+        </h1>
             <p className="text-[13px] text-slate-500 dark:text-[#c2c2c2] mt-1.5 leading-relaxed">
               Comparando la gasolinera más barata de tu zona frente a la media.
             </p>
@@ -386,8 +383,6 @@ export default function SavingsProModal({ isOpen, onClose, stats, tankSize, onOp
               Ahora no
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

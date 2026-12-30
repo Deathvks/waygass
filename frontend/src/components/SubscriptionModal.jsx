@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Button, SegmentedControl } from 'glisse';
 import { toast } from 'sonner';
 import WayGassLogo from './WayGassLogo';
+import ModalDialog from './ModalDialog';
 
 const PLANS = [
   {
@@ -565,6 +566,7 @@ function TiltPlanCard({ plan, billing, isSelected, onSelect, onAction, currentPl
 }
 
 export default function SubscriptionModal({ isOpen, onClose, isPro = false, currentPlan, initialPlan = 'pro' }) {
+  const titleId = useId();
   const resolvedCurrentPlan = currentPlan || (isPro ? 'pro' : 'free');
   const [billing, setBilling] = useState('annual');
   const [selectedPlanId, setSelectedPlanId] = useState(initialPlan || 'pro');
@@ -574,17 +576,6 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false, curr
       setSelectedPlanId(initialPlan || 'pro');
     }
   }, [isOpen, initialPlan]);
-
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -597,16 +588,15 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false, curr
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[110] bg-slate-950/65 flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy={titleId}
+      backdrop="slate"
+      style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+      className="mt-auto mb-0 mx-auto w-full sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-4xl bg-white dark:bg-[#14151a] text-slate-900 dark:text-[#f4f4f5] rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-hidden border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-        className="bg-white dark:bg-[#14151a] text-slate-900 dark:text-[#f4f4f5] w-full sm:max-w-4xl rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] flex flex-col overflow-hidden border border-black/10 dark:border-white/[0.1] relative shadow-2xl"
-      >
-        <div className="dimension-violet-line shrink-0"></div>
+      <div className="dimension-violet-line shrink-0"></div>
 
         <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20">
           <Button
@@ -631,10 +621,10 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false, curr
         <div className="flex flex-col items-center text-center pt-1">
           <MembershipCard3D plan={selectedPlan} />
 
-          <h2 className="font-display font-medium text-2xl sm:text-3xl tracking-[-0.03em] mt-1">
+          <h1 id={titleId} className="font-display font-medium text-2xl sm:text-3xl tracking-[-0.03em] mt-1">
             <span className="text-slate-900 dark:text-[#f4f4f5]">Elige tu plan </span>
             <span className="text-slate-500 dark:text-[#a1a1aa]">WayGass</span>
-          </h2>
+          </h1>
           <p className="text-[13px] text-slate-500 dark:text-[#8e8f98] mt-1.5 max-w-md leading-relaxed">
             Empieza gratis o desbloquea el ahorro completo. Pulsa cualquier plan para previsualizar su tarjeta en 3D.
           </p>
@@ -687,8 +677,7 @@ export default function SubscriptionModal({ isOpen, onClose, isPro = false, curr
             Datos oficiales en tiempo real
           </span>
         </div>
-        </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

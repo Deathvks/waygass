@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import axios from 'axios';
 import { Button, Switch } from 'glisse';
 import { toast } from 'sonner';
+import ModalDialog from './ModalDialog';
 
 const FUEL_OPTIONS = [
   { id: 'g95', label: 'Gasolina 95' },
@@ -24,6 +25,7 @@ export default function AlertsModal({
   planTier = 'pro',
   onJumpToStation
 }) {
+  const titleId = useId();
   const [saving, setSaving] = useState(false);
   const [targetPrice, setTargetPrice] = useState('');
   const [fuelType, setFuelType] = useState(activeFuelType || 'g95');
@@ -131,22 +133,23 @@ export default function AlertsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/65 transition-opacity" onClick={onClose} />
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy={titleId}
+      backdrop="deep"
+      style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+      className="mt-auto mb-0 mx-auto w-full sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md max-h-[88vh] bg-[#f5f5f7] dark:bg-[#14151a] rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-black/10 dark:border-white/[0.1] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+    >
+      <div className="dimension-violet-line shrink-0" />
 
-      <div
-        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-        className="relative w-full sm:max-w-md max-h-[88vh] flex flex-col bg-[#f5f5f7] dark:bg-[#14151a] rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-black/10 dark:border-white/[0.1] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200"
-      >
-        <div className="dimension-violet-line shrink-0" />
-
-        {/* Header fijo */}
-        <div className="px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#f4f4f5] flex items-center gap-2 tracking-[-0.02em]">
-              <i className="fa-solid fa-bell text-indigo-500 dark:text-indigo-300 text-sm"></i>
-              <span>{editingStation ? 'Nueva alerta de precio' : 'Alertas de precio'}</span>
-            </h2>
+      {/* Header fijo */}
+      <div className="px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+        <div className="min-w-0">
+          <h1 id={titleId} className="font-display text-lg font-medium text-slate-900 dark:text-[#f4f4f5] flex items-center gap-2 tracking-[-0.02em]">
+            <i className="fa-solid fa-bell text-indigo-500 dark:text-indigo-300 text-sm"></i>
+            <span>{editingStation ? 'Nueva alerta de precio' : 'Alertas de precio'}</span>
+          </h1>
             <p className="text-[11px] text-slate-500 dark:text-[#8e8f98] mt-0.5">
               {alerts.length}/{maxAlerts} alertas · Aviso en la app y por correo
             </p>
@@ -345,7 +348,6 @@ export default function AlertsModal({
             )}
           </div>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

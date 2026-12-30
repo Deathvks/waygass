@@ -909,3 +909,39 @@ textarea {
   }
 }
 
+/* Native accessible <dialog> modals (Top Layer + pure CSS scroll containment) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.wg-dialog {
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  color: inherit;
+}
+
+.wg-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.wg-dialog--deep::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.wg-dialog--blur::backdrop {
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.wg-dialog--slate::backdrop {
+  background-color: rgba(2, 6, 23, 0.65);
+}
+

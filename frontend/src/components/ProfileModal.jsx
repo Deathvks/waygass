@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Button } from 'glisse';
 import UpgradePass3D from './UpgradePass3D';
+import ModalDialog from './ModalDialog';
 
 const TIER_STYLES = {
   free: {
@@ -55,6 +56,7 @@ export default function ProfileModal({
   alertsCount = 0,
   triggeredAlertsCount = 0,
 }) {
+  const titleId = useId();
   if (!isOpen || !user) return null;
 
   const resolvedTier =
@@ -122,14 +124,15 @@ export default function ProfileModal({
   ].filter(Boolean);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity" onClick={onClose} />
-
-      <div
-        style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-        className="relative w-full sm:max-w-[400px] bg-[#f5f5f7] dark:bg-[#14151a] rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-black/10 dark:border-white/[0.1] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200"
-      >
-        <div className="dimension-violet-line shrink-0" />
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy={titleId}
+      backdrop="blur"
+      style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+      className="mt-auto mb-0 mx-auto w-full sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-[400px] bg-[#f5f5f7] dark:bg-[#14151a] rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-black/10 dark:border-white/[0.1] overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+    >
+      <div className="dimension-violet-line shrink-0" />
 
         {/* Mobile grab handle */}
         <div className="sm:hidden flex justify-center pt-2.5">
@@ -157,9 +160,9 @@ export default function ProfileModal({
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="font-display text-[17px] font-semibold text-slate-900 dark:text-[#f4f4f5] tracking-[-0.02em] leading-snug truncate">
+                <h1 id={titleId} className="font-display text-[17px] font-semibold text-slate-900 dark:text-[#f4f4f5] tracking-[-0.02em] leading-snug truncate">
                   {fullName}
-                </h3>
+                </h1>
                 <p className="text-[12.5px] text-slate-500 dark:text-[#8e8f98] truncate leading-snug">
                   {user.email}
                 </p>
@@ -301,7 +304,6 @@ export default function ProfileModal({
             <span>Cerrar sesión</span>
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

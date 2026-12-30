@@ -1,10 +1,11 @@
-import React, { Suspense, lazy, useState, useEffect, useCallback, useDeferredValue, startTransition } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useDeferredValue, useId, useRef, startTransition } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Button, SegmentedControl } from 'glisse';
 import LoyaltyCard3D from './LoyaltyCard3D';
 import SettingsPreview3D from './SettingsPreview3D';
 import { GoogleMapsLogo, AppleMapsLogo, WazeLogo } from './BrandLogos';
+import ModalDialog from './ModalDialog';
 
 const SniffingPanel = lazy(() => import('./SniffingPanel'));
 
@@ -21,6 +22,10 @@ export default React.memo(function SettingsModal({
   openCookies
 }) {
   const isProPlan = planTier === 'pro' || planTier === 'fleet';
+  const titleId = useId();
+  const roleTitleId = useId();
+  const deleteTitleId = useId();
+  const deleteCancelRef = useRef(null);
   const [draft, setDraft] = useState(settings);
   useEffect(() => {
     setDraft(settings);
@@ -193,21 +198,19 @@ export default React.memo(function SettingsModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 pb-8 sm:pb-6">
-      {/* Fondo borroso y oscuro */}
-      <div className="absolute inset-0 bg-black/60 transition-opacity" onClick={handleClose}></div>
-
-      {/* Contenido del modal (cabecera fija + cuerpo scroll independiente para 120 FPS) */}
-      <div
+      <ModalDialog
+        isOpen={isOpen}
+        onClose={handleClose}
+        labelledBy={titleId}
         style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
-        className={`relative w-full ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] flex flex-col overflow-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 shadow-2xl`}
+        className={`m-auto w-[calc(100%-2rem)] ${activeTab === 'admin' ? (adminSubTab === 'sniffing' ? 'max-w-4xl' : 'max-w-2xl') : 'max-w-[390px] sm:max-w-md'} bg-[#f5f5f7] dark:bg-[#14151a] rounded-[28px] border border-black/10 dark:border-white/[0.1] overflow-hidden max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in zoom-in-95 duration-200 shadow-2xl`}
       >
         <div className="dimension-violet-line shrink-0" />
         <div className="shrink-0 relative z-20 bg-[#f5f5f7] dark:bg-[#14151a] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
+            <h1 id={titleId} className="font-display text-lg font-medium text-slate-900 dark:text-[#ededed] tracking-[-0.02em] flex items-center gap-2">
               {activeTab === 'settings' ? 'Ajustes' : activeTab === 'ranking' ? 'Comunidad' : 'Administración'}
-            </h2>
+            </h1>
             <Button
               type="button"
               variant="glass"
@@ -670,16 +673,17 @@ export default React.memo(function SettingsModal({
             </div>
           )}
         </div>
-      </div>
+      </ModalDialog>
 
-      
       {roleModalUser && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-black/60 transition-opacity" 
-            onClick={() => !updatingRole && setRoleModalUser(null)}
-          ></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+        <ModalDialog
+          isOpen={Boolean(roleModalUser)}
+          onClose={() => !updatingRole && setRoleModalUser(null)}
+          dismissable={!updatingRole}
+          labelledBy={roleTitleId}
+          style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+          className="m-auto w-[calc(100%-2rem)] max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl"
+        >
             
             {/* Cabecera con Icono Apple Style */}
             <div className="flex flex-col items-center text-center">
@@ -687,9 +691,9 @@ export default React.memo(function SettingsModal({
                 <i className="fa-solid fa-shield-halved text-2xl text-primary"></i>
               </div>
 
-              <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 id={roleTitleId} className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                 Cambiar Rol
-              </h3>
+              </h1>
               <p className="text-xs text-slate-500 mt-1 mb-4">
                 Configura los permisos de acceso del usuario
               </p>
@@ -810,6 +814,7 @@ export default React.memo(function SettingsModal({
               </button>
 
               <button
+                type="button"
                 onClick={() => setRoleModalUser(null)}
                 disabled={updatingRole}
                 className="w-full px-4 py-3 rounded-2xl font-bold text-xs text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 border border-slate-200/50 dark:border-white/5 transition-all"
@@ -818,26 +823,27 @@ export default React.memo(function SettingsModal({
               </button>
             </div>
 
-          </div>
-        </div>
+        </ModalDialog>
       )}
 
       {deleteModalUser && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-black/60 transition-opacity" 
-            onClick={() => setDeleteModalUser(null)}
-          ></div>
-          <div className="relative w-full max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+        <ModalDialog
+          isOpen={Boolean(deleteModalUser)}
+          onClose={() => setDeleteModalUser(null)}
+          labelledBy={deleteTitleId}
+          initialFocusRef={deleteCancelRef}
+          style={{ contain: 'layout paint', transform: 'translateZ(0)' }}
+          className="m-auto w-[calc(100%-2rem)] max-w-sm bg-white dark:bg-[#16171c] rounded-[32px] border border-slate-200/70 dark:border-white/[0.1] p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-200 shadow-2xl"
+        >
             
             <div className="flex flex-col items-center text-center">
               <div className="w-14 h-14 bg-rose-50 dark:bg-rose-500/10 rounded-2xl flex items-center justify-center mb-3 border border-rose-100 dark:border-rose-500/20 text-rose-500">
                 <i className="fa-solid fa-trash-can text-2xl text-rose-500"></i>
               </div>
 
-              <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 id={deleteTitleId} className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                 ¿Eliminar Usuario?
-              </h3>
+              </h1>
               
               <p className="text-xs text-slate-500 mt-1 mb-4">
                 Esta acción no se puede deshacer. Se eliminarán sus favoritos y datos de cuenta.
@@ -860,12 +866,15 @@ export default React.memo(function SettingsModal({
 
               <div className="flex flex-col w-full gap-2">
                 <button
+                  type="button"
                   onClick={confirmDeleteUser}
                   className="w-full px-4 py-3.5 rounded-2xl font-bold text-sm text-rose-600 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-rose-200/80 dark:border-rose-500/20 transition-all active:scale-98"
                 >
                   Sí, eliminar cuenta
                 </button>
                 <button
+                  ref={deleteCancelRef}
+                  type="button"
                   onClick={() => setDeleteModalUser(null)}
                   className="w-full px-4 py-3 rounded-2xl font-bold text-xs text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 border border-slate-200/50 dark:border-white/5 transition-all"
                 >
@@ -874,10 +883,8 @@ export default React.memo(function SettingsModal({
               </div>
             </div>
 
-          </div>
-        </div>
+        </ModalDialog>
       )}
-    </div>
     </>
   );
 });
