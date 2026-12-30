@@ -169,7 +169,7 @@ allPages.forEach(p => {
       }
     };
 
-    const schemaTag = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script></head>`;
+    const schemaTag = `<script id="seo-structured-data" type="application/ld+json">${JSON.stringify(jsonLd)}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
     const articleContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
@@ -228,7 +228,7 @@ allPages.forEach(p => {
       }
     ];
 
-    const schemaTag = `<script type="application/ld+json">${JSON.stringify(schemas)}</script></head>`;
+    const schemaTag = `<script id="seo-structured-data" type="application/ld+json">${JSON.stringify(schemas)}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
     const provinceContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
@@ -312,7 +312,7 @@ allPages.forEach(p => {
       }))
     };
 
-    const schemaTag = `<script type="application/ld+json">${JSON.stringify([jsonLdAbout, jsonLdFaq])}</script></head>`;
+    const schemaTag = `<script id="seo-structured-data" type="application/ld+json">${JSON.stringify([jsonLdAbout, jsonLdFaq])}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
     const aboutContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">

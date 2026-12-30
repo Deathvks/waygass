@@ -108,8 +108,15 @@ export default function SEOHead({
       });
     }
 
+    const homeSchema = document.getElementById("schema-homepage");
+    if (homeSchema && schemas.length > 0) {
+      homeSchema.remove();
+    }
+
     if (schemas.length > 0) {
       scriptEl.textContent = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas);
+    } else if (scriptEl.parentNode) {
+      scriptEl.remove();
     }
 
     window.scrollTo(0, 0);
