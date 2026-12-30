@@ -299,11 +299,6 @@ export default function FleetView({
       toast.info('No hay repostajes registrados todavía.');
       return;
     }
-    const win = window.open('', '_blank', 'width=900,height=700');
-    if (!win) {
-      toast.error('Permite las ventanas emergentes para imprimir el informe PDF.');
-      return;
-    }
     const totalEur = expenses.reduce((a, b) => a + Number(b.totalCost || 0), 0);
     const totalLit = expenses.reduce((a, b) => a + Number(b.liters || 0), 0);
     const rowsHtml = expenses
@@ -320,7 +315,7 @@ export default function FleetView({
       )
       .join('');
 
-    win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe Gastos Flota - WayGass</title>
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe Gastos Flota - WayGass</title>
       <style>
         body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#14151a}
         h1{margin:0 0 4px;font-size:22px}
@@ -328,13 +323,13 @@ export default function FleetView({
         .kpis{display:flex;gap:16px;margin-bottom:20px}
         .kpi{border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;min-width:140px}
         .kpi .l{font-size:11px;color:#64748b;text-transform:uppercase}
-        .kpi .v{font-size:20px;font-weight:600;margin-top:4px}
-        table{width:100%;border-collapse:collapse;font-size:12px}
+        .kpi .v{font-size:20px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+        table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
         th,td{border-bottom:1px solid #e2e8f0;padding:8px 10px;text-align:left}
         th{background:#f8fafc;font-weight:600;color:#475569}
       </style></head><body>
       <h1>WayGass Flota — Informe de gastos de carburante</h1>
-      <div class="meta">Generado el ${new Date().toLocaleString('es-ES')} · ${expenses.length} registros</div>
+      <div class="meta">Generado el ${escapeHtml(new Date().toLocaleString('es-ES'))} · ${expenses.length} registros</div>
       <div class="kpis">
         <div class="kpi"><div class="l">Gasto total</div><div class="v">${totalEur.toFixed(2)} €</div></div>
         <div class="kpi"><div class="l">Litros totales</div><div class="v">${totalLit.toFixed(2)} L</div></div>
@@ -342,10 +337,32 @@ export default function FleetView({
       </div>
       <table><thead><tr><th>Fecha</th><th>Vehículo</th><th>Gasolinera</th><th>Carburante</th><th style="text-align:right">Litros</th><th style="text-align:right">€/L</th><th style="text-align:right">Total</th></tr></thead>
       <tbody>${rowsHtml}</tbody></table>
-      </body></html>`);
-    win.document.close();
+      </body></html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const win = window.open(blobUrl, '_blank', 'width=900,height=700');
+    if (!win) {
+      URL.revokeObjectURL(blobUrl);
+      toast.error('Permite las ventanas emergentes para imprimir el informe PDF.');
+      return;
+    }
+    try { win.opener = null; } catch {}
+
+    let printed = false;
+    const triggerPrint = () => {
+      if (printed || win.closed) return;
+      printed = true;
+      win.focus();
+      win.print();
+    };
+    win.addEventListener('load', () => setTimeout(triggerPrint, 150), { once: true });
+    win.addEventListener('afterprint', () => URL.revokeObjectURL(blobUrl), { once: true });
+    setTimeout(() => {
+      triggerPrint();
+      URL.revokeObjectURL(blobUrl);
+    }, 60_000);
     win.focus();
-    setTimeout(() => win.print(), 250);
   };
 
   const expenseStats = useMemo(() => {
