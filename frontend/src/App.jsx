@@ -1318,7 +1318,18 @@ function App({ initialAuth = false }) {
  }
  setAuthToken(token);
  setAuthUser(user);
+ if (typeof window !== 'undefined' && window.location.pathname === '/login') {
+   window.history.replaceState({}, '', '/');
+   window.dispatchEvent(new PopStateEvent('popstate'));
+ }
  };
+
+ useEffect(() => {
+   if (authToken && typeof window !== 'undefined' && window.location.pathname === '/login') {
+     window.history.replaceState({}, '', '/');
+     window.dispatchEvent(new PopStateEvent('popstate'));
+   }
+ }, [authToken]);
 
  const handleLogout = () => {
  // Auth data

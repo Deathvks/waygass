@@ -61,12 +61,12 @@ export default function UpgradePass3D({
       sheenRef.current.style.opacity = s.so.toFixed(3);
     }
     if (emblemRef.current) {
-      const mult = compact ? 0.45 : 0.55;
-      emblemRef.current.style.transform = `translate3d(${(s.ry * mult).toFixed(2)}px, ${(-s.rx * mult).toFixed(2)}px, ${compact ? 18 : 24}px)`;
+      const mult = compact ? 0.24 : 0.28;
+      emblemRef.current.style.transform = `translate3d(${(s.ry * mult).toFixed(2)}px, ${(-s.rx * mult).toFixed(2)}px, 0)`;
     }
     if (ctaRef.current) {
-      const mult = compact ? 0.25 : 0.35;
-      ctaRef.current.style.transform = `translate3d(${(s.ry * mult).toFixed(2)}px, ${(-s.rx * mult).toFixed(2)}px, ${compact ? 14 : 18}px)`;
+      const mult = compact ? 0.14 : 0.16;
+      ctaRef.current.style.transform = `translate3d(${(s.ry * mult).toFixed(2)}px, ${(-s.rx * mult).toFixed(2)}px, 0)`;
     }
 
     const done =
@@ -149,7 +149,6 @@ export default function UpgradePass3D({
           }
         }}
         style={{
-          transformStyle: 'preserve-3d',
           willChange: 'transform',
           background: isFleet
             ? 'linear-gradient(138deg, #2b2110 0%, #13110e 52%, #2c200d 100%)'
@@ -158,7 +157,7 @@ export default function UpgradePass3D({
             ? '0 14px 28px -14px rgba(180,120,25,0.45), inset 0 1px 0 rgba(252,211,77,0.38)'
             : '0 14px 28px -14px rgba(107,98,242,0.5), inset 0 1px 0 rgba(165,160,255,0.38)',
         }}
-        className={`relative w-full text-left border overflow-visible cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 ${
+        className={`relative w-full text-left border overflow-hidden isolate cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 ${
           compact ? 'rounded-[18px] p-3' : 'rounded-[22px] p-4'
         } ${
           isFleet
@@ -212,7 +211,6 @@ export default function UpgradePass3D({
         {/* Main row */}
         <div
           className={`relative flex items-center ${compact ? 'gap-2.5' : 'gap-3.5'}`}
-          style={{ transformStyle: 'preserve-3d' }}
         >
           {/* Layered 3D Metallic Emblem */}
           <div
@@ -221,8 +219,7 @@ export default function UpgradePass3D({
               compact ? 'w-10 h-10' : 'w-12 h-12'
             }`}
             style={{
-              transform: `translate3d(0, 0, ${compact ? 18 : 24}px)`,
-              transformStyle: 'preserve-3d',
+              transform: 'translate3d(0, 0, 0)',
             }}
             aria-hidden="true"
           >
@@ -258,7 +255,7 @@ export default function UpgradePass3D({
           </div>
 
           {/* Crisp untruncated text */}
-          <div className="min-w-0 flex-1" style={{ transform: 'translateZ(12px)' }}>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
                 className={`font-display font-semibold text-white tracking-[-0.015em] leading-snug ${
@@ -290,7 +287,7 @@ export default function UpgradePass3D({
             <span
               ref={ctaRef}
               className="shrink-0 w-7 h-7 rounded-full bg-white text-[#111217] flex items-center justify-center shadow-[0_6px_14px_-5px_rgba(0,0,0,0.5)] will-change-transform"
-              style={{ transform: 'translate3d(0, 0, 14px)' }}
+              style={{ transform: 'translate3d(0, 0, 0)' }}
               aria-hidden="true"
             >
               <i className="fa-solid fa-arrow-right text-[10px]"></i>
@@ -303,7 +300,7 @@ export default function UpgradePass3D({
           <div
             ref={ctaRef}
             className="relative mt-3.5 pt-3 border-t border-white/[0.1] flex items-center justify-between gap-2 will-change-transform"
-            style={{ transform: 'translate3d(0, 0, 18px)' }}
+            style={{ transform: 'translate3d(0, 0, 0)' }}
           >
             <span className="text-[10.5px] text-white/55 font-medium">
               {resolvedFootnote}
