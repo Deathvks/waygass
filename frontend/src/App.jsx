@@ -696,7 +696,7 @@ function App({ initialAuth = false }) {
  }, [authToken, isProUser]);
 
  // Cachear y consultar servicios de toda la provincia (solo Pro cuando hay filtro de servicios activo)
- const activeServicesFilterKey = Array.isArray(filters.services) ? [...filters.services].sort().join(',') : '';
+ const activeServicesFilterKey = Array.isArray(filters.services) ? filters.services.toSorted().join(',') : '';
  const serviceProvCode = (filters.province !== 'auto' && filters.province !== 'all') ? filters.province : currentProvince;
  useEffect(() => {
    if (!authToken || !isProUser || !activeServicesFilterKey || !serviceProvCode) {

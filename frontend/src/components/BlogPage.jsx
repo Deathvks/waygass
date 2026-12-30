@@ -570,7 +570,7 @@ export const BlogPostPage = ({ slug }) => {
 // ==============================================================================
 export const BlogIndex = () => {
   const sortByRecent = (list) => {
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       const ta = new Date(a.dateISO || a.createdAt || 0).getTime();
       const tb = new Date(b.dateISO || b.createdAt || 0).getTime();
       return tb - ta;
