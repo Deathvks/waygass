@@ -135,6 +135,9 @@ allPages.forEach(p => {
   html = html.replace(/<meta name="twitter:title" content="[^"]*"/i, `<meta name="twitter:title" content="${p.title}"`);
   html = html.replace(/<meta name="twitter:description" content="[^"]*"/i, `<meta name="twitter:description" content="${p.description}"`);
 
+  const replaceRootContent = (doc, content) =>
+    doc.replace(/<div id="root">[\s\S]*?<\/div>\s*(?=<\/body>)/i, `<div id="root">\n      ${content}\n    </div>\n  `);
+
   // JSON-LD structured data
   if (p.isBlogArticle) {
     const post = p.post;
@@ -169,8 +172,7 @@ allPages.forEach(p => {
     const schemaTag = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
-    const articleNoscript = `<noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    const articleContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
         <h1>${post.title}</h1>
         <p>${post.excerpt}</p>
         <h2>Puntos clave en 30 segundos</h2>
@@ -179,10 +181,9 @@ allPages.forEach(p => {
         </ul>
         ${(post.sections || []).map(s => `<h2>${s.heading}</h2>\n${s.paragraphs.map(pr => `<p>${pr}</p>`).join("\n")}`).join("\n\n        ")}
         <p><a href="/blog">&larr; Volver al blog</a> | <a href="/">Ver precios de gasolineras en el mapa</a></p>
-      </div>
-    </noscript>`;
+      </main>`;
 
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, articleNoscript);
+    html = replaceRootContent(html, articleContent);
   } else if (p.isProvince) {
     const prov = p.province;
     const schemas = [
@@ -230,12 +231,11 @@ allPages.forEach(p => {
     const schemaTag = `<script type="application/ld+json">${JSON.stringify(schemas)}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
-    const provinceNoscript = `<noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    const provinceContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
         <h1>Gasolineras Más Baratas en ${prov.name} Hoy</h1>
         <p>Encuentra las estaciones de servicio con el precio más bajo de Gasolina 95, Diésel A, Gasolina 98 y GLP en toda la provincia de <strong>${prov.name}</strong> (${prov.region}). Precios oficiales del Ministerio para la Transición Ecológica (MITECO) actualizados continuamente.</p>
         
-        <p><a href="/?provincia=${prov.id}" style="font-weight: bold; color: #ff3b30;">Abrir mapa interactivo de ${prov.name} en WayGass &rarr;</a></p>
+        <p><a href="/?provincia=${prov.id}" style="font-weight: 600; color: #6b62f2;">Abrir mapa interactivo de ${prov.name} en WayGass &rarr;</a></p>
 
         <h2>Municipios destacados para repostar barato en ${prov.name}</h2>
         <ul>
@@ -258,21 +258,18 @@ allPages.forEach(p => {
         </ul>
 
         <p><a href="/gasolineras">&larr; Volver al directorio de todas las provincias</a></p>
-      </div>
-    </noscript>`;
+      </main>`;
 
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, provinceNoscript);
+    html = replaceRootContent(html, provinceContent);
   } else if (p.isDirectory) {
-    const dirNoscript = `<noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    const dirContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
         <h1>Directorio de Gasolineras Más Baratas de España por Provincia</h1>
         <p>Selecciona tu provincia para consultar en tiempo real las estaciones de servicio más económicas de Gasolina 95, Diésel y GLP con datos oficiales de MITECO.</p>
         <ul>
           ${PROVINCES_DATA.map(prov => `<li><a href="/gasolineras/${prov.slug}">Gasolineras baratas en ${prov.name} (${prov.capital})</a></li>`).join("\n          ")}
         </ul>
-      </div>
-    </noscript>`;
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, dirNoscript);
+      </main>`;
+    html = replaceRootContent(html, dirContent);
   } else if (p.isAboutPage) {
     const jsonLdAbout = {
       "@context": "https://schema.org",
@@ -318,8 +315,7 @@ allPages.forEach(p => {
     const schemaTag = `<script type="application/ld+json">${JSON.stringify([jsonLdAbout, jsonLdFaq])}</script></head>`;
     html = html.replace("</head>", schemaTag);
 
-    const aboutNoscript = `<noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    const aboutContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
         <h1>Sobre Nosotros y Preguntas Frecuentes (FAQ) | WayGass</h1>
         <p><strong>WayGass</strong> es una plataforma tecnológica e independiente especializada en la monitorización y comparación de precios de carburantes en tiempo real en toda España (Península, Islas Baleares y Canarias).</p>
         
@@ -330,20 +326,18 @@ allPages.forEach(p => {
         <h2>Preguntas Frecuentes sobre Combustibles y Precios (FAQ)</h2>
         ${FAQ_DATA.map((item, idx) => `
         <details open style="margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
-          <summary style="font-weight: bold; font-size: 1.1rem; cursor: pointer; color: #0f172a;">${idx + 1}. [${item.category}] ${item.question}</summary>
-          <p style="margin-top: 0.5rem; color: #334155; line-height: 1.6;">${item.answerText}</p>
+          <summary style="font-weight: 600; font-size: 1.05rem;">${idx + 1}. [${item.category}] ${item.question}</summary>
+          <p style="margin-top: 0.5rem;">${item.answerText}</p>
           ${item.highlight ? `<p style="font-size: 0.9rem; color: #059669; font-weight: 600;">✓ ${item.highlight}</p>` : ''}
         </details>
         `).join("")}
 
         <p><a href="/">&larr; Volver al mapa de precios de gasolineras</a> | <a href="/gasolineras">Ver gasolineras por provincia</a></p>
-      </div>
-    </noscript>`;
+      </main>`;
 
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, aboutNoscript);
+    html = replaceRootContent(html, aboutContent);
   } else if (p.path === '/blog') {
-    const blogIndexNoscript = `<noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    const blogIndexContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
         <h1>Blog de Ahorro y Combustible | WayGass</h1>
         <p>Consejos prácticos, guías de conducción eficiente y trucos probados para reducir tu gasto anual en combustible en España.</p>
         <h2>Artículos destacados</h2>
@@ -351,9 +345,15 @@ allPages.forEach(p => {
           ${BLOG_POSTS.map(post => `<li><a href="/blog/${post.slug}"><strong>${post.title}</strong></a> - ${post.excerpt}</li>`).join("\n          ")}
         </ul>
         <p><a href="/">&larr; Volver al mapa interactivo de WayGass</a></p>
-      </div>
-    </noscript>`;
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, blogIndexNoscript);
+      </main>`;
+    html = replaceRootContent(html, blogIndexContent);
+  } else if (p.path === '/privacidad' || p.path === '/legal' || p.path === '/cookies') {
+    const legalContent = `<main style="padding: 2rem 1.25rem; max-width: 820px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
+        <h1>${p.title.replace(/\s*\|\s*WayGass$/, '')}</h1>
+        <p>${p.description}</p>
+        <p><a href="/">&larr; Volver a WayGass</a> | <a href="/legal">Aviso Legal</a> | <a href="/privacidad">Privacidad</a> | <a href="/cookies">Cookies</a></p>
+      </main>`;
+    html = replaceRootContent(html, legalContent);
   }
 
   // Target directory
