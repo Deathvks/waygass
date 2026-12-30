@@ -128,16 +128,6 @@ export default function LandingPage({ onEnterApp }) {
   const progressBarRef = useRef(null);
   const pageRef = useRef(null);
 
-  useEffect(() => {
-    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
-      const script = document.createElement('script');
-      script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3243042902219004';
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-      document.head.appendChild(script);
-    }
-  }, []);
-
   // Scroll progress hairline (supports both window and OverlayScrollbars container)
   useEffect(() => {
     const el = pageRef.current;

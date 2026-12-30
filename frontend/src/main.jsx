@@ -84,7 +84,8 @@ const WrappedPage = ({ children, useOverlayScroll = true }) => {
         isProStored = u?.subscription === 'pro' || u?.subscription === 'premium' || u?.subscription === 'fleet' || u?.isPro === true;
       }
     } catch (_) {}
-    if (!isProStored && !document.querySelector('script[src*="adsbygoogle.js"]') && (window.location.pathname.startsWith('/blog') || window.location.pathname.startsWith('/gasolineras') || window.location.pathname === '/legal' || window.location.pathname === '/privacidad' || window.location.pathname === '/cookies' || window.location.pathname === '/sobre-nosotros' || window.location.pathname === '/faq')) {
+    const isAdContentPage = window.location.pathname.startsWith('/blog') || window.location.pathname.startsWith('/gasolineras');
+    if (!isProStored && isAdContentPage && !document.querySelector('script[src*="adsbygoogle.js"]')) {
       const script = document.createElement("script");
       script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3243042902219004";
       script.async = true;
