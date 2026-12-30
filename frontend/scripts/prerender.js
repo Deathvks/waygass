@@ -68,9 +68,9 @@ const staticPages = [
   },
   {
     path: "/faq",
-    title: "Preguntas Frecuentes (FAQ) | WayGass",
-    description: "Respuestas sobre precios de gasolina, diésel, gasolineras low-cost, aditivos y cómo sincronizamos los datos oficiales de MITECO en España.",
-    canonical: "https://waygass.es/faq",
+    title: "Sobre Nosotros y Metodología | WayGass",
+    description: "Conoce WayGass: comparador independiente de gasolina y diésel en España con datos oficiales de MITECO actualizados y total transparencia.",
+    canonical: "https://waygass.es/sobre-nosotros",
     image: "https://waygass.es/og-cover.png",
     type: "website",
     isAboutPage: true
@@ -438,12 +438,6 @@ sitemapXml += `  <url>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://waygass.es/faq</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
 `;
 
